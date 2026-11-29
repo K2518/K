@@ -1,0 +1,21 @@
+name: Build JAVDAN ETABS 20 Bridge
+on:
+  push:
+    paths:
+      - "etabs20-bridge/**"
+      - ".github/workflows/build-etabs20-bridge.yml"
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: microsoft/setup-msbuild@v2
+      - name: Build x64 .NET Framework 4.8 application
+        run: msbuild etabs20-bridge/JavdanEtabs20Bridge.csproj /m /p:Configuration=Release /p:Platform=AnyCPU
+      - name: Upload bridge executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: JAVDAN-ETABS20-Bridge-win-x64
+          path: etabs20-bridge/bin/Release/JavdanEtabs20Bridge.exe
+          if-no-files-found: error
