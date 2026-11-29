@@ -6551,9 +6551,23 @@ header.site-banner img{background:#193656!important}
     const found=complianceGetCode(country,standardId);
     return 'کشور: '+country+' | استاندارد: '+(found?.name||standardId||'انتخاب نشده')+' | ویرایش: '+((saved&&saved.edition)||p.edition||'تعیین نشده')+' | منبع: '+((saved&&saved.source)||p.source||'ثبت نشده');
   }
+  let complianceCurrentKey='concrete';
+  function complianceCapture(key){
+    if(!key || !COMPLIANCE_MODULES[key])return;
+    if(!state.compliance.standards)state.compliance.standards={};
+    const code=document.getElementById('compliance-standard');
+    const edition=document.getElementById('compliance-edition');
+    const source=document.getElementById('compliance-source');
+    if(code)state.compliance.standards[key]={standard:code.value,edition:edition?.value.trim()||'',source:source?.value.trim()||''};
+    const vals={};
+    document.querySelectorAll('#compliance-fields [data-compliance-field]').forEach(el=>{vals[el.dataset.complianceField]=el.value.trim();});
+    state.compliance.inputs[key]=vals;
+  }
+  let complianceCurrentKey='concrete';
   function complianceRender(){
     const sel=document.getElementById('compliance-module-select'); if(!sel)return;
     const key=sel.value, mod=COMPLIANCE_MODULES[key], host=document.getElementById('compliance-fields');
+    complianceCurrentKey=key;
     const p=state.regulatoryProfile||{}, country=p.country||'IR';
     if(!state.compliance.standards)state.compliance.standards={};
     const saved=state.compliance.standards[key]||{};
@@ -6562,7 +6576,8 @@ header.site-banner img{background:#193656!important}
     const suggested=COMPLIANCE_CODE_MAP[country]?.[key]||[];
     const ordered=[...standards.filter(x=>suggested.includes(x.id)),...standards.filter(x=>!suggested.includes(x.id))];
     const fallback=suggested.find(id=>standards.some(x=>x.id===id))||p.standard||standards[0]?.id||'custom';
-    const selected=saved.standard||fallback;
+    const selected=(saved.standard==='custom'||standards.some(x=>x.id===saved.standard))?saved.standard:fallback;
+    if(saved.standard && selected!==saved.standard) state.compliance.standards[key]={...saved,standard:selected};
     const standardOptions=ordered.map(x=>'<option value="'+intlEsc(x.id)+'">'+(suggested.includes(x.id)?'★ ':'')+intlEsc(x.name)+(suggested.includes(x.id)?' — گزینه پیشنهادی برای این حوزه':'')+'</option>').join('');
     host.innerHTML='<div class="compliance-code-select"><label>آیین‌نامه مرجع این حوزه (مختص کشور انتخاب‌شده)<select class="form-control" id="compliance-standard">'+standardOptions+'<option value="custom">آیین‌نامه سفارشی / هنوز در فهرست نیست</option></select></label><label>ویرایش دقیق این مرجع<input class="form-control" id="compliance-edition" value="'+intlEsc(saved.edition||p.edition||'')+'" placeholder="مثلاً 2024 / 2021 Edition"></label><label>لینک منبع رسمی همین مرجع<input class="form-control" id="compliance-source" type="url" value="'+intlEsc(saved.source||p.source||'')+'" placeholder="https://..."></label></div>'+mod.fields.map(([name,label,type])=>'<label class="compliance-field">'+label+'<input class="form-control" data-compliance-field="'+name+'" type="'+type+'" '+(type==='number'?'step="any"':'')+' value="'+String((state.compliance.inputs[key]||{})[name]??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')+'"></label>').join('');
     const std=document.getElementById('compliance-standard'); if(std)std.value=[...standards.map(x=>x.id),'custom'].includes(selected)?selected:'custom';
@@ -6574,11 +6589,9 @@ header.site-banner img{background:#193656!important}
     if(last && last.updatedAt) results.innerHTML+='<p class="meta">آخرین ثبت: '+new Date(last.updatedAt).toLocaleString('fa-IR')+'</p>';
   }
   function complianceCollect(){
-    const sel=document.getElementById('compliance-module-select'), key=sel.value, vals={};
-    if(!state.compliance.standards)state.compliance.standards={};
-    state.compliance.standards[key]={standard:document.getElementById('compliance-standard')?.value||'',edition:document.getElementById('compliance-edition')?.value.trim()||'',source:document.getElementById('compliance-source')?.value.trim()||''};
-    document.querySelectorAll('#compliance-fields [data-compliance-field]').forEach(el=>{vals[el.dataset.complianceField]=el.value.trim();});
-    state.compliance.inputs[key]=vals;
+    const sel=document.getElementById('compliance-module-select'), key=sel.value;
+    complianceCapture(key);
+    const vals=state.compliance.inputs[key]||{};
     state.compliance.results[key]={status:'review_required',reason:'نیازمند تطبیق با متن رسمی بند و قاعده محاسباتی تأییدشده',reference:null,standard:state.compliance.standards[key],country:(state.regulatoryProfile||{}).country||'IR',updatedAt:new Date().toISOString()};
     state.compliance.updatedAt=new Date().toISOString();
     saveState();
@@ -6594,13 +6607,22 @@ header.site-banner img{background:#193656!important}
   }
   function complianceInit(){
     const sel=document.getElementById('compliance-module-select'); if(!sel)return;
-    sel.addEventListener('change',complianceRender);
+    sel.addEventListener('change',()=>{complianceCapture(complianceCurrentKey);complianceCurrentKey=sel.value;complianceRender();saveState();});
     document.getElementById('compliance-save').addEventListener('click',complianceCollect);
     document.getElementById('compliance-report').addEventListener('click',()=>{complianceCollect();const w=window.open('','_blank');if(!w){alert('برای چاپ، پنجره بازشو را مجاز کنید.');return;}w.document.write('<html lang="fa" dir="rtl"><meta charset="utf-8"><title>گزارش انطباق</title><style>body{font-family:Tahoma,Arial;line-height:2;padding:28px;white-space:pre-wrap}h1{font-size:20px}</style><h1>جاودان سازه | گزارش انطباق</h1><pre>'+complianceReportText().replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</pre><script>window.onload=()=>window.print()<\/script></html>');w.document.close();});
     document.getElementById('compliance-json').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({project:state.project,client:state.client,regulatoryProfile:state.regulatoryProfile,compliance:state.compliance},null,2)],{type:'application/json;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='javdan-compliance-report.json';a.click();URL.revokeObjectURL(a.href);});
     complianceRender();
   }
   complianceInit();
+  // Keep the compliance workspace synchronized when the project country changes in the international-code center.
+  document.getElementById('intl-country')?.addEventListener('change',()=>{
+    complianceCapture(complianceCurrentKey);
+    const key=complianceCurrentKey, saved=(state.compliance.standards||{})[key];
+    const country=(state.regulatoryProfile||{}).country||'IR';
+    const available=(state.regulatoryCatalog||[]).find(c=>c.code===country)?.standards||[];
+    if(saved && saved.standard!=='custom' && !available.some(x=>x.id===saved.standard)) delete state.compliance.standards[key];
+    complianceRender(); saveState();
+  });
 
   function setWorkspaceRoute(){
     const hash = location.hash || '#app-home';
