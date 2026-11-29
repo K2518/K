@@ -6605,6 +6605,8 @@ html[data-theme="light"] .app-sidebar{background:linear-gradient(180deg,#111b16 
   function intlRenderHomeCatalog(){const host=document.getElementById('intl-home-standards');if(!host)return;const p=intlProfile(),c=state.regulatoryCatalog.find(x=>x.code===p.country);document.getElementById('intl-home-country-name').textContent=c?c.name:'';host.innerHTML=c&&c.standards.length?c.standards.map(x=>'<article class="intl-home-standard"><span class="intl-home-book">▤</span><div><strong>'+intlEsc(x.name)+'</strong><small>'+(x.edition?'Edition: '+intlEsc(x.edition):'Edition / amendments: verify with official authority')+'</small></div><span class="intl-home-state">'+(x.status==='verified'?'تأییدشده':'نیازمند بررسی')+'</span></article>').join(''):'<p class="meta">برای این کشور هنوز آیین‌نامه‌ای ثبت نشده است.</p>';}
   function intlInitHome(){intlRenderHomeControls();intlRenderHomeCatalog();document.getElementById('intl-home-country').addEventListener('change',e=>{document.getElementById('intl-country').value=e.target.value;document.getElementById('intl-country').dispatchEvent(new Event('change'));intlRenderHomeControls();intlRenderHomeCatalog();});document.getElementById('intl-home-language').addEventListener('change',e=>{document.getElementById('intl-language').value=e.target.value;document.getElementById('intl-language').dispatchEvent(new Event('change'));intlRenderHomeControls();});}
   intlInitHome();
+  // Public refresh hook: repaint the international-code panel after auth/cloud project loading.
+  window.javdanRefreshIntlHome=()=>{try{intlCatalog();intlProfile();intlRenderCountries();intlRenderLanguages();intlRenderStandards();intlRenderCatalog();intlRenderHomeControls();intlRenderHomeCatalog();}catch(err){console.error('International standards panel render failed:',err);const host=document.getElementById('intl-home-standards');if(host)host.innerHTML='<p class="meta">بارگذاری فهرست آیین‌نامه‌ها با خطا مواجه شد. صفحه را دوباره بارگذاری کنید.</p>';}};
 
   function setWorkspaceRoute(){
     const hash = location.hash || '#app-home';
@@ -6745,6 +6747,7 @@ html[data-theme="light"] .app-sidebar{background:linear-gradient(180deg,#111b16 
    const status=document.getElementById('cloud-sync-status');
    if(status){status.textContent='اتصال ابری برقرار نشد؛ '+(cloudError.message||'خطای نامشخص');status.style.color='var(--error)';}
   }
+  if(window.javdanRefreshIntlHome)window.javdanRefreshIntlHome();
  }catch(e){
   console.error('JAVDAN authentication initialization failed:',e);
   showApp();
