@@ -857,7 +857,7 @@ header.site-banner img{background:#193656!important}
   <a href="#technical-folder"><span class="side-ico">✓</span>پایش فنی و چک‌لیست</a>
   <a href="#daily-area"><span class="side-ico">▧</span>گزارش‌های روزانه</a>
   <a href="#update-panel"><span class="side-ico">⌘</span>منابع و آیین‌نامه‌ها</a>
-  <a href="#international-standards"><span class="side-ico">🌐</span>آیین‌نامه‌های بین‌المللی</a><a href="#compliance-center">کنترل انطباق آیین‌نامه‌ای</a>
+  <a href="#international-standards"><span class="side-ico">🌐</span>آیین‌نامه‌های بین‌المللی</a><a href="#compliance-center">کنترل انطباق آیین‌نامه‌ای</a><a href="#etabs-code-workspace"><span class="side-ico">▥</span>مدل‌سازی سازه و ETABS</a>
  </nav>
  <div class="sidebar-caption">مدیریت و اسناد</div>
  <nav class="sidebar-links">
@@ -1181,6 +1181,32 @@ header.site-banner img{background:#193656!important}
     </div>
     <div class="control-card" style="margin-top:16px"><h3>نتایج کنترل انطباق</h3><div id="compliance-results"></div></div>
     <p class="pm-hint">توجه: این ابزار جایگزین محاسبات مهندس محاسب، کنترل نقشه‌ها، آزمایش‌ها یا تأیید ناظر نیست. نتایج تا تأیید قواعد و اسناد رسمی، صرفاً پرونده بررسی فنی هستند.</p>
+  </section>
+
+
+  <section class="module-view" id="etabs-code-workspace">
+    <div class="module-top"><div><h2>مدل‌سازی سازه و تنظیمات ETABS</h2><p>پیش‌تنظیمات آیین‌نامه‌ای بر اساس کشور و کدهای همین پروژه، همراه با اطلاعات اختصاصی محل پروژه</p></div><a class="module-back" href="#app-home">← بازگشت به داشبورد</a></div>
+    <div class="control-card">
+      <div id="etabs-code-summary" class="compliance-meta"></div>
+      <p class="pm-hint">کشور و آیین‌نامه از پروفایل پروژه خوانده می‌شود. انتخاب کدهای طراحی به‌صورت پیشنهادی از کاتالوگ پروژه انجام می‌شود؛ ویرایش و پذیرش نهایی باید با مرجع رسمی و ضوابط مرجع محلی کنترل شود.</p>
+      <div class="intl-grid" id="etabs-code-selectors"></div>
+    </div>
+    <div class="control-card" style="margin-top:16px">
+      <h3>اطلاعات اختصاصی پروژه برای تشکیل مدل</h3>
+      <p class="pm-hint">مقادیر وابسته به محل، گزارش خاک، نقشه‌ها و مشخصات واقعی پروژه عمداً خودکار حدس زده نمی‌شوند.</p>
+      <div id="etabs-project-fields" class="compliance-fields"></div>
+      <div class="pm-actions" style="margin-top:14px">
+        <button type="button" class="btn-primary" id="etabs-save">ذخیره تنظیمات مدل</button>
+        <button type="button" class="btn-ghost" id="etabs-export">دانلود بسته ورودی مدل (JSON)</button>
+        <button type="button" class="btn-ghost" id="etabs-print">چاپ برگه مشخصات مدل</button>
+      </div>
+      <p class="pm-hint" id="etabs-save-status" aria-live="polite"></p>
+    </div>
+    <div class="control-card" style="margin-top:16px">
+      <h3>چک‌لیست آمادگی ساخت مدل</h3>
+      <div id="etabs-readiness"></div>
+      <p class="pm-hint">این مرحله، بسته مشخصات و کدهای حاکم را آماده می‌کند؛ فایل واقعی EDB و تحلیل ETABS فقط با اتصال به ETABS نصب‌شده و رابط محلی مبتنی بر CSI API ساخته می‌شود. این صفحه فایل EDB جعلی تولید نمی‌کند.</p>
+    </div>
   </section>
 
   <section class="module-view" id="international-standards">
@@ -6681,6 +6707,91 @@ header.site-banner img{background:#193656!important}
     out+='این گزارش تأییدیه طراحی یا اجرا نیست و جایگزین نظر مهندس محاسب و ناظر نمی‌شود.';
     return out;
   }
+  // Country- and project-specific ETABS preparation profile. Presets select code references only;
+  // geographic hazards and project properties remain explicit user inputs.
+  const ETABS_PROFILE_FIELDS = [
+    ['city','شهر / منطقه پروژه','text','از اطلاعات پروژه وارد شود'],
+    ['buildingUse','کاربری ساختمان','text','مثلاً مسکونی، اداری، درمانی'],
+    ['importance','رده اهمیت / ضریب اهمیت طبق کد محلی','text','از کاربری و ضوابط مرجع تعیین شود'],
+    ['stories','تعداد طبقات','number','از نقشه معماری'],
+    ['height','ارتفاع کل سازه (m)','number','از ترازهای معماری'],
+    ['structuralSystem','سیستم باربر جانبی','text','با تأیید مهندس محاسب'],
+    ['siteClass','رده/تیپ خاک طبق کد انتخابی','text','از گزارش ژئوتکنیک و طبقه‌بندی همان کد'],
+    ['seismicHazard','پارامتر خطر لرزه‌ای / پهنه لرزه‌خیزی','text','از نقشه خطر رسمی کشور و محل پروژه'],
+    ['sds','پارامتر طیفی کوتاه‌دوره (در صورت کاربرد)','number','از خطر لرزه‌ای و کلاس خاک؛ واحد/تعریف تابع کد'],
+    ['sd1','پارامتر طیفی یک‌ثانیه (در صورت کاربرد)','number','از خطر لرزه‌ای و کلاس خاک؛ واحد/تعریف تابع کد'],
+    ['windRegion','منطقه باد / سرعت مبنای باد طبق کد','text','از نقشه باد و مرجع محلی'],
+    ['windSpeed','سرعت مبنای باد (m/s)','number','با دوره بازگشت و تعریف مرجع انتخابی'],
+    ['snowRegion','منطقه برف / بار برف مبنا','text','از نقشه برف و مرجع محلی'],
+    ['liveLoad','بار زنده مبنا (kN/m²)','number','با توجه به کاربری و جدول کد منتخب'],
+    ['deadLoad','بار مرده اضافی مبنا (kN/m²)','number','از لایه‌ها و اجزای واقعی معماری'],
+    ['fc','مقاومت مشخصه بتن (MPa)','number','از مشخصات فنی پروژه'],
+    ['fy','تنش تسلیم فولاد/میلگرد (MPa)','number','از مشخصات مصالح و استاندارد محصول'],
+    ['soilReport','شناسه و تاریخ گزارش مکانیک خاک','text','گزارش معتبر پروژه'],
+    ['qa','ظرفیت باربری مجاز/طراحی خاک (kPa)','number','مستقیماً از گزارش خاک و روش طراحی']
+  ];
+  const ETABS_CODE_LABELS = {loads:'بارگذاری و زلزله',concrete:'بتن',steel:'فولاد',geotech:'ژئوتکنیک و پی'};
+  function etabsProfileInit(){
+    if(!state.etabsModel || typeof state.etabsModel!=='object') state.etabsModel={codes:{},inputs:{},planFiles:[],updatedAt:null};
+    if(!state.etabsModel.codes)state.etabsModel.codes={};
+    if(!state.etabsModel.inputs)state.etabsModel.inputs={};
+  }
+  function etabsCodeOptions(discipline,country){
+    const standards=(state.regulatoryCatalog||[]).find(c=>c.code===country)?.standards||[];
+    const ids=(COMPLIANCE_CODE_MAP[country]?.[discipline]||[]);
+    const ordered=[...ids.map(id=>standards.find(x=>x.id===id)).filter(Boolean),...standards.filter(x=>!ids.includes(x.id))];
+    return ordered;
+  }
+  function etabsRender(){
+    etabsProfileInit();
+    const profile=intlProfile(),country=profile.country||'IR';
+    const countryMeta=(state.regulatoryCatalog||[]).find(c=>c.code===country)||{};
+    const summary=document.getElementById('etabs-code-summary');
+    if(summary)summary.innerHTML='<b>کشور فعال:</b> '+intlEsc(countryMeta.name||country)+' <span>·</span> <b>آیین‌نامه عمومی پروژه:</b> '+intlEsc((countryMeta.standards||[]).find(x=>x.id===profile.standard)?.name||profile.standard||'انتخاب نشده')+' <span>·</span> <b>ویرایش:</b> '+intlEsc(profile.edition||'نیازمند تعیین/تأیید');
+    const selectors=document.getElementById('etabs-code-selectors');
+    if(selectors){
+      selectors.innerHTML=Object.keys(ETABS_CODE_LABELS).map(d=>{
+        const opts=etabsCodeOptions(d,country),saved=state.etabsModel.codes[d]||{};
+        const chosen=opts.some(x=>x.id===saved.id)?saved.id:(opts[0]?.id||'');
+        const meta=opts.find(x=>x.id===chosen)||{};
+        state.etabsModel.codes[d]={id:chosen,edition:saved.edition||meta.edition||'',source:saved.source||meta.source||''};
+        return '<div class="field-group"><label for="etabs-code-'+d+'">'+ETABS_CODE_LABELS[d]+' — کد مرجع</label><select class="form-control" id="etabs-code-'+d+'" data-etabs-code="'+d+'">'+opts.map(x=>'<option value="'+intlEsc(x.id)+'" '+(x.id===chosen?'selected':'')+'>'+intlEsc(x.name)+'</option>').join('')+'</select><label>ویرایش / سال</label><input class="form-control" data-etabs-edition="'+d+'" value="'+intlEsc(state.etabsModel.codes[d].edition)+'" placeholder="از مرجع رسمی کنترل شود"><label>منبع رسمی</label><input class="form-control" data-etabs-source="'+d+'" value="'+intlEsc(state.etabsModel.codes[d].source)+'" placeholder="لینک مرجع معتبر"></div>';
+      }).join('');
+      selectors.querySelectorAll('[data-etabs-code],[data-etabs-edition],[data-etabs-source]').forEach(el=>el.addEventListener('change',()=>{etabsCapture();etabsRenderReadiness();saveState();}));
+    }
+    const host=document.getElementById('etabs-project-fields');
+    if(host){
+      host.innerHTML=ETABS_PROFILE_FIELDS.map(([key,label,type,hint])=>'<div class="field-group"><label for="etabs-field-'+key+'">'+label+'</label><input class="form-control" id="etabs-field-'+key+'" data-etabs-field="'+key+'" type="'+type+'" '+(type==='number'?'step="any"':'')+' value="'+intlEsc(state.etabsModel.inputs[key]??'')+'" placeholder="'+intlEsc(hint)+'"></div>').join('');
+      host.querySelectorAll('[data-etabs-field]').forEach(el=>el.addEventListener('change',()=>{etabsCapture();etabsRenderReadiness();saveState();}));
+    }
+    etabsRenderReadiness();
+  }
+  function etabsCapture(){
+    etabsProfileInit();
+    document.querySelectorAll('[data-etabs-code]').forEach(el=>{const d=el.dataset.etabsCode,edition=document.querySelector('[data-etabs-edition="'+d+'"]'),source=document.querySelector('[data-etabs-source="'+d+'"]');state.etabsModel.codes[d]={id:el.value,edition:edition?.value.trim()||'',source:source?.value.trim()||''};});
+    document.querySelectorAll('[data-etabs-field]').forEach(el=>{state.etabsModel.inputs[el.dataset.etabsField]=el.value.trim();});
+    state.etabsModel.updatedAt=new Date().toISOString();
+  }
+  function etabsBuildPackage(){
+    etabsCapture();
+    const profile=intlProfile(),country=(state.regulatoryCatalog||[]).find(c=>c.code===profile.country)||{};
+    const codes={};
+    Object.entries(state.etabsModel.codes).forEach(([d,c])=>{const meta=(country.standards||[]).find(x=>x.id===c.id)||{};codes[d]={...c,name:meta.name||c.id,verificationStatus:c.edition&&c.source?'منبع و ویرایش ثبت شده؛ اعتبارسنجی رسمی لازم است':'نیازمند تکمیل و تأیید ویرایش/منبع'};});
+    return {schema:'javdan-etabs-input-package-v1',project:{name:state.project||'',client:state.client||'',country:profile.country,language:profile.language,governingStandard:profile.standard,governingEdition:profile.edition,governingSource:profile.source},codes,inputs:state.etabsModel.inputs,planFiles:state.etabsModel.planFiles||[],createdAt:new Date().toISOString(),limitations:['این بسته فایل EDB نیست و مستقیماً جایگزین مدل ETABS نمی‌شود.','پارامترهای خطر لرزه‌ای، باد، برف، خاک و بارهای اختصاصی باید از مرجع رسمی و مدارک پروژه تأیید شوند.','ترکیب‌بارها و تنظیمات خودکار باید با نسخه ETABS و کد انتخابی تطبیق داده شوند.','مدل نهایی باید توسط مهندس محاسب کنترل و تأیید شود.']};
+  }
+  function etabsRenderReadiness(){
+    const host=document.getElementById('etabs-readiness');if(!host)return;
+    const vals=state.etabsModel?.inputs||{},missing=ETABS_PROFILE_FIELDS.filter(([k])=>String(vals[k]??'').trim()==='');
+    const codes=state.etabsModel?.codes||{},codeMissing=Object.entries(codes).filter(([,v])=>!v.id||!v.edition||!v.source);
+    host.innerHTML='<p><b>اطلاعات اختصاصی ثبت‌نشده:</b> '+missing.length.toLocaleString('fa-IR')+' مورد از '+ETABS_PROFILE_FIELDS.length.toLocaleString('fa-IR')+'</p><ul>'+missing.map(([k,l])=>'<li>'+intlEsc(l)+'</li>').join('')+'</ul><p><b>کدهای نیازمند تکمیل ویرایش یا منبع:</b> '+codeMissing.length.toLocaleString('fa-IR')+' حوزه از ۴ حوزه</p><p class="pm-hint">وضعیت فعلی: '+(missing.length||codeMissing.length?'اطلاعات برای مدل نهایی کامل نیست؛ موارد بالا را تکمیل کنید.':'اطلاعات فرم تکمیل شده؛ صحت و کفایت فنی و انطباق رسمی همچنان باید کنترل شود.')+'</p>';
+  }
+  function etabsInit(){
+    etabsProfileInit();
+    document.getElementById('etabs-save')?.addEventListener('click',()=>{etabsCapture();saveState();const el=document.getElementById('etabs-save-status');if(el)el.textContent='تنظیمات مدل برای همین پروژه ذخیره شد.';etabsRenderReadiness();});
+    document.getElementById('etabs-export')?.addEventListener('click',()=>{const pkg=etabsBuildPackage(),blob=new Blob([JSON.stringify(pkg,null,2)],{type:'application/json;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='javdan-etabs-input-package.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);saveState();});
+    document.getElementById('etabs-print')?.addEventListener('click',()=>{const pkg=etabsBuildPackage(),w=window.open('','_blank');if(!w){alert('برای چاپ، پنجره بازشو را مجاز کنید.');return;}w.document.write('<html lang="fa" dir="rtl"><meta charset="utf-8"><title>مشخصات ورودی مدل سازه</title><style>body{font-family:Tahoma,Arial;line-height:2;padding:28px}pre{white-space:pre-wrap;direction:ltr;text-align:left}</style><h2>جاودان سازه | مشخصات ورودی مدل ETABS</h2><p>پروژه: '+intlEsc(state.project||'')+'</p><pre>'+JSON.stringify(pkg,null,2).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</pre><script>window.onload=()=>window.print()<\/script></html>');w.document.close();});
+    etabsRender();
+  }
   function complianceInit(){
     const sel=document.getElementById('compliance-module-select'); if(!sel)return;
     sel.addEventListener('change',()=>{complianceCapture(complianceCurrentKey);complianceCurrentKey=sel.value;complianceRender();saveState();});
@@ -6690,6 +6801,7 @@ header.site-banner img{background:#193656!important}
     complianceRender();
   }
   complianceInit();
+  etabsInit();
   // Keep the compliance workspace synchronized when the project country changes in the international-code center.
   document.getElementById('intl-country')?.addEventListener('change',()=>{
     complianceCapture(complianceCurrentKey);
@@ -6697,7 +6809,7 @@ header.site-banner img{background:#193656!important}
     const country=(state.regulatoryProfile||{}).country||'IR';
     const available=(state.regulatoryCatalog||[]).find(c=>c.code===country)?.standards||[];
     if(saved && saved.standard!=='custom' && !available.some(x=>x.id===saved.standard)) delete state.compliance.standards[key];
-    complianceRender(); saveState();
+    complianceRender(); etabsRender(); saveState();
   });
 
   function setWorkspaceRoute(){
@@ -6706,14 +6818,17 @@ header.site-banner img{background:#193656!important}
     const updates = hash === '#update-panel';
     const international = hash === '#international-standards';
     const compliance = hash === '#compliance-center';
+    const etabs = hash === '#etabs-code-workspace';
     const folder = document.getElementById('technical-folder');
     const updateFolder = document.getElementById('update-panel');
     const intlFolder = document.getElementById('international-standards');
     const complianceFolder = document.getElementById('compliance-center');
+    const etabsFolder = document.getElementById('etabs-code-workspace');
     if(folder) folder.classList.toggle('active', technical);
     if(updateFolder) updateFolder.classList.toggle('active', updates);
     if(intlFolder) intlFolder.classList.toggle('active', international);
     if(complianceFolder) complianceFolder.classList.toggle('active', compliance);
+    if(etabsFolder) etabsFolder.classList.toggle('active', etabs);
     document.querySelectorAll('.app-sidebar a').forEach(a=>{
       const href=a.getAttribute('href');
       a.classList.toggle('active',
@@ -6721,12 +6836,14 @@ header.site-banner img{background:#193656!important}
         (updates && href==='#update-panel') ||
         (international && href==='#international-standards') ||
         (compliance && href==='#compliance-center') ||
+        (etabs && href==='#etabs-code-workspace') ||
         (!technical && !updates && !international && !compliance && href==='#app-home'));
     });
     if(technical && folder) setTimeout(()=>folder.scrollIntoView({behavior:'smooth',block:'start'}),30);
     else if(updates && updateFolder) setTimeout(()=>updateFolder.scrollIntoView({behavior:'smooth',block:'start'}),30);
     else if(international && intlFolder) setTimeout(()=>intlFolder.scrollIntoView({behavior:'smooth',block:'start'}),30);
     else if(compliance && complianceFolder) { complianceRender(); setTimeout(()=>complianceFolder.scrollIntoView({behavior:'smooth',block:'start'}),30); }
+    else if(etabs && etabsFolder) { etabsRender(); setTimeout(()=>etabsFolder.scrollIntoView({behavior:'smooth',block:'start'}),30); }
     else if(hash==='#app-home' || hash==='#pm-workspace' || hash==='#daily-area' || !location.hash) window.scrollTo({top:0,behavior:'smooth'});
   }
   window.addEventListener('hashchange',setWorkspaceRoute);
