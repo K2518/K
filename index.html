@@ -6569,19 +6569,21 @@ header.site-banner img{background:#193656!important}
     const missing=mod.fields.filter(([name])=>String(vals[name]??'').trim()==='').map(([,label])=>label);
     const num=(name)=>{const raw=String(vals[name]??'').trim();return raw===''?null:Number(raw);};
     const add=(level,title,actual,reason,action)=>findings.push({level,title,actual,reason,action});
-    mod.fields.forEach(([name,label,type])=>{if(type==='number'){const v=num(name);if(v!==null&&!Number.isFinite(v))add('error',label,String(vals[name]),'مقدار واردشده عدد معتبر نیست.','مقدار عددی معتبر و با واحد درج‌شده وارد شود.');else if(v!==null&&v<0)add('error',label,String(v),'مقدار منفی برای این ورودی قابل قبول نیست.','مقدار، علامت و واحد را با گزارش محاسبات کنترل کنید.');}});
+    mod.fields.forEach(([name,label,type])=>{if(type==='number'){const raw=String(vals[name]??'').trim();const v=num(name);if(raw!==''&&!Number.isFinite(v))add('error',label,String(vals[name]),'مقدار واردشده عدد معتبر نیست.','مقدار عددی معتبر و با واحد درج‌شده وارد شود.');}});
     if(key==='concrete'){
       ['fc','fy'].forEach(n=>{const v=num(n);if(v!==null&&v<=0)add('error',n==='fc'?'مقاومت مشخصه بتن':'تنش تسلیم میلگرد',String(v),'این مشخصه مقاومتی باید بزرگ‌تر از صفر باشد.','مقدار و واحد را با مدارک مصالح و مشخصات طراحی تطبیق دهید.');});
       const b=num('columnB'),h=num('columnH'),cover=num('cover'),dia=num('barDia'),count=num('barCount'),sd=num('stirrupDia'),ss=num('stirrupSpacing'),demand=num('shearDemand'),capacity=num('shearCapacity');
       if(b!==null&&b<=0||h!==null&&h<=0)add('error','ابعاد ستون','عرض='+b+' mm، ارتفاع='+h+' mm','ابعاد مقطع باید بزرگ‌تر از صفر باشند.','ابعاد را از نقشه و مدل سازه دوباره وارد کنید.');
       if(count!==null&&(!Number.isInteger(count)||count<=0))add('error','تعداد میلگرد طولی',String(count),'تعداد میلگرد باید عدد صحیح مثبت باشد.','تعداد واقعی میلگردها را از نقشه/جزئیات آرماتور وارد کنید.');
+      if(cover!==null&&cover<0)add('error','پوشش بتن',String(cover),'پوشش بتن نمی‌تواند منفی باشد.','پوشش را با واحد میلی‌متر و جزئیات اجرایی تطبیق دهید.');
       if(dia!==null&&dia<=0||sd!==null&&sd<=0||ss!==null&&ss<=0)add('error','جزئیات آرماتور','قطر='+dia+'، قطر خاموت='+sd+'، فاصله='+ss,'قطرها و فاصله خاموت باید مثبت باشند.','مقادیر را با نقشه اجرایی و واحد میلی‌متر تطبیق دهید.');
       if(cover!==null&&b!==null&&h!==null&&cover>=Math.min(b,h)/2)add('error','پوشش بتن',cover+' mm','پوشش واردشده نسبت به کوچک‌ترین بعد مقطع نامعقول است؛ این کنترل صرفاً کنترل هندسی اولیه است.','واحد پوشش و ابعاد مقطع را بررسی کنید.');
       if(capacity!==null&&capacity<=0)add('error','ظرفیت برشی گزارش‌شده',String(capacity),'ظرفیت برشی باید مثبت باشد.','منشأ ظرفیت، واحد و خروجی طراحی را بررسی کنید.');
       if(demand!==null&&capacity!==null&&demand>capacity)add('error','ظرفیت برشی گزارش‌شده','تقاضا '+demand+' kN > ظرفیت '+capacity+' kN','تقاضای برشی واردشده از ظرفیت گزارش‌شده بیشتر است.','مدل، ترکیبات بار، واحدها و طراحی برش را بازبینی کنید؛ این مقایسه جایگزین کنترل کامل برش آیین‌نامه‌ای نیست.');
     }
     if(key==='steel'){
-      const L=num('length'),sl=num('slenderness'),d=num('demand'),c=num('capacity');
+      const L=num('length'),sl=num('slenderness'),d=num('demand'),c=num('capacity'),fy=num('fy');
+      if(fy!==null&&fy<=0)add('error','تنش تسلیم فولاد',String(fy),'تنش تسلیم باید بزرگ‌تر از صفر باشد.','گرید فولاد و مقدار مقاومت تسلیم را از گواهی مصالح کنترل کنید.');
       if(L!==null&&L<=0)add('error','طول عضو',String(L),'طول عضو باید مثبت باشد.','طول مؤثر و واحد را کنترل کنید.');
       if(sl!==null&&sl<=0)add('error','نسبت لاغری',String(sl),'نسبت لاغری باید مثبت باشد.','طول مؤثر، شعاع ژیراسیون و تعریف نسبت لاغری را کنترل کنید.');
       if(c!==null&&c<=0)add('error','ظرفیت عضو فولادی',String(c),'ظرفیت طراحی عضو باید مثبت باشد.','مبنای محاسبه و واحد ظرفیت را بررسی کنید.');
@@ -6589,10 +6591,11 @@ header.site-banner img{background:#193656!important}
     }
     if(key==='loads'){
       const h=num('height'),t=num('period'),v=num('baseShear'),dr=num('drift');
+      ['deadLoad','liveLoad','windLoad'].forEach(n=>{const x=num(n);if(x!==null&&x<0)add('error',n==='deadLoad'?'بار مرده':n==='liveLoad'?'بار زنده':'بار باد',String(x),'مقدار بار واردشده منفی است؛ بار باید به‌صورت مقدار قدرمطلق و با قرارداد واحد مشخص ثبت شود.','مبنای بارگذاری، علامت و واحد را از گزارش بارگذاری کنترل کنید.');});
       if(h!==null&&h<=0)add('error','ارتفاع سازه',String(h),'ارتفاع سازه باید مثبت باشد.','ارتفاع را بر اساس ترازهای واقعی پروژه وارد کنید.');
       if(t!==null&&t<=0)add('error','زمان تناوب',String(t),'زمان تناوب باید بزرگ‌تر از صفر باشد.','واحد ثانیه و خروجی تحلیل را بررسی کنید.');
       if(v!==null&&v<=0)add('error','برش پایه',String(v),'برش پایه باید مثبت باشد؛ صفر یا مقدار منفی نیازمند بررسی خروجی تحلیل است.','واحد، جهت تحلیل و خروجی ترکیب بار را کنترل کنید.');
-      if(dr!==null&&dr<0)add('error','دریفت',String(dr),'قدر مطلق دریفت نمی‌تواند منفی گزارش شود.','مقدار مطلق و واحد/تعریف دریفت را وارد کنید.');
+      if(dr!==null&&!Number.isFinite(Math.abs(dr)))add('error','دریفت',String(dr),'مقدار دریفت معتبر نیست.','خروجی تحلیل و واحد دریفت را بررسی کنید.');
     }
     if(key==='execution'){
       const negative=/(مردود|رد شده|عدم انجام|انجام نشده|فاقد|نامنطبق|ناایمن|تایید نشده|تأیید نشده|بدون گواهی|نقص|غیرمجاز)/;
@@ -6601,6 +6604,8 @@ header.site-banner img{background:#193656!important}
     }
     if(key==='geotech'){
       const qa=num('qa'),q=num('qmax'),s=num('settlement'),allow=num('allowSettlement'),exc=num('excavation');
+      if(s!==null&&s<0)add('error','نشست محاسبه‌شده',String(s),'نشست در این فیلد باید به‌صورت مقدار مثبت/قدر مطلق وارد شود.','قرارداد علامت و نوع نشست را کنترل کنید.');
+      if(exc!==null&&exc<0)add('error','عمق گودبرداری',String(exc),'عمق گودبرداری باید به‌صورت مقدار مثبت وارد شود.','عمق را نسبت به تراز مبنا و با واحد متر ثبت کنید.');
       if(qa!==null&&qa<=0)add('error','ظرفیت باربری مجاز خاک',String(qa),'ظرفیت باربری باید مثبت باشد.','واحد و مقدار گزارش ژئوتکنیک را کنترل کنید.');
       if(allow!==null&&allow<=0)add('error','حد مجاز نشست',String(allow),'حد مجاز نشست باید مثبت باشد.','حد مجاز را از مبانی طراحی/گزارش ژئوتکنیک معتبر وارد کنید.');
       if(qa!==null&&q!==null&&q>qa)add('error','کنترل مقدماتی فشار زیر پی','qmax='+q+' kPa > qa='+qa+' kPa','فشار بیشینه گزارش‌شده از ظرفیت باربری مجاز واردشده بیشتر است.','ابعاد پی، بارها، سطح مؤثر، ترکیب بار و مبنای qa را بررسی کنید؛ شرایط بارگذاری و ضرایب باید با آیین‌نامه تطبیق داده شوند.');
