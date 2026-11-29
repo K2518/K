@@ -5899,6 +5899,19 @@ html[data-theme="light"] .app-sidebar{background:linear-gradient(180deg,#111b16 
     const map={'pm-manager':'manager','pm-start':'start','pm-finish':'finish','pm-budget':'budget','pm-actual-cost':'actualCost','pm-physical':'physical'};
     Object.entries(map).forEach(([id,key])=>{const el=document.getElementById(id);if(el)el.value=pmRef[key]??'';});
     renderProgress();renderChecklist(currentFilter());updateProgressBars();renderNotebook();
+    // Cloud project data may contain an older/empty regulatory catalog; always merge
+    // the built-in country/code starter list after loading a project, then repaint both panels.
+    if(typeof intlCatalog==='function'){
+      intlCatalog();
+      intlProfile();
+      intlRenderCountries();
+      intlRenderLanguages();
+      intlRenderStandards();
+      intlRenderCatalog();
+      intlApplyLanguage();
+      if(typeof intlRenderHomeControls==='function')intlRenderHomeControls();
+      if(typeof intlRenderHomeCatalog==='function')intlRenderHomeCatalog();
+    }
     if(window.__javdanPmRender)window.__javdanPmRender();
   }
   async function loadCloudProject(row){
