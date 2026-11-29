@@ -1195,6 +1195,11 @@ header.site-banner img{background:#193656!important}
       <h3>اطلاعات اختصاصی پروژه برای تشکیل مدل</h3>
       <p class="pm-hint">مقادیر وابسته به محل، گزارش خاک، نقشه‌ها و مشخصات واقعی پروژه عمداً خودکار حدس زده نمی‌شوند.</p>
       <div id="etabs-project-fields" class="compliance-fields"></div>
+      <div class="control-card" style="margin-top:14px;background:var(--surface-2)">
+        <h4>مدل نمونه آزمایشی ساختمان</h4>
+        <div id="etabs-model-preview" aria-live="polite"></div>
+        <p class="pm-hint">نمای شماتیک برای آزمایش رابط کاربری است؛ جایگزین مدل تحلیلی، نقشه اجرایی یا مدل تأییدشده ETABS نیست.</p>
+      </div>
       <div class="pm-actions" style="margin-top:14px">
         <button type="button" class="btn-primary" id="etabs-save">ذخیره تنظیمات مدل</button>
         <button type="button" class="btn-ghost" id="etabs-export">دانلود بسته ورودی مدل (JSON)</button>
@@ -5957,6 +5962,37 @@ header.site-banner img{background:#193656!important}
           ]
         }
       };
+      // Complete sample datasets for every technical and modeling workspace.
+      demoState.regulatoryProfile={country:'IR',language:'fa',standard:'ir-2800-v5',edition:'ویرایش پنجم؛ ابلاغ ۱۴۰۴؛ دوره گذار اعلام‌شده تا پایان اردیبهشت ۱۴۰۶',discipline:'structural',source:'https://sama.mporg.ir/sites/publish/SitePages/ZabetehView.aspx?mdid=6053'};
+      demoState.compliance={
+        inputs:{
+          concrete:{system:'قاب خمشی بتن‌آرمه همراه دیوار برشی؛ صرفاً نمونه',fc:30,fy:400,columnB:500,columnH:600,cover:40,barDia:20,barCount:12,stirrupDia:10,stirrupSpacing:100,shearDemand:320,shearCapacity:360},
+          steel:{system:'قاب مهاربندی‌شده نمونه',steelGrade:'S355 - داده فرضی',fy:355,memberType:'ستون',section:'BOX 300×300×12 - فرضی',length:3200,slenderness:72,demand:820,capacity:950,connection:'اتصال پیچی نمونه',boltGrade:'کلاس 8.8 - فرضی'},
+          loads:{city:'تهران - محل نمونه',risk:'گروه اهمیت متوسط - نمونه',soilType:'تیپ خاک III - فرضی و نیازمند گزارش خاک',system:'قاب خمشی بتن‌آرمه + دیوار برشی؛ نمونه',height:16,period:0.65,baseShear:780,drift:0.004,deadLoad:6.5,liveLoad:2,windLoad:0.8},
+          geotech:{soilReport:'گزارش نمونه GEO-DEMO-001؛ غیرواقعی',foundationType:'رادیه نمونه',qa:200,qmax:165,settlement:18,allowSettlement:25,groundwater:4.5,liquefaction:'در نمونه فرضی: نیازمند ارزیابی گزارش ژئوتکنیک',dimensions:'18 × 24 × 0.8',excavation:3.2},
+          execution:{concreteTests:'نمونه: گزارش آزمایش بتن DEMO-C-01؛ فاقد اعتبار اجرایی',weldTests:'نمونه: گزارش جوش DEMO-W-01؛ فاقد اعتبار اجرایی',rebarInspection:'بازرسی نمونه ثبت شده؛ نیازمند تأیید ناظر',formwork:'قالب‌بندی نمونه: کنترل اولیه انجام شده',bolts:'گزارش نمونه پیچ‌ها ثبت شده؛ کنترل گشتاور لازم است',witness:'صورت‌جلسه‌های نمونه DEMO-MIN-01 تا 03',safety:'ارزیابی نمونه: تجهیزات حفاظت فردی و حصار کنترل شود',materials:'گواهی‌های نمونه؛ باید با محموله واقعی تطبیق داده شوند',curing:'عمل‌آوری نمونه: مرطوب نگه‌داشتن طبق مشخصات فنی پروژه',asBuilt:'نقشه چون‌ساخت نمونه: در انتظار تکمیل'}
+        },
+        standards:{
+          concrete:{standard:'ir-topic9',edition:'مبحث نهم، ویرایش پنجم ۱۳۹۹',source:'https://technobetar.ir/code/nbri/mabhas-9'},
+          steel:{standard:'ir-topic10',edition:'مبحث دهم، ویرایش پنجم ۱۴۰۱',source:'https://technobetar.ir/code/nbri/mabhas-10'},
+          loads:{standard:'ir-2800-v5',edition:'استاندارد ۲۸۰۰، ویرایش پنجم؛ ابلاغ ۱۴۰۴',source:'https://sama.mporg.ir/sites/publish/SitePages/ZabetehView.aspx?mdid=6053'},
+          geotech:{standard:'ir-topic7',edition:'مبحث هفتم، ویرایش چهارم ۱۴۰۰',source:'https://technobetar.ir/code/nbri/mabhas-7'},
+          execution:{standard:'ir-topic12',edition:'مبحث دوازدهم، ویرایش پنجم ۱۴۰۳',source:'https://irceo.ir/fa/news/35804/'}
+        },results:{},updatedAt:new Date().toISOString(),demoNotice:'تمام ورودی‌ها ساختگی و صرفاً برای آزمون رابط کاربری هستند؛ هیچ نتیجه‌ای تأیید طراحی یا انطباق نیست.'};
+      demoState.etabsModel={
+        codes:{
+          loads:{id:'ir-2800-v5',edition:'ویرایش پنجم؛ ابلاغ ۱۴۰۴؛ دوره گذار تا پایان اردیبهشت ۱۴۰۶',source:'https://sama.mporg.ir/sites/publish/SitePages/ZabetehView.aspx?mdid=6053'},
+          concrete:{id:'ir-topic9',edition:'ویرایش پنجم ۱۳۹۹',source:'https://technobetar.ir/code/nbri/mabhas-9'},
+          steel:{id:'ir-topic10',edition:'ویرایش پنجم ۱۴۰۱',source:'https://technobetar.ir/code/nbri/mabhas-10'},
+          geotech:{id:'ir-topic7',edition:'ویرایش چهارم ۱۴۰۰',source:'https://technobetar.ir/code/nbri/mabhas-7'}
+        },
+        inputs:{city:'تهران - محل نمونه',buildingUse:'مسکونی',importance:'متوسط - فرضی، تأیید با ضوابط محل',stories:5,height:16,structuralSystem:'قاب خمشی بتن‌آرمه + دیوار برشی؛ طرح مفهومی',siteClass:'تیپ III - فرضی، نیازمند گزارش ژئوتکنیک',seismicHazard:'پهنه لرزه‌ای باید از نقشه رسمی محل پروژه استخراج شود؛ مقدار این نمونه فرضی است',sds:0.75,sd1:0.35,windRegion:'منطقه باد نمونه؛ نیازمند تعیین از نقشه رسمی',windSpeed:30,snowRegion:'منطقه برف نمونه؛ نیازمند تعیین از نقشه رسمی',liveLoad:2,deadLoad:6.5,fc:30,fy:400,soilReport:'GEO-DEMO-001؛ گزارش ساختگی',qa:200},
+        modelDraft:{title:'ساختمان نمونه پنج‌طبقه',stories:5,typicalStoryHeight:3.2,gridX:3,gridY:2,columns:12,beams:17,slabs:5,system:'بتن‌آرمه + دیوار برشی',units:'kN, m, C',axesX:['A','B','C','D'],axesY:['1','2','3'],bayWidths:[5,5,5],bayLengths:[4,4],membersNotice:'ابعاد اعضا و موقعیت‌ها صرفاً نمونه‌اند؛ از نقشه معماری واقعی استخراج نشده‌اند.'},
+        planFiles:[],updatedAt:new Date().toISOString(),demoOnly:true
+      };
+      demoState.evidence={};
+      const demoEvidenceKey='chk-'+hashId('foundation/'+0+'/کنترل نمونه آرماتوربندی و کاور پیش از بتن‌ریزی');
+      demoState.evidence[demoEvidenceKey]={description:'مستند ساختگی پروژه آزمایشی؛ عکس و گزارش واقعی بارگذاری نشده است.',report:'نمونه برای نمایش فرم مستندات و گردش کار',fileName:'DEMO-NOT-A-REAL-ATTACHMENT.txt',url:''};
       try{
         const {data:created,error:createError}=await cloudClient.from('projects').insert({name:demoName,client_name:demoState.client,created_by:cloudUser.id,project_data:demoState}).select('id,name,client_name,project_data,created_at').single();
         if(createError)throw createError;
@@ -6766,7 +6802,16 @@ header.site-banner img{background:#193656!important}
       host.innerHTML=ETABS_PROFILE_FIELDS.map(([key,label,type,hint])=>'<div class="field-group"><label for="etabs-field-'+key+'">'+label+'</label><input class="form-control" id="etabs-field-'+key+'" data-etabs-field="'+key+'" type="'+type+'" '+(type==='number'?'step="any"':'')+' value="'+intlEsc(state.etabsModel.inputs[key]??'')+'" placeholder="'+intlEsc(hint)+'"></div>').join('');
       host.querySelectorAll('[data-etabs-field]').forEach(el=>el.addEventListener('change',()=>{etabsCapture();etabsRenderReadiness();saveState();}));
     }
+    etabsRenderModelPreview();
     etabsRenderReadiness();
+  }
+  function etabsRenderModelPreview(){
+    const host=document.getElementById('etabs-model-preview');if(!host)return;
+    const m=state.etabsModel?.modelDraft;
+    if(!m){host.innerHTML='<p class="pm-hint">برای این پروژه هنوز مدل نمونه‌ای ثبت نشده است.</p>';return;}
+    const xs=[85,185,285,385],ys=[48,118,188],lines=xs.map(x=>'<line x1="'+x+'" y1="48" x2="'+x+'" y2="188" stroke="currentColor" stroke-width="2" opacity=".65"/>').join('')+ys.map(y=>'<line x1="85" y1="'+y+'" x2="385" y2="'+y+'" stroke="currentColor" stroke-width="2" opacity=".65"/>').join('');
+    const cols=xs.flatMap(x=>ys.map(y=>'<rect x="'+(x-5)+'" y="'+(y-5)+'" width="10" height="10" rx="2" fill="#c69a42"/>')).join('');
+    host.innerHTML='<div style="display:grid;grid-template-columns:minmax(0,1.3fr) minmax(180px,1fr);gap:14px;align-items:center"><svg viewBox="0 0 470 235" role="img" aria-label="نمای شماتیک شبکه محورها و ستون‌های مدل نمونه" style="width:100%;max-height:250px;background:var(--surface);border:1px solid var(--border);border-radius:12px"><text x="235" y="20" text-anchor="middle" fill="currentColor" font-size="12">پلان شماتیک طبقه تیپ</text>'+lines+cols+xs.map((x,i)=>'<text x="'+x+'" y="211" text-anchor="middle" fill="currentColor" font-size="11">'+String.fromCharCode(65+i)+'</text>').join('')+ys.map((y,i)=>'<text x="62" y="'+(y+4)+'" text-anchor="middle" fill="currentColor" font-size="11">'+(i+1)+'</text>').join('')+'</svg><div><b>'+intlEsc(m.title||'مدل نمونه')+'</b><p>طبقات: '+intlEsc(m.stories)+'<br>ارتفاع طبقه: '+intlEsc(m.typicalStoryHeight)+' متر<br>شبکه محورها: '+intlEsc(m.gridX+' × '+m.gridY)+' دهانه<br>تعداد ستون‌های شماتیک: '+intlEsc(m.columns)+'<br>سیستم: '+intlEsc(m.system)+'</p><small class="pm-hint">داده‌های شماتیک و فرضی؛ نیازمند تطبیق با نقشه معماری و تأیید مهندس محاسب.</small></div></div>';
   }
   function etabsCapture(){
     etabsProfileInit();
@@ -6779,7 +6824,7 @@ header.site-banner img{background:#193656!important}
     const profile=intlProfile(),country=(state.regulatoryCatalog||[]).find(c=>c.code===profile.country)||{};
     const codes={};
     Object.entries(state.etabsModel.codes).forEach(([d,c])=>{const meta=(country.standards||[]).find(x=>x.id===c.id)||{};codes[d]={...c,name:meta.name||c.id,verificationStatus:c.edition&&c.source?'منبع و ویرایش ثبت شده؛ اعتبارسنجی رسمی لازم است':'نیازمند تکمیل و تأیید ویرایش/منبع'};});
-    return {schema:'javdan-etabs-input-package-v1',project:{name:state.project||'',client:state.client||'',country:profile.country,language:profile.language,governingStandard:profile.standard,governingEdition:profile.edition,governingSource:profile.source},codes,inputs:state.etabsModel.inputs,planFiles:state.etabsModel.planFiles||[],createdAt:new Date().toISOString(),limitations:['این بسته فایل EDB نیست و مستقیماً جایگزین مدل ETABS نمی‌شود.','پارامترهای خطر لرزه‌ای، باد، برف، خاک و بارهای اختصاصی باید از مرجع رسمی و مدارک پروژه تأیید شوند.','ترکیب‌بارها و تنظیمات خودکار باید با نسخه ETABS و کد انتخابی تطبیق داده شوند.','مدل نهایی باید توسط مهندس محاسب کنترل و تأیید شود.']};
+    return {schema:'javdan-etabs-input-package-v1',project:{name:state.project||'',client:state.client||'',country:profile.country,language:profile.language,governingStandard:profile.standard,governingEdition:profile.edition,governingSource:profile.source},codes,inputs:state.etabsModel.inputs,modelDraft:state.etabsModel.modelDraft||null,planFiles:state.etabsModel.planFiles||[],createdAt:new Date().toISOString(),limitations:['این بسته فایل EDB نیست و مستقیماً جایگزین مدل ETABS نمی‌شود.','پارامترهای خطر لرزه‌ای، باد، برف، خاک و بارهای اختصاصی باید از مرجع رسمی و مدارک پروژه تأیید شوند.','ترکیب‌بارها و تنظیمات خودکار باید با نسخه ETABS و کد انتخابی تطبیق داده شوند.','مدل نهایی باید توسط مهندس محاسب کنترل و تأیید شود.']};
   }
   function etabsRenderReadiness(){
     const host=document.getElementById('etabs-readiness');if(!host)return;
