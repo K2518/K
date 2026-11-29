@@ -6551,7 +6551,6 @@ header.site-banner img{background:#193656!important}
     const found=complianceGetCode(country,standardId);
     return 'کشور: '+country+' | استاندارد: '+(found?.name||standardId||'انتخاب نشده')+' | ویرایش: '+((saved&&saved.edition)||p.edition||'تعیین نشده')+' | منبع: '+((saved&&saved.source)||p.source||'ثبت نشده');
   }
-  let complianceCurrentKey='concrete';
   function complianceCapture(key){
     if(!key || !COMPLIANCE_MODULES[key])return;
     if(!state.compliance.standards)state.compliance.standards={};
