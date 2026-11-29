@@ -6972,15 +6972,19 @@ header.site-banner img{background:#193656!important}
       for(let i=0;i<chosen.length;i++){
         const file=chosen[i],ext=(file.name.split('.').pop()||'').toLowerCase();
         etabsPlanStatus('در حال بررسی و بارگذاری '+(i+1)+' از '+chosen.length+': '+file.name+' …');
+        let extractionInfo=null;
         if(ext==='dxf'){
-          try{const parsed=etabsParseDxfText(await file.text());if(parsed.count){state.etabsModel.planGeometry={...parsed,sourceName:file.name,extractedAt:new Date().toISOString(),status:'dxf-geometry-preview'};}}
-          catch(parseError){console.warn('DXF preview parsing failed',parseError);}
+          try{
+            const parsed=etabsParseDxfText(await file.text());
+            if(parsed.count){state.etabsModel.planGeometry={...parsed,sourceName:file.name,extractedAt:new Date().toISOString(),status:'dxf-geometry-preview'};extractionInfo={segmentCount:parsed.count,entityCounts:parsed.entityCounts,layerCounts:parsed.layerCounts,parserVersion:parsed.parserVersion};}
+            else extractionInfo={segmentCount:0,warning:'No supported geometric entities were found'};
+          }catch(parseError){console.warn('DXF geometry extraction failed',parseError);extractionInfo={segmentCount:0,warning:parseError.message||String(parseError)};}
         }
         const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-100);
         const path=cloudUser.id+'/'+cloudProjectId+'/'+Date.now()+'-'+i+'-'+safe;
         const {error}=await cloudClient.storage.from('project-plans').upload(path,file,{upsert:false,contentType:file.type||'application/octet-stream',cacheControl:'3600'});
         if(error)throw new Error('ذخیره فایل «'+file.name+'» انجام نشد. '+(error.message||error.error||'خطای فضای ذخیره‌سازی')+' | مطمئن شو bucket خصوصی project-plans ساخته شده است.');
-        uploaded.push({name:file.name,size:file.size,type:file.type||'application/octet-stream',extension:ext,path,uploadedAt:new Date().toISOString(),status:ext==='dxf'?'dxf-geometry-preview':(ext==='dwg'?'uploaded-not-parsed':'reference-file')});
+        uploaded.push({name:file.name,size:file.size,type:file.type||'application/octet-stream',extension:ext,path,uploadedAt:new Date().toISOString(),status:ext==='dxf'?(extractionInfo?.segmentCount?'dxf-geometry-preview':'dxf-uploaded-no-geometry'):(ext==='dwg'?'uploaded-not-parsed':'reference-file'),extraction:extractionInfo});
       }
       state.etabsModel.planFiles.push(...uploaded);saveState();etabsRenderPlanFiles();
       const hasDxf=uploaded.some(f=>f.extension==='dxf'&&state.etabsModel.planGeometry?.count);
