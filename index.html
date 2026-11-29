@@ -1196,10 +1196,11 @@ header.site-banner img{background:#193656!important}
       <p class="pm-hint">مقادیر وابسته به محل، گزارش خاک، نقشه‌ها و مشخصات واقعی پروژه عمداً خودکار حدس زده نمی‌شوند.</p>
       <div id="etabs-project-fields" class="compliance-fields"></div>
       <div class="control-card" style="margin-top:14px">
-        <h3>بارگذاری نقشه معماری پروژه (DWG)</h3>
-        <p class="pm-hint">فرمت ورودی این بخش فقط DWG است. می‌توانید چند فایل DWG (مثلاً پلان طبقات مختلف) را هم‌زمان بارگذاری کنید. فایل اصلی در فضای ابری خصوصی همین پروژه ذخیره می‌شود. برای استخراج هندسه، فایل باید در مرحله بعد با ابزار سازگار DWG پردازش و واحدها/مقیاس آن تأیید شود.</p>
-        <div class="field-group"><label for="etabs-plan-upload">انتخاب نقشه معماری با فرمت DWG</label><input id="etabs-plan-upload" type="file" accept=".dwg,application/acad,application/x-acad,application/autocad_dwg" multiple></div>
-        <div class="pm-actions"><button type="button" class="btn-primary" id="etabs-plan-upload-btn">بارگذاری نقشه در پرونده پروژه</button></div>
+        <h3>ورود پلان معماری پروژه و مبنای مدل‌سازی</h3>
+        <p class="pm-hint">پلان را مستقیماً از رایانه یا گوشی داخل همین پروژه انتخاب کن؛ نیازی به بارگذاری در گفت‌وگو نیست. فرمت‌های DWG و DXF برای نقشه CAD، و PDF و تصویر برای مرجع و کنترل چشمی پذیرفته می‌شوند. فایل‌ها خصوصی و وابسته به همین پروژه ذخیره می‌شوند. فایل DXF متنی می‌تواند در مرورگر برای استخراج اولیه خطوط و محدوده پلان خوانده شود؛ DWG برای استخراج هندسه دقیق به مبدل/پردازشگر سازگار نیاز دارد.</p>
+        <div class="field-group"><label for="etabs-plan-upload">انتخاب پلان (DWG / DXF / PDF / PNG / JPG)</label><input id="etabs-plan-upload" type="file" accept=".dwg,.dxf,.pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg,application/acad,application/x-acad,application/autocad_dwg" multiple></div>
+        <p class="pm-hint">حداکثر حجم هر فایل: ۳۰ مگابایت. برای مدل‌سازی دقیق‌تر، فایل‌های DXF و DWG اصلی و پلان هر طبقه را جداگانه انتخاب کن.</p>
+        <div class="pm-actions"><button type="button" class="btn-primary" id="etabs-plan-upload-btn">ذخیره پلان در پرونده پروژه</button></div>
         <p id="etabs-plan-upload-status" class="pm-hint" aria-live="polite"></p>
         <div id="etabs-plan-files"></div>
         <div id="etabs-plan-preview" style="margin-top:12px"></div>
@@ -6893,11 +6894,35 @@ header.site-banner img{background:#193656!important}
     const codes=state.etabsModel?.codes||{},codeMissing=Object.entries(codes).filter(([,v])=>!v.id||!v.edition||!v.source);
     host.innerHTML='<p><b>اطلاعات اختصاصی ثبت‌نشده:</b> '+missing.length.toLocaleString('fa-IR')+' مورد از '+ETABS_PROFILE_FIELDS.length.toLocaleString('fa-IR')+'</p><ul>'+missing.map(([k,l])=>'<li>'+intlEsc(l)+'</li>').join('')+'</ul><p><b>کدهای نیازمند تکمیل ویرایش یا منبع:</b> '+codeMissing.length.toLocaleString('fa-IR')+' حوزه از ۴ حوزه</p><p class="pm-hint">وضعیت فعلی: '+(missing.length||codeMissing.length?'اطلاعات برای مدل نهایی کامل نیست؛ موارد بالا را تکمیل کنید.':'اطلاعات فرم تکمیل شده؛ صحت و کفایت فنی و انطباق رسمی همچنان باید کنترل شود.')+'</p>';
   }
+  function etabsParseDxfText(source){
+    const lines=String(source||'').replace(/\r/g,'').split('\n'),pairs=[];
+    for(let i=0;i+1<lines.length;i+=2){const code=Number(lines[i].trim());if(Number.isFinite(code))pairs.push([code,String(lines[i+1]||'').trim()]);}
+    let inEntities=false,entity=null;const segments=[];
+    const flush=()=>{if(!entity)return;
+      if(entity.type==='LINE'){const x1=Number(entity.values[10]),y1=Number(entity.values[20]),x2=Number(entity.values[11]),y2=Number(entity.values[21]);if([x1,y1,x2,y2].every(Number.isFinite))segments.push([[x1,y1],[x2,y2]]);}
+      if(entity.type==='LWPOLYLINE'){const pts=[];let x=null;for(const [c,v] of entity.pairs){if(c===10){if(x!==null)pts.push([x,0]);x=Number(v);}else if(c===20&&x!==null){pts.push([x,Number(v)]);x=null;}}if(x!==null)pts.push([x,0]);for(let i=1;i<pts.length;i++)if(pts[i-1].every(Number.isFinite)&&pts[i].every(Number.isFinite))segments.push([pts[i-1],pts[i]]);if(entity.closed&&pts.length>2)segments.push([pts[pts.length-1],pts[0]]);}
+      entity=null;
+    };
+    for(const pair of pairs){const [c,v]=pair;if(c===0){flush();if(v==='SECTION')continue;if(v==='ENDSEC'){inEntities=false;continue;}if(v==='ENTITIES'){inEntities=true;continue;}if(inEntities&&(v==='LINE'||v==='LWPOLYLINE'))entity={type:v,pairs:[],values:{},closed:false};continue;}if(entity){entity.pairs.push(pair);if(entity.type==='LINE'&&[10,11,20,21].includes(c))entity.values[c]=v;if(c===70&&entity.type==='LWPOLYLINE')entity.closed=(Number(v)&1)===1;}}
+    flush();
+    const trimmed=segments.slice(0,5000),xs=trimmed.flatMap(x=>x.map(p=>p[0])),ys=trimmed.flatMap(x=>x.map(p=>p[1]));
+    if(!trimmed.length)return {segments:[],bounds:null,count:0};
+    return {segments:trimmed,bounds:{minX:Math.min(...xs),maxX:Math.max(...xs),minY:Math.min(...ys),maxY:Math.max(...ys)},count:trimmed.length};
+  }
+  function etabsRenderPlanPreview(){
+    const host=document.getElementById('etabs-plan-preview');if(!host)return;
+    const g=state.etabsModel?.planGeometry;
+    if(!g||!Array.isArray(g.segments)||!g.segments.length){host.innerHTML='<p class="pm-hint">پس از بارگذاری DXF متنی، پیش‌نمایش خطوط قابل‌خواندن نقشه در این قسمت نمایش داده می‌شود. برای DWG هنوز استخراج هندسه در این نسخه فعال نیست.</p>';return;}
+    const b=g.bounds,w=Math.max(1,b.maxX-b.minX),h=Math.max(1,b.maxY-b.minY),pad=Math.max(w,h)*.04,viewW=w+2*pad,viewH=h+2*pad;
+    const lines=g.segments.map(seg=>'<line x1="'+(seg[0][0]-b.minX+pad)+'" y1="'+(b.maxY-seg[0][1]+pad)+'" x2="'+(seg[1][0]-b.minX+pad)+'" y2="'+(b.maxY-seg[1][1]+pad)+'" stroke="#159b82" stroke-width="'+(Math.max(w,h)/700)+'" vector-effect="non-scaling-stroke"/>').join('');
+    host.innerHTML='<div class="control-card"><h4>پیش‌نمایش هندسه استخراج‌شده از DXF</h4><p class="pm-hint">فایل: '+intlEsc(g.sourceName||'DXF')+' · '+Number(g.count||0).toLocaleString('fa-IR')+' پاره‌خط · محدوده تقریبی '+w.toFixed(2)+' × '+h.toFixed(2)+' واحد ترسیم</p><svg viewBox="0 0 '+viewW+' '+viewH+'" role="img" aria-label="پیش‌نمایش دوبعدی خطوط DXF" style="width:100%;max-height:520px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px"><g fill="none">'+lines+'</g></svg><p class="pm-hint">این تصویر فقط خطوط و محدوده ترسیمی DXF را نشان می‌دهد؛ تشخیص خودکار اجزای سازه، مقیاس، واحدها و تأیید مهندسی هنوز لازم است.</p></div>';
+  }
   function etabsRenderPlanFiles(){
     const host=document.getElementById('etabs-plan-files');if(!host)return;
     const files=state.etabsModel?.planFiles||[];
     host.innerHTML=files.length?'<h4>نقشه‌های ثبت‌شده در این پروژه</h4><ul>'+files.map((f,i)=>'<li>'+intlEsc(f.name)+' · '+(Number(f.size||0)/1048576).toFixed(2)+' MB · '+intlEsc(f.uploadedAt||'')+' <button type="button" class="btn-ghost" data-plan-open="'+i+'">نمایش / دریافت</button></li>').join('')+'</ul>':'<p class="pm-hint">هنوز فایلی برای این پروژه بارگذاری نشده است.</p>';
     host.querySelectorAll('[data-plan-open]').forEach(btn=>btn.addEventListener('click',async()=>{const f=files[Number(btn.dataset.planOpen)];if(!f||!cloudClient){alert('برای دریافت فایل، اتصال ابری پروژه لازم است.');return;}const {data,error}=await cloudClient.storage.from('project-plans').createSignedUrl(f.path,300);if(error){alert('دریافت فایل ناموفق بود: '+error.message);return;}window.open(data.signedUrl,'_blank','noopener');}));
+    etabsRenderPlanPreview();
   }
   function etabsPlanStatus(message,isError=false){
     const status=document.getElementById('etabs-plan-upload-status');
@@ -6906,44 +6931,43 @@ header.site-banner img{background:#193656!important}
   async function etabsUploadPlans(){
     const input=document.getElementById('etabs-plan-upload'),btn=document.getElementById('etabs-plan-upload-btn');
     const chosen=Array.from(input?.files||[]);
-    if(!chosen.length){etabsPlanStatus('ابتدا فایل DWG را از دکمه انتخاب فایل انتخاب کنید.',true);return;}
-    if(!cloudClient){etabsPlanStatus('اتصال به فضای ابری برقرار نیست. صفحه را تازه‌سازی کنید و دوباره وارد حساب شوید.',true);return;}
-    if(!cloudUser){etabsPlanStatus('حساب کاربری شناسایی نشده است. خارج شوید و دوباره وارد شوید.',true);return;}
-    if(!cloudProjectId){etabsPlanStatus('ابتدا از فهرست پروژه‌های ابری، یک پروژه را باز کنید؛ انتخاب پروژه محلی کافی نیست.',true);return;}
-    const invalid=chosen.filter(f=>!String(f.name||'').toLowerCase().endsWith('.dwg'));
-    if(invalid.length){etabsPlanStatus('این بخش فقط فایل با پسوند DWG می‌پذیرد: '+invalid.map(f=>f.name).join('، '),true);return;}
+    if(!chosen.length){etabsPlanStatus('ابتدا فایل پلان را انتخاب کن.',true);return;}
+    if(!cloudClient){etabsPlanStatus('اتصال به فضای ابری برقرار نیست. صفحه را تازه‌سازی کن و دوباره وارد حساب شو.',true);return;}
+    if(!cloudUser){etabsPlanStatus('حساب کاربری شناسایی نشده است. خارج شو و دوباره وارد شو.',true);return;}
+    if(!cloudProjectId){etabsPlanStatus('ابتدا یک پروژه ابری را باز کن؛ انتخاب پروژه محلی کافی نیست.',true);return;}
+    const allowed=/\.(dwg|dxf|pdf|png|jpe?g)$/i,invalid=chosen.filter(f=>!allowed.test(f.name));
+    if(invalid.length){etabsPlanStatus('فرمت پشتیبانی‌نشده: '+invalid.map(f=>f.name).join('، '),true);return;}
     const tooLarge=chosen.filter(f=>f.size>30*1024*1024);
     if(tooLarge.length){etabsPlanStatus('حجم هر فایل باید حداکثر ۳۰ مگابایت باشد: '+tooLarge.map(f=>f.name).join('، '),true);return;}
-    if(btn)btn.disabled=true;
-    const uploaded=[];
+    if(btn)btn.disabled=true;const uploaded=[];
     try{
-      etabsProfileInit();
-      if(!Array.isArray(state.etabsModel.planFiles))state.etabsModel.planFiles=[];
+      etabsProfileInit();if(!Array.isArray(state.etabsModel.planFiles))state.etabsModel.planFiles=[];
       for(let i=0;i<chosen.length;i++){
-        const file=chosen[i];
-        etabsPlanStatus('در حال بارگذاری '+(i+1)+' از '+chosen.length+': '+file.name+' …');
+        const file=chosen[i],ext=(file.name.split('.').pop()||'').toLowerCase();
+        etabsPlanStatus('در حال بررسی و بارگذاری '+(i+1)+' از '+chosen.length+': '+file.name+' …');
+        if(ext==='dxf'){
+          try{const parsed=etabsParseDxfText(await file.text());if(parsed.count){state.etabsModel.planGeometry={...parsed,sourceName:file.name,extractedAt:new Date().toISOString(),status:'dxf-lines-preview'};}}
+          catch(parseError){console.warn('DXF preview parsing failed',parseError);}
+        }
         const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-100);
         const path=cloudUser.id+'/'+cloudProjectId+'/'+Date.now()+'-'+i+'-'+safe;
-        const {error}=await cloudClient.storage.from('project-plans').upload(path,file,{upsert:false,contentType:'application/octet-stream',cacheControl:'3600'});
-        if(error)throw new Error('ذخیره فایل «'+file.name+'» انجام نشد. '+(error.message||error.error||'خطای فضای ذخیره‌سازی')+' | اگر bucket ساخته نشده، فایل supabase/project-plans-storage.sql را در SQL Editor اجرا کنید.');
-        uploaded.push({name:file.name,size:file.size,type:'application/acad',path,uploadedAt:new Date().toISOString(),status:'uploaded-not-parsed'});
+        const {error}=await cloudClient.storage.from('project-plans').upload(path,file,{upsert:false,contentType:file.type||'application/octet-stream',cacheControl:'3600'});
+        if(error)throw new Error('ذخیره فایل «'+file.name+'» انجام نشد. '+(error.message||error.error||'خطای فضای ذخیره‌سازی')+' | مطمئن شو bucket خصوصی project-plans ساخته شده است.');
+        uploaded.push({name:file.name,size:file.size,type:file.type||'application/octet-stream',extension:ext,path,uploadedAt:new Date().toISOString(),status:ext==='dxf'?'dxf-lines-preview':(ext==='dwg'?'uploaded-not-parsed':'reference-file')});
       }
-      state.etabsModel.planFiles.push(...uploaded);
-      saveState();
-      etabsRenderPlanFiles();
-      etabsPlanStatus('بارگذاری موفق: '+uploaded.length+' فایل DWG در پرونده خصوصی پروژه ذخیره شد. استخراج هندسه هنوز انجام نشده است.');
+      state.etabsModel.planFiles.push(...uploaded);saveState();etabsRenderPlanFiles();
+      const hasDxf=uploaded.some(f=>f.extension==='dxf'&&state.etabsModel.planGeometry?.count);
+      etabsPlanStatus('بارگذاری موفق: '+uploaded.length+' فایل در پرونده خصوصی پروژه ذخیره شد.'+(hasDxf?' پیش‌نمایش خطوط DXF استخراج شد.':'')+' فایل‌های DWG/PDF/تصویر ذخیره شده‌اند؛ استخراج هندسه DWG و تبدیل خودکار نقشه به اعضای سازه هنوز در این نسخه فعال نیست.');
       input.value='';
-    }catch(e){
-      console.error('JAVDAN DWG upload failed',e);
-      etabsPlanStatus('بارگذاری ناموفق بود: '+(e.message||String(e)),true);
-    }finally{if(btn)btn.disabled=false;}
+    }catch(e){console.error('JAVDAN plan upload failed',e);etabsPlanStatus('بارگذاری ناموفق بود: '+(e.message||String(e)),true);}
+    finally{if(btn)btn.disabled=false;}
   }
   function etabsInit(){
     etabsProfileInit();
     const planInput=document.getElementById('etabs-plan-upload');
     planInput?.addEventListener('change',()=>{
       const files=Array.from(planInput.files||[]);
-      etabsPlanStatus(files.length?'انتخاب شد: '+files.map(f=>f.name+' ('+(f.size/1048576).toFixed(2)+' MB)').join('، ')+' — اکنون دکمه «بارگذاری نقشه در پرونده پروژه» را بزنید.':'فایلی انتخاب نشده است.');
+      etabsPlanStatus(files.length?'انتخاب شد: '+files.map(f=>f.name+' ('+(f.size/1048576).toFixed(2)+' MB)').join('، ')+' — اکنون دکمه «ذخیره پلان در پرونده پروژه» را بزنید.':'فایلی انتخاب نشده است.');
     });
     document.getElementById('etabs-plan-upload-btn')?.addEventListener('click',etabsUploadPlans);
     etabsRenderPlanFiles();
