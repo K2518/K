@@ -838,6 +838,7 @@ header.site-banner img{background:#193656!important}
 #compliance-center .compliance-status{display:inline-block;margin:8px 0;padding:5px 10px;border-radius:20px;background:#fff0d6;color:#805500;font-weight:700}
 #compliance-center .compliance-meta{font-weight:700;line-height:2}
 @media(max-width:600px){#compliance-center .compliance-fields{grid-template-columns:1fr}}
+.compliance-finding{border:1px solid var(--error);border-right:4px solid var(--error);border-radius:10px;padding:12px;margin:10px 0;background:color-mix(in srgb,var(--error) 5%,var(--surface))}#compliance-center .compliance-result h4{margin:12px 0 6px}#compliance-center .compliance-result p{margin:6px 0;line-height:1.9}#compliance-center .compliance-result ul{padding-right:22px;line-height:1.9}#compliance-center .compliance-result hr{border:0;border-top:1px solid var(--border);margin:14px 0}
 </style>
 </head>
 <body>
@@ -6528,7 +6529,7 @@ header.site-banner img{background:#193656!important}
   };
   if(!state.compliance || typeof state.compliance!=='object') state.compliance={inputs:{},results:{},updatedAt:null};
   const COMPLIANCE_CODE_MAP = {
-    IR:{concrete:['ir-topic9','ir-concrete','ir-nbr'],steel:['ir-topic10','ir-steel','ir-nbr'],loads:['ir-topic6','ir-2800','ir-nbr'],geotech:['ir-topic7','ir-nbr'],execution:['ir-topic12','ir-topic9','ir-topic10','ir-nbr']},
+    IR:{concrete:['ir-topic9','ir-concrete','ir-nbr'],steel:['ir-topic10','ir-steel','ir-nbr'],loads:['ir-topic6','ir-2800','ir-nbr'],geotech:['ir-topic7','ir-geotech','ir-nbr'],execution:['ir-topic12','ir-topic9','ir-topic10','ir-nbr']},
     US:{concrete:['us-aci318','us-ibc','us-aci301'],steel:['us-aisc360','us-aisc341','us-ibc'],loads:['us-asce7','us-ibc'],geotech:['us-ibc'],execution:['us-aci301','us-ibc']},
     CN:{concrete:['cn-gb50010','cn-gb55001'],steel:['cn-gb50017','cn-gb55001'],loads:['cn-gb50009','cn-gb50011','cn-gb55001'],geotech:['cn-gb50007','cn-gb55001'],execution:['cn-gb55001']},
     JP:{concrete:['jp-bsl','jp-enforcement','jp-jass5','jp-jsce'],steel:['jp-bsl','jp-enforcement','jp-aiJ'],loads:['jp-bsl','jp-enforcement'],geotech:['jp-bsl','jp-enforcement'],execution:['jp-bsl','jp-enforcement','jp-jass5']},
