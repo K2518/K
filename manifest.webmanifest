@@ -11,7 +11,7 @@
   "display_override": ["standalone", "minimal-ui"],
   "orientation": "any",
   "background_color": "#ffffff",
-  "theme_color": "#071225",
+  "theme_color": "#18365B",
   "icons": [
     {"src": "./assets/javdan-app-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}
   ]
