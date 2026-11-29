@@ -1196,9 +1196,9 @@ header.site-banner img{background:#193656!important}
       <p class="pm-hint">مقادیر وابسته به محل، گزارش خاک، نقشه‌ها و مشخصات واقعی پروژه عمداً خودکار حدس زده نمی‌شوند.</p>
       <div id="etabs-project-fields" class="compliance-fields"></div>
       <div class="control-card" style="margin-top:14px">
-        <h3>بارگذاری نقشه معماری پروژه</h3>
-        <p class="pm-hint">فرمت‌های قابل دریافت: DWG، DXF، PDF، PNG و JPG. فایل اصلی در فضای ابری خصوصی پروژه ذخیره می‌شود؛ پیش‌نمایش تصویر/PDF برای بررسی اولیه است. نقشه باید مقیاس، واحد و مرجع ابعادی مشخص داشته باشد.</p>
-        <div class="field-group"><label for="etabs-plan-upload">انتخاب فایل نقشه</label><input id="etabs-plan-upload" type="file" accept=".dwg,.dxf,.pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" multiple></div>
+        <h3>بارگذاری نقشه معماری پروژه (DWG)</h3>
+        <p class="pm-hint">فرمت ورودی این بخش فقط DWG است. می‌توانید چند فایل DWG (مثلاً پلان طبقات مختلف) را هم‌زمان بارگذاری کنید. فایل اصلی در فضای ابری خصوصی همین پروژه ذخیره می‌شود. برای استخراج هندسه، فایل باید در مرحله بعد با ابزار سازگار DWG پردازش و واحدها/مقیاس آن تأیید شود.</p>
+        <div class="field-group"><label for="etabs-plan-upload">انتخاب نقشه معماری با فرمت DWG</label><input id="etabs-plan-upload" type="file" accept=".dwg,application/acad,application/x-acad,application/autocad_dwg" multiple></div>
         <div class="pm-actions"><button type="button" class="btn-primary" id="etabs-plan-upload-btn">بارگذاری نقشه در پرونده پروژه</button></div>
         <p id="etabs-plan-upload-status" class="pm-hint" aria-live="polite"></p>
         <div id="etabs-plan-files"></div>
@@ -6869,8 +6869,8 @@ header.site-banner img{background:#193656!important}
     const input=document.getElementById('etabs-plan-upload'),status=document.getElementById('etabs-plan-upload-status'),btn=document.getElementById('etabs-plan-upload-btn');
     const chosen=Array.from(input?.files||[]);if(!chosen.length){if(status)status.textContent='ابتدا فایل نقشه را انتخاب کنید.';return;}
     if(!cloudClient||!cloudUser||!cloudProjectId){if(status)status.textContent='ابتدا یک پروژه ابری را باز کنید تا فایل در پرونده همان پروژه ذخیره شود.';return;}
-    const allowed=/\.(dwg|dxf|pdf|png|jpe?g)$/i;
-    if(chosen.some(f=>!allowed.test(f.name))){if(status)status.textContent='فرمت پشتیبانی‌نشده است. فقط DWG، DXF، PDF، PNG و JPG مجازند.';return;}
+    const allowed=/\.dwg$/i;
+    if(chosen.some(f=>!allowed.test(f.name))){if(status)status.textContent='فرمت پشتیبانی‌نشده است. در این بخش فقط فایل با پسوند DWG پذیرفته می‌شود.';return;}
     if(chosen.some(f=>f.size>30*1024*1024)){if(status)status.textContent='حجم هر فایل باید حداکثر ۳۰ مگابایت باشد.';return;}
     if(btn)btn.disabled=true;
     try{
@@ -6881,7 +6881,7 @@ header.site-banner img{background:#193656!important}
         if(error)throw error;
         state.etabsModel.planFiles.push({name:file.name,size:file.size,type:file.type||'application/octet-stream',path,uploadedAt:new Date().toISOString(),status:'uploaded-not-parsed'});
       }
-      saveState();etabsRenderPlanFiles();if(status)status.textContent='فایل(ها) در فضای خصوصی پروژه ذخیره شدند. مرحله استخراج هندسه هنوز انجام نشده است.';
+      saveState();etabsRenderPlanFiles();if(status)status.textContent='فایل(های) DWG در فضای خصوصی پروژه ذخیره شدند. استخراج هندسه و تبدیل نقشه به مدل سازه‌ای هنوز انجام نشده و در مرحله پردازش محلی انجام خواهد شد.';
       input.value='';
     }catch(e){console.error('Plan upload failed',e);if(status)status.textContent='بارگذاری ناموفق بود: '+(e.message||'خطای نامشخص');}
     finally{if(btn)btn.disabled=false;}
