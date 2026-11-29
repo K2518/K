@@ -6987,8 +6987,9 @@ header.site-banner img{background:#193656!important}
         uploaded.push({name:file.name,size:file.size,type:file.type||'application/octet-stream',extension:ext,path,uploadedAt:new Date().toISOString(),status:ext==='dxf'?(extractionInfo?.segmentCount?'dxf-geometry-preview':'dxf-uploaded-no-geometry'):(ext==='dwg'?'uploaded-not-parsed':'reference-file'),extraction:extractionInfo});
       }
       state.etabsModel.planFiles.push(...uploaded);saveState();etabsRenderPlanFiles();
-      const hasDxf=uploaded.some(f=>f.extension==='dxf'&&state.etabsModel.planGeometry?.count);
-      etabsPlanStatus('بارگذاری موفق: '+uploaded.length+' فایل در پرونده خصوصی پروژه ذخیره شد.'+(hasDxf?' هندسه‌های قابل‌خواندن DXF استخراج شد.':'')+' فایل‌های DWG/PDF/تصویر فقط ذخیره شده‌اند و هنوز هندسه آن‌ها استخراج نشده است. DXF نیز ممکن است شامل اجزای پشتیبانی‌نشده یا داده‌های proxy باشد؛ قبل از مدل‌سازی باید لایه‌ها و اجزای سازه‌ای بازبینی شوند.');
+      const hasDxf=uploaded.some(f=>f.extension==='dxf'&&Number(f.extraction?.segmentCount)>0);
+      const emptyDxf=uploaded.some(f=>f.extension==='dxf'&&!Number(f.extraction?.segmentCount));
+      etabsPlanStatus('بارگذاری موفق: '+uploaded.length+' فایل در پرونده خصوصی پروژه ذخیره شد.'+(hasDxf?' هندسه‌های قابل‌خواندن DXF استخراج شد.':'')+(emptyDxf?' از حداقل یکی از فایل‌های DXF هندسه پشتیبانی‌شده استخراج نشد؛ ممکن است فایل نسخه باینری/نامعتبر یا متکی به عوارض پشتیبانی‌نشده باشد.':'')+' فایل‌های DWG/PDF/تصویر فقط ذخیره شده‌اند و هنوز هندسه آن‌ها استخراج نشده است. DXF نیز ممکن است شامل اجزای پشتیبانی‌نشده یا داده‌های proxy باشد؛ قبل از مدل‌سازی باید لایه‌ها و اجزای سازه‌ای بازبینی شوند.');
       input.value='';
     }catch(e){console.error('JAVDAN plan upload failed',e);etabsPlanStatus('بارگذاری ناموفق بود: '+(e.message||String(e)),true);}
     finally{if(btn)btn.disabled=false;}
