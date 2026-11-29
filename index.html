@@ -830,6 +830,8 @@ header.site-banner img{background:#193656!important}
 </style>
 <style id="javdan-compliance-engine-style">
 #compliance-center .compliance-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:18px}
+#compliance-center .compliance-code-select{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;padding:14px;border:1px solid var(--border);border-radius:12px;margin-bottom:8px}
+#compliance-center .compliance-code-select label{display:flex;flex-direction:column;gap:7px;font-size:.9rem;font-weight:700}
 #compliance-center .compliance-field{display:flex;flex-direction:column;gap:7px;font-size:.9rem;font-weight:600}
 #compliance-center .compliance-field input{width:100%;min-width:0}
 #compliance-center .compliance-result{border:1px solid var(--border);border-radius:14px;padding:16px;margin-top:12px;background:var(--surface)}
@@ -6525,29 +6527,59 @@ header.site-banner img{background:#193656!important}
     execution:{title:'اجرا و کنترل کارگاهی',fields:[['concreteTests','نتایج آزمایش بتن / شماره گزارش','text'],['weldTests','نتایج آزمون جوش و NDT','text'],['rebarInspection','وضعیت بازرسی آرماتوربندی','text'],['formwork','وضعیت قالب‌بندی و شمع‌بندی','text'],['bolts','گزارش کنترل پیچ‌ها و اتصالات','text'],['witness','صورت‌جلسات نظارت و نقاط توقف','text'],['safety','ارزیابی ایمنی کارگاه','text'],['materials','گواهی مصالح و ردیابی محموله','text'],['curing','روش و مدت عمل‌آوری بتن','text'],['asBuilt','وضعیت نقشه‌های چون‌ساخت','text']]}
   };
   if(!state.compliance || typeof state.compliance!=='object') state.compliance={inputs:{},results:{},updatedAt:null};
-  function complianceRefText(){
-    const p=state.regulatoryProfile||{};
-    const catalog=Array.isArray(state.regulatoryCatalog)?state.regulatoryCatalog:[];
-    let standard=p.standard||'انتخاب نشده';
-    for(const c of catalog){if(c && (c.id===p.country || c.code===p.country) && Array.isArray(c.standards)){const found=c.standards.find(x=>x.id===p.standard);if(found)standard=found.name||found.title||standard;}}
-    return 'کشور: '+(p.country||'—')+' | استاندارد: '+standard+' | ویرایش ثبت‌شده: '+(p.edition||'تعیین نشده')+' | منبع: '+(p.source||'ثبت نشده');
+  const COMPLIANCE_CODE_MAP = {
+    IR:{concrete:['ir-topic9','ir-concrete','ir-nbr'],steel:['ir-topic10','ir-steel','ir-nbr'],loads:['ir-topic6','ir-2800','ir-nbr'],geotech:['ir-topic7','ir-nbr'],execution:['ir-topic12','ir-topic9','ir-topic10','ir-nbr']},
+    US:{concrete:['us-aci318','us-ibc','us-aci301'],steel:['us-aisc360','us-aisc341','us-ibc'],loads:['us-asce7','us-ibc'],geotech:['us-ibc'],execution:['us-aci301','us-ibc']},
+    CN:{concrete:['cn-gb50010','cn-gb55001'],steel:['cn-gb50017','cn-gb55001'],loads:['cn-gb50009','cn-gb50011','cn-gb55001'],geotech:['cn-gb50007','cn-gb55001'],execution:['cn-gb55001']},
+    JP:{concrete:['jp-bsl','jp-enforcement','jp-jass5','jp-jsce'],steel:['jp-bsl','jp-enforcement','jp-aiJ'],loads:['jp-bsl','jp-enforcement'],geotech:['jp-bsl','jp-enforcement'],execution:['jp-bsl','jp-enforcement','jp-jass5']},
+    DE:{concrete:['de-ec2','de-1045'],steel:['de-ec3'],loads:['de-ec0','de-ec1','de-ec8'],geotech:['de-ec7'],execution:['de-ec0','de-1045']},
+    GB:{concrete:['gb-ec2'],steel:['gb-ec3'],loads:['gb-ec0','gb-ec1','gb-ec8'],geotech:['gb-ec7'],execution:['gb-building','gb-bs5975']},
+    FR:{concrete:['fr-ec2'],steel:['fr-ec3'],loads:['fr-ec0','fr-ec1','fr-ec8'],geotech:['fr-ec7'],execution:['fr-cctp']},
+    CA:{concrete:['ca-a233','ca-nbc-struct','ca-nbc'],steel:['ca-s16','ca-s136','ca-nbc-struct'],loads:['ca-nbc','ca-nbc-struct'],geotech:['ca-nbc','ca-nbc-struct'],execution:['ca-nbc']},
+    AU:{concrete:['au-as3600','au-ncc'],steel:['au-as4100','au-ncc'],loads:['au-as1170','au-ncc'],geotech:['au-as2870','au-ncc'],execution:['au-ncc']},
+    TR:{concrete:['tr-ts500','tr-ts-en1992'],steel:['tr-ts-en1993','tr-ts648'],loads:['tr-ts498','tr-tbdy'],geotech:['tr-geo','tr-tbdy'],execution:['tr-ts500','tr-tbdy']},
+    AE:{concrete:['ae-concrete','ae-abu','ae-dubai'],steel:['ae-steel','ae-abu','ae-dubai'],loads:['ae-struct','ae-abu','ae-dubai'],geotech:['ae-struct','ae-abu','ae-dubai'],execution:['ae-abu','ae-dubai','ae-fire']}
+  };
+  function complianceGetCode(country,id){
+    const c=(state.regulatoryCatalog||[]).find(x=>x.code===country);
+    return c && Array.isArray(c.standards) ? c.standards.find(x=>x.id===id) : null;
+  }
+  function complianceRefText(moduleKey){
+    const p=state.regulatoryProfile||{}, country=p.country||'—';
+    const saved=moduleKey && state.compliance.standards ? state.compliance.standards[moduleKey] : null;
+    const standardId=saved&&saved.standard ? saved.standard : p.standard;
+    const found=complianceGetCode(country,standardId);
+    return 'کشور: '+country+' | استاندارد: '+(found?.name||standardId||'انتخاب نشده')+' | ویرایش: '+((saved&&saved.edition)||p.edition||'تعیین نشده')+' | منبع: '+((saved&&saved.source)||p.source||'ثبت نشده');
   }
   function complianceRender(){
     const sel=document.getElementById('compliance-module-select'); if(!sel)return;
     const key=sel.value, mod=COMPLIANCE_MODULES[key], host=document.getElementById('compliance-fields');
-    document.getElementById('compliance-reference').textContent=complianceRefText();
-    const vals=state.compliance.inputs[key]||{};
-    host.innerHTML=mod.fields.map(([name,label,type])=>'<label class="compliance-field">'+label+'<input class="form-control" data-compliance-field="'+name+'" type="'+type+'" '+(type==='number'?'step="any"':'')+' value="'+String(vals[name]??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')+'"></label>').join('');
+    const p=state.regulatoryProfile||{}, country=p.country||'IR';
+    if(!state.compliance.standards)state.compliance.standards={};
+    const saved=state.compliance.standards[key]||{};
+    const catalogCountry=(state.regulatoryCatalog||[]).find(c=>c.code===country);
+    const standards=(catalogCountry?.standards||[]);
+    const suggested=COMPLIANCE_CODE_MAP[country]?.[key]||[];
+    const ordered=[...standards.filter(x=>suggested.includes(x.id)),...standards.filter(x=>!suggested.includes(x.id))];
+    const fallback=suggested.find(id=>standards.some(x=>x.id===id))||p.standard||standards[0]?.id||'custom';
+    const selected=saved.standard||fallback;
+    const standardOptions=ordered.map(x=>'<option value="'+intlEsc(x.id)+'">'+(suggested.includes(x.id)?'★ ':'')+intlEsc(x.name)+(suggested.includes(x.id)?' — گزینه پیشنهادی برای این حوزه':'')+'</option>').join('');
+    host.innerHTML='<div class="compliance-code-select"><label>آیین‌نامه مرجع این حوزه (مختص کشور انتخاب‌شده)<select class="form-control" id="compliance-standard">'+standardOptions+'<option value="custom">آیین‌نامه سفارشی / هنوز در فهرست نیست</option></select></label><label>ویرایش دقیق این مرجع<input class="form-control" id="compliance-edition" value="'+intlEsc(saved.edition||p.edition||'')+'" placeholder="مثلاً 2024 / 2021 Edition"></label><label>لینک منبع رسمی همین مرجع<input class="form-control" id="compliance-source" type="url" value="'+intlEsc(saved.source||p.source||'')+'" placeholder="https://..."></label></div>'+mod.fields.map(([name,label,type])=>'<label class="compliance-field">'+label+'<input class="form-control" data-compliance-field="'+name+'" type="'+type+'" '+(type==='number'?'step="any"':'')+' value="'+String((state.compliance.inputs[key]||{})[name]??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')+'"></label>').join('');
+    const std=document.getElementById('compliance-standard'); if(std)std.value=[...standards.map(x=>x.id),'custom'].includes(selected)?selected:'custom';
+    document.getElementById('compliance-reference').textContent=complianceRefText(key);
     const results=document.getElementById('compliance-results');
-    results.innerHTML='<div class="compliance-result"><strong>'+mod.title+'</strong><span class="compliance-status">نیازمند بررسی مستند</span><p>هنوز قاعده محاسباتی تأییدشده و متصل به متن معتبر آیین‌نامه برای این ورودی‌ها فعال نشده است. اطلاعات ثبت‌شده برای بررسی مهندس و اتصال قواعد نگهداری می‌شود.</p><small>ارجاع بند: پس از تعیین دقیق ویرایش و تطبیق منبع رسمی ثبت خواهد شد.</small></div>';
-    const saved=state.compliance.results[key];
-    if(saved && saved.updatedAt) results.innerHTML+='<p class="meta">آخرین ثبت: '+new Date(saved.updatedAt).toLocaleString('fa-IR')+'</p>';
+    const codeName=complianceGetCode(country,selected)?.name||'آیین‌نامه سفارشی';
+    results.innerHTML='<div class="compliance-result"><strong>'+mod.title+'</strong><span class="compliance-status">نیازمند بررسی مستند</span><p>کشور و آیین‌نامه مرجع این حوزه جداگانه انتخاب شده است. گزینه‌های ★ صرفاً پیشنهاد اولیه بر اساس فهرست استانداردهای ثبت‌شده‌اند؛ مرجع نهایی، ویرایش معتبر، ضوابط محلی و دامنه کاربرد باید توسط مهندس مسئول تأیید شوند.</p><p><b>مرجع انتخابی این بخش:</b> '+intlEsc(codeName)+'</p><small>تا زمان اتصال قاعده محاسباتی و بند رسمیِ همان ویرایش، هیچ نتیجه انطباق قطعی صادر نمی‌شود.</small></div>';
+    const last=state.compliance.results[key];
+    if(last && last.updatedAt) results.innerHTML+='<p class="meta">آخرین ثبت: '+new Date(last.updatedAt).toLocaleString('fa-IR')+'</p>';
   }
   function complianceCollect(){
     const sel=document.getElementById('compliance-module-select'), key=sel.value, vals={};
+    if(!state.compliance.standards)state.compliance.standards={};
+    state.compliance.standards[key]={standard:document.getElementById('compliance-standard')?.value||'',edition:document.getElementById('compliance-edition')?.value.trim()||'',source:document.getElementById('compliance-source')?.value.trim()||''};
     document.querySelectorAll('#compliance-fields [data-compliance-field]').forEach(el=>{vals[el.dataset.complianceField]=el.value.trim();});
     state.compliance.inputs[key]=vals;
-    state.compliance.results[key]={status:'review_required',reason:'نیازمند تطبیق با متن رسمی بند و قاعده محاسباتی تأییدشده',reference:null,updatedAt:new Date().toISOString()};
+    state.compliance.results[key]={status:'review_required',reason:'نیازمند تطبیق با متن رسمی بند و قاعده محاسباتی تأییدشده',reference:null,standard:state.compliance.standards[key],country:(state.regulatoryProfile||{}).country||'IR',updatedAt:new Date().toISOString()};
     state.compliance.updatedAt=new Date().toISOString();
     saveState();
     document.getElementById('compliance-save-status').textContent='داده‌های '+COMPLIANCE_MODULES[key].title+' در پرونده همین پروژه ذخیره شد؛ وضعیت کنترل: نیازمند بررسی.';
@@ -6596,7 +6628,7 @@ header.site-banner img{background:#193656!important}
     if(technical && folder) setTimeout(()=>folder.scrollIntoView({behavior:'smooth',block:'start'}),30);
     else if(updates && updateFolder) setTimeout(()=>updateFolder.scrollIntoView({behavior:'smooth',block:'start'}),30);
     else if(international && intlFolder) setTimeout(()=>intlFolder.scrollIntoView({behavior:'smooth',block:'start'}),30);
-    else if(compliance && complianceFolder) setTimeout(()=>complianceFolder.scrollIntoView({behavior:'smooth',block:'start'}),30);
+    else if(compliance && complianceFolder) { complianceRender(); setTimeout(()=>complianceFolder.scrollIntoView({behavior:'smooth',block:'start'}),30); }
     else if(hash==='#app-home' || hash==='#pm-workspace' || hash==='#daily-area' || !location.hash) window.scrollTo({top:0,behavior:'smooth'});
   }
   window.addEventListener('hashchange',setWorkspaceRoute);
