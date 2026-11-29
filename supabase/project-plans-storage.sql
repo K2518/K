@@ -28,5 +28,5 @@ create policy "Project owners delete their own plans"
 on storage.objects for delete to authenticated
 using (
   bucket_id = 'project-plans'
-  and (storage.foldername(name))[1] = auth.uid()::text
+  and ((storage.foldername(name))[1] = auth.uid()::text or public.is_super_admin())
 );
