@@ -6544,6 +6544,47 @@ header.site-banner img{background:#193656!important}
     const c=(state.regulatoryCatalog||[]).find(x=>x.code===country);
     return c && Array.isArray(c.standards) ? c.standards.find(x=>x.id===id) : null;
   }
+  function complianceEvaluate(key){
+    const mod=COMPLIANCE_MODULES[key], vals=state.compliance.inputs[key]||{}, findings=[];
+    const missing=mod.fields.filter(([name])=>String(vals[name]??'').trim()==='').map(([,label])=>label);
+    const num=(name)=>{const raw=String(vals[name]??'').trim();return raw===''?null:Number(raw);};
+    const add=(level,title,actual,reason,action)=>findings.push({level,title,actual,reason,action});
+    mod.fields.forEach(([name,label,type])=>{if(type==='number'){const v=num(name);if(v!==null&&!Number.isFinite(v))add('error',label,String(vals[name]),'مقدار واردشده عدد معتبر نیست.','مقدار عددی معتبر و با واحد درج‌شده وارد شود.');else if(v!==null&&v<0)add('error',label,String(v),'مقدار منفی برای این ورودی قابل قبول نیست.','مقدار، علامت و واحد را با گزارش محاسبات کنترل کنید.');}});
+    if(key==='concrete'){
+      const b=num('columnB'),h=num('columnH'),cover=num('cover'),dia=num('barDia'),count=num('barCount'),sd=num('stirrupDia'),ss=num('stirrupSpacing'),demand=num('shearDemand'),capacity=num('shearCapacity');
+      if(b!==null&&b<=0||h!==null&&h<=0)add('error','ابعاد ستون','عرض='+b+' mm، ارتفاع='+h+' mm','ابعاد مقطع باید بزرگ‌تر از صفر باشند.','ابعاد را از نقشه و مدل سازه دوباره وارد کنید.');
+      if(count!==null&&(!Number.isInteger(count)||count<=0))add('error','تعداد میلگرد طولی',String(count),'تعداد میلگرد باید عدد صحیح مثبت باشد.','تعداد واقعی میلگردها را از نقشه/جزئیات آرماتور وارد کنید.');
+      if(dia!==null&&dia<=0||sd!==null&&sd<=0||ss!==null&&ss<=0)add('error','جزئیات آرماتور','قطر='+dia+'، قطر خاموت='+sd+'، فاصله='+ss,'قطرها و فاصله خاموت باید مثبت باشند.','مقادیر را با نقشه اجرایی و واحد میلی‌متر تطبیق دهید.');
+      if(cover!==null&&b!==null&&h!==null&&cover>=Math.min(b,h)/2)add('error','پوشش بتن',cover+' mm','پوشش واردشده نسبت به کوچک‌ترین بعد مقطع نامعقول است؛ این کنترل صرفاً کنترل هندسی اولیه است.','واحد پوشش و ابعاد مقطع را بررسی کنید.');
+      if(demand!==null&&capacity!==null&&demand>capacity)add('error','ظرفیت برشی گزارش‌شده','تقاضا '+demand+' kN > ظرفیت '+capacity+' kN','تقاضای برشی واردشده از ظرفیت گزارش‌شده بیشتر است.','مدل، ترکیبات بار، واحدها و طراحی برش را بازبینی کنید؛ این مقایسه جایگزین کنترل کامل برش آیین‌نامه‌ای نیست.');
+    }
+    if(key==='steel'){
+      const L=num('length'),sl=num('slenderness'),d=num('demand'),c=num('capacity');
+      if(L!==null&&L<=0)add('error','طول عضو',String(L),'طول عضو باید مثبت باشد.','طول مؤثر و واحد را کنترل کنید.');
+      if(sl!==null&&sl<=0)add('error','نسبت لاغری',String(sl),'نسبت لاغری باید مثبت باشد.','طول مؤثر، شعاع ژیراسیون و تعریف نسبت لاغری را کنترل کنید.');
+      if(d!==null&&c!==null&&d>c)add('error','ظرفیت عضو فولادی','تقاضا '+d+' > ظرفیت '+c,'اثر نیرویی طراحی از ظرفیت گزارش‌شده بیشتر است.','مقطع، طول مؤثر، کمانش، ترکیب بار و ظرفیت طراحی را بازبینی کنید؛ این مقایسه کنترل کامل اندرکنش نیست.');
+    }
+    if(key==='loads'){
+      const h=num('height'),t=num('period'),v=num('baseShear'),dr=num('drift');
+      if(h!==null&&h<=0)add('error','ارتفاع سازه',String(h),'ارتفاع سازه باید مثبت باشد.','ارتفاع را بر اساس ترازهای واقعی پروژه وارد کنید.');
+      if(t!==null&&t<=0)add('error','زمان تناوب',String(t),'زمان تناوب باید بزرگ‌تر از صفر باشد.','واحد ثانیه و خروجی تحلیل را بررسی کنید.');
+      if(v!==null&&v<=0)add('error','برش پایه',String(v),'برش پایه باید مثبت باشد؛ صفر یا مقدار منفی نیازمند بررسی خروجی تحلیل است.','واحد، جهت تحلیل و خروجی ترکیب بار را کنترل کنید.');
+      if(dr!==null&&dr<0)add('error','دریفت',String(dr),'قدر مطلق دریفت نمی‌تواند منفی گزارش شود.','مقدار مطلق و واحد/تعریف دریفت را وارد کنید.');
+    }
+    if(key==='geotech'){
+      const qa=num('qa'),q=num('qmax'),s=num('settlement'),allow=num('allowSettlement'),exc=num('excavation');
+      if(qa!==null&&qa<=0)add('error','ظرفیت باربری مجاز خاک',String(qa),'ظرفیت باربری باید مثبت باشد.','واحد و مقدار گزارش ژئوتکنیک را کنترل کنید.');
+      if(q!==null&&q<0)add('error','بیشینه فشار زیر پی',String(q),'فشار واردشده منفی است؛ قرارداد علامت و خروجی را بررسی کنید.','فشار فشاری/کششی و قرارداد علامت را کنترل کنید.');
+      if(qa!==null&&q!==null&&q>qa)add('error','کنترل مقدماتی فشار زیر پی','qmax='+q+' kPa > qa='+qa+' kPa','فشار بیشینه گزارش‌شده از ظرفیت باربری مجاز واردشده بیشتر است.','ابعاد پی، بارها، سطح مؤثر، ترکیب بار و مبنای qa را بررسی کنید؛ شرایط بارگذاری و ضرایب باید با آیین‌نامه تطبیق داده شوند.');
+      if(s!==null&&allow!==null&&s>allow)add('error','کنترل مقدماتی نشست','نشست '+s+' mm > حد مجاز '+allow+' mm','نشست محاسبه‌شده از حد مجاز ثبت‌شده بیشتر است.','مدل نشست، نوع نشست، مدت زمان و حد مجاز مصوب پروژه را بازبینی کنید.');
+      if(exc!==null&&exc<0)add('error','عمق گودبرداری',String(exc),'عمق گودبرداری نمی‌تواند منفی باشد.','عمق را به‌صورت مقدار مثبت از تراز مبنا وارد کنید.');
+    }
+    const code=state.compliance.standards?.[key]||{}, country=(state.regulatoryProfile||{}).country||'IR';
+    const catalog=(state.regulatoryCatalog||[]).find(c=>c.code===country), standard=(catalog?.standards||[]).find(x=>x.id===code.standard);
+    const refReady=!!(standard&&String(code.edition||'').trim()&&/^https?:\/\//i.test(String(code.source||'')));
+    const hasErrors=findings.some(x=>x.level==='error');
+    return {findings,missing,refReady,standardName:standard?.name||'آیین‌نامه سفارشی/ثبت‌نشده',edition:code.edition||'',source:code.source||'',status:hasErrors?'conflict':(missing.length||!refReady?'review_required':'review_required')};
+  }
   function complianceRefText(moduleKey){
     const p=state.regulatoryProfile||{}, country=p.country||'—';
     const saved=moduleKey && state.compliance.standards ? state.compliance.standards[moduleKey] : null;
@@ -6582,25 +6623,28 @@ header.site-banner img{background:#193656!important}
     const std=document.getElementById('compliance-standard'); if(std)std.value=[...standards.map(x=>x.id),'custom'].includes(selected)?selected:'custom';
     document.getElementById('compliance-reference').textContent=complianceRefText(key);
     const results=document.getElementById('compliance-results');
-    const codeName=complianceGetCode(country,selected)?.name||'آیین‌نامه سفارشی';
-    results.innerHTML='<div class="compliance-result"><strong>'+mod.title+'</strong><span class="compliance-status">نیازمند بررسی مستند</span><p>کشور و آیین‌نامه مرجع این حوزه جداگانه انتخاب شده است. گزینه‌های ★ صرفاً پیشنهاد اولیه بر اساس فهرست استانداردهای ثبت‌شده‌اند؛ مرجع نهایی، ویرایش معتبر، ضوابط محلی و دامنه کاربرد باید توسط مهندس مسئول تأیید شوند.</p><p><b>مرجع انتخابی این بخش:</b> '+intlEsc(codeName)+'</p><small>تا زمان اتصال قاعده محاسباتی و بند رسمیِ همان ویرایش، هیچ نتیجه انطباق قطعی صادر نمی‌شود.</small></div>';
+    const evaluation=complianceEvaluate(key);
     const last=state.compliance.results[key];
+    const status=evaluation.status==='conflict'?'مغایرت در داده‌ها / ظرفیت گزارش‌شده':(evaluation.missing.length?'نیازمند تکمیل اطلاعات':'نیازمند تأیید بند و محاسبه آیین‌نامه‌ای');
+    const missingHtml=evaluation.missing.length?'<h4>اطلاعات ثبت‌نشده</h4><ul>'+evaluation.missing.map(x=>'<li>'+intlEsc(x)+'</li>').join('')+'</ul>':'<p>فیلدهای اطلاعاتی این فرم تکمیل شده‌اند.</p>';
+    const findingsHtml=evaluation.findings.length?'<h4>موارد شناسایی‌شده</h4>'+evaluation.findings.map(x=>'<div class="compliance-finding"><b>'+intlEsc(x.title)+'</b><p>مقدار: '+intlEsc(x.actual)+'</p><p>'+intlEsc(x.reason)+'</p><p>اقدام پیشنهادی: '+intlEsc(x.action)+'</p><small>نوع: کنترل مقدماتی داده/ظرفیت؛ شماره بند آیین‌نامه از این نتیجه استنباط نشده است.</small></div>').join(''):'<p>در کنترل‌های مقدماتیِ قابل محاسبه با داده‌های فعلی، تناقض عددی آشکاری شناسایی نشد.</p>';
+    results.innerHTML='<div class="compliance-result"><strong>'+mod.title+'</strong><span class="compliance-status">'+status+'</span><p><b>مرجع انتخابی:</b> '+intlEsc(evaluation.standardName)+'</p>'+missingHtml+findingsHtml+'<hr><p><b>وضعیت استناد آیین‌نامه‌ای:</b> '+(evaluation.refReady?'ویرایش و لینک منبع ثبت شده‌اند؛ اصالت و جاری‌بودن آن‌ها هنوز باید با مرجع رسمی کنترل شود.':'ویرایش دقیق و/یا لینک رسمی این حوزه ثبت نشده است.')+'</p><p><b>شماره بند و متن دقیق:</b> هنوز به قاعده مستندِ قابل‌ردیابی برای همین کشور و ویرایش متصل نشده؛ بنابراین عمداً شماره بند یا متن ساختگی درج نمی‌شود.</p><p><b>نتیجه:</b> '+(evaluation.findings.length?'یک یا چند ناسازگاری مقدماتی در داده‌ها/ظرفیت‌های واردشده وجود دارد.':'عدم کشف تناقض مقدماتی، به معنی انطباق آیین‌نامه‌ای نیست.')+'</p></div>';
     if(last && last.updatedAt) results.innerHTML+='<p class="meta">آخرین ثبت: '+new Date(last.updatedAt).toLocaleString('fa-IR')+'</p>';
   }
   function complianceCollect(){
     const sel=document.getElementById('compliance-module-select'), key=sel.value;
     complianceCapture(key);
     const vals=state.compliance.inputs[key]||{};
-    state.compliance.results[key]={status:'review_required',reason:'نیازمند تطبیق با متن رسمی بند و قاعده محاسباتی تأییدشده',reference:null,standard:state.compliance.standards[key],country:(state.regulatoryProfile||{}).country||'IR',updatedAt:new Date().toISOString()};
+    const evaluation=complianceEvaluate(key); state.compliance.results[key]={status:evaluation.status,findings:evaluation.findings,missing:evaluation.missing,reason:'ارزیابی مقدماتی داده‌ها انجام شد؛ انطباق بندبه‌بند همچنان نیازمند مستند معتبر است.',reference:null,standard:state.compliance.standards[key],country:(state.regulatoryProfile||{}).country||'IR',updatedAt:new Date().toISOString()};
     state.compliance.updatedAt=new Date().toISOString();
     saveState();
-    document.getElementById('compliance-save-status').textContent='داده‌های '+COMPLIANCE_MODULES[key].title+' در پرونده همین پروژه ذخیره شد؛ وضعیت کنترل: نیازمند بررسی.';
+    document.getElementById('compliance-save-status').textContent='داده‌های '+COMPLIANCE_MODULES[key].title+' در پرونده همین پروژه ذخیره شد؛ وضعیت ارزیابی مقدماتی: '+(evaluation.status==='conflict'?'مغایرت داده‌ای/ظرفیتی':(evaluation.missing.length?'نیازمند تکمیل اطلاعات':'نیازمند تأیید آیین‌نامه'))+'؛ انطباق آیین‌نامه‌ای هنوز تأیید نشده است.';
     complianceRender();
   }
   function complianceReportText(){
     const p=state.regulatoryProfile||{}, project=state.project||'پروژه بدون عنوان';
     let out='گزارش کنترل انطباق آیین‌نامه‌ای\nپروژه: '+project+'\nکارفرما: '+(state.client||'—')+'\nکشور پروژه: '+((p.country)||'—')+'\nتاریخ گزارش: '+new Date().toLocaleString('fa-IR')+'\n\n';
-    Object.entries(COMPLIANCE_MODULES).forEach(([key,mod])=>{out+=mod.title+'\nمرجع این حوزه: '+complianceRefText(key)+'\n';const vals=state.compliance.inputs[key]||{};mod.fields.forEach(([name,label])=>{if(vals[name]!==undefined && vals[name]!=='')out+='- '+label+': '+vals[name]+'\n';});out+='وضعیت: نیازمند بررسی مستند\nعلت: قاعده محاسباتی و متن معتبر بند برای ویرایش انتخابی هنوز تأیید و فعال نشده است.\nشماره بند/متن دقیق: ثبت نشده؛ از حدس خودداری شده است.\nاقدام لازم: بررسی توسط مهندس مسئول و تطبیق با نسخه رسمی آیین‌نامه.\n\n';});
+    Object.entries(COMPLIANCE_MODULES).forEach(([key,mod])=>{out+=mod.title+'\nمرجع این حوزه: '+complianceRefText(key)+'\n';const vals=state.compliance.inputs[key]||{};mod.fields.forEach(([name,label])=>{if(vals[name]!==undefined && vals[name]!=='')out+='- '+label+': '+vals[name]+'\n';});const ev=complianceEvaluate(key);out+='وضعیت مقدماتی: '+(ev.status==='conflict'?'مغایرت داده‌ای/ظرفیتی':(ev.missing.length?'نیازمند تکمیل اطلاعات':'نیازمند تأیید آیین‌نامه'))+'\n';if(ev.missing.length)out+='اطلاعات ناقص: '+ev.missing.join('، ')+'\n';ev.findings.forEach(f=>{out+='مورد: '+f.title+' | مقدار: '+f.actual+'\nعلت: '+f.reason+'\nاقدام: '+f.action+'\n';});out+='شماره بند/متن دقیق: هنوز به منبع معتبر و قاعده تأییدشده متصل نیست؛ از حدس خودداری شده است.\nنتیجه: این غربالگری مقدماتی جایگزین کنترل کامل آیین‌نامه‌ای نیست.\n\n';});
     out+='این گزارش تأییدیه طراحی یا اجرا نیست و جایگزین نظر مهندس محاسب و ناظر نمی‌شود.';
     return out;
   }
