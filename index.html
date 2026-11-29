@@ -929,6 +929,7 @@ html[data-theme="light"] .app-sidebar{background:linear-gradient(180deg,#111b16 
   <a href="#technical-folder"><span class="side-ico">✓</span>پایش فنی و چک‌لیست</a>
   <a href="#daily-area"><span class="side-ico">▧</span>گزارش‌های روزانه</a>
   <a href="#update-panel"><span class="side-ico">⌘</span>منابع و آیین‌نامه‌ها</a>
+  <a href="#international-standards"><span class="side-ico">🌐</span>آیین‌نامه‌های بین‌المللی</a>
  </nav>
  <div class="sidebar-caption">مدیریت و اسناد</div>
  <nav class="sidebar-links">
@@ -1112,7 +1113,19 @@ html[data-theme="light"] .app-sidebar{background:linear-gradient(180deg,#111b16 
     .reg-library-card strong{font-size:.85rem}.reg-library-card small{font-size:.72rem;color:#718778;line-height:1.6}
     .reg-library-card b{font-size:.72rem;color:#528563;margin-top:auto}
     @media(max-width:480px){.reg-library-card{min-height:125px}}
-  </style>
+  
+    /* International standards workspace */
+    .intl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0}
+    .intl-grid .control-card{min-width:0}.intl-grid small{display:block;color:var(--text-muted);font-size:.68rem;margin-top:6px;line-height:1.7}
+    .intl-actions{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}
+    .intl-actions button{width:auto;min-width:150px}
+    .intl-status{margin:12px 0;color:var(--text-secondary);font-size:.82rem}
+    .intl-catalog{margin:14px 0}.intl-catalog h3{margin-bottom:10px;font-size:.95rem}
+    .intl-standard-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--border);font-size:.78rem}
+    .intl-standard-row:last-child{border-bottom:0}.intl-standard-row small{display:block;color:var(--text-muted);margin-top:3px}
+    .intl-disclaimer{margin:14px 0;padding:13px;border-radius:12px;background:#fff5df;color:#805f27;border:1px solid #f0dfb8;font-size:.75rem;line-height:1.9}
+    @media(max-width:700px){.intl-actions{display:grid;grid-template-columns:1fr}.intl-actions button{width:100%}}
+</style>
 
   <section class="control-card module-view" id="update-panel" style="margin-bottom:1.2rem;">
     <div class="module-top"><div><h2>🌐 منابع، اتصال اینترنت و مرکز به‌روزرسانی</h2><p>بررسی اتصال، دریافت اطلاعیه‌ها و مدیریت منبع به‌روزرسانی سامانه</p></div><a class="module-back" href="#app-home">← بازگشت به داشبورد</a></div>
@@ -1222,6 +1235,22 @@ html[data-theme="light"] .app-sidebar{background:linear-gradient(180deg,#111b16 
       <div class="pm-actions"><button class="btn-primary" id="pm-export">دریافت نسخه پشتیبان کامل (JSON)</button><button class="btn-ghost" id="pm-csv">خروجی فعالیت‌ها (CSV)</button><label class="btn-ghost" for="pm-import-file" style="display:inline-block;cursor:pointer;padding:.55rem .8rem;border-radius:9px">بازیابی نسخه پشتیبان</label><input id="pm-import-file" type="file" accept="application/json,.json" hidden></div>
       <p class="pm-hint">بازیابی، اطلاعات فعلی را با نسخه انتخابی جایگزین می‌کند؛ قبل از آن نسخه فعلی را خروجی بگیرید.</p>
     </div>
+  </section>
+
+  <section class="module-view" id="international-standards">
+    <div class="module-top"><div><h2 id="intl-title">مرکز آیین‌نامه‌های بین‌المللی</h2><p id="intl-subtitle">انتخاب کشور، زبان رابط کاربری، استاندارد مرجع و ثبت آیین‌نامه‌های جدید برای پروژه</p></div><a class="module-back" href="#app-home" id="intl-back">← بازگشت به داشبورد</a></div>
+    <div class="intl-grid">
+      <div class="control-card"><label for="intl-country" id="lbl-country">کشور پروژه</label><select id="intl-country"></select><small id="country-note">کشورهای اولیه قابل توسعه هستند؛ می‌توانی کشور جدید اضافه کنی.</small></div>
+      <div class="control-card"><label for="intl-language" id="lbl-language">زبان رابط کاربری</label><select id="intl-language"></select><small id="language-note">زبان مستقل از کشور قابل انتخاب است.</small></div>
+      <div class="control-card"><label for="intl-standard" id="lbl-standard">استاندارد / آیین‌نامه</label><select id="intl-standard"></select></div>
+      <div class="control-card"><label for="intl-edition" id="lbl-edition">ویرایش / سال انتشار</label><input id="intl-edition" placeholder="مثلاً 2024 یا 2021 Edition"></div>
+      <div class="control-card"><label for="intl-discipline" id="lbl-discipline">حوزه فنی</label><select id="intl-discipline"><option value="structural">سازه</option><option value="concrete">بتن</option><option value="steel">فولاد</option><option value="seismic">زلزله</option><option value="geotechnical">ژئوتکنیک</option><option value="loads">بارگذاری</option><option value="execution">اجرا و نظارت</option><option value="general">عمومی</option></select></div>
+      <div class="control-card"><label for="intl-source" id="lbl-source">لینک منبع رسمی</label><input id="intl-source" type="url" placeholder="https://..."></div>
+    </div>
+    <div class="intl-actions"><button type="button" class="btn-primary" id="intl-save">ذخیره تنظیمات برای این پروژه</button><button type="button" class="btn-ghost" id="intl-add-country">＋ افزودن کشور</button><button type="button" class="btn-ghost" id="intl-add-standard">＋ افزودن آیین‌نامه</button></div>
+    <div class="control-card intl-status" id="intl-status" role="status">تنظیمات آیین‌نامه‌ای این پروژه را انتخاب و ذخیره کن.</div>
+    <div class="control-card intl-catalog"><h3 id="intl-catalog-title">فهرست استانداردهای پیشنهادی</h3><div id="intl-catalog-list"></div></div>
+    <p class="intl-disclaimer" id="intl-disclaimer">توجه مهندسی: نام استانداردها صرفاً نقطه شروع است. پیش از استفاده اجرایی، ویرایش معتبر، اصلاحیه‌ها، ضوابط ملی محلی و متن رسمی هر مرجع باید توسط مهندس مسئول کنترل شود. انتخاب استاندارد به‌تنهایی به معنی تأیید محاسبات یا انطباق پروژه نیست.</p>
   </section>
 
   <section class="module-view" id="technical-folder">
@@ -5773,6 +5802,7 @@ html[data-theme="light"] .app-sidebar{background:linear-gradient(180deg,#111b16 
   }
   state = Object.assign({
     checks: {}, evidence: {}, project: '', client: '', date: '', theme: 'light', projectType: 'villa', userRole: 'nazer', phaseFilter: 'all',
+    regulatoryProfile: {country:'IR',language:'fa',standard:'ir-nbr',edition:'',discipline:'structural',source:''}, regulatoryCatalog: null,
     checklistData: JSON.parse(JSON.stringify(BASE_PHASES)), notebook: [], pm: { manager:'', start:'', finish:'', budget:0, actualCost:0, physical:0, tasks:[], risks:[], milestones:[], reports:[] }
   }, state || {});
   // Add newly published supplemental form checks to existing local projects without touching their saved data.
@@ -6476,23 +6506,75 @@ html[data-theme="light"] .app-sidebar{background:linear-gradient(180deg,#111b16 
     if (!document.hidden) checkForUpdates(false);
   });
 
+  // International regulatory profiles: each project's selection is saved inside its project data.
+  const INTL_COUNTRIES = [
+    {code:'IR',name:'ایران',lang:'fa',langs:['fa'],standards:[['ir-nbr','مقررات ملی ساختمان ایران'],['ir-2800','استاندارد ۲۸۰۰ ایران'],['ir-2800-appendix','پیوست‌ها و اصلاحیه‌های استاندارد ۲۸۰۰']]},
+    {code:'US',name:'United States',lang:'en',langs:['en','es'],standards:[['us-ibc','International Building Code (IBC)'],['us-aci318','ACI 318 – Structural Concrete'],['us-asce7','ASCE/SEI 7 – Minimum Design Loads'],['us-aisc360','AISC 360 – Structural Steel']]},
+    {code:'CN',name:'中国 / China',lang:'zh',langs:['zh','en'],standards:[['cn-gb50010','GB 50010 – Concrete Structures'],['cn-gb50011','GB 50011 – Seismic Design'],['cn-gb50009','GB 50009 – Loads']]},
+    {code:'JP',name:'日本 / Japan',lang:'ja',langs:['ja','en'],standards:[['jp-aiJ','AIJ Structural Design Standards'],['jp-bsl','Building Standard Law of Japan']]},
+    {code:'DE',name:'Deutschland / Germany',lang:'de',langs:['de','en'],standards:[['de-ec','Eurocodes (DIN EN)'],['de-din','DIN Structural Standards']]},
+    {code:'GB',name:'United Kingdom',lang:'en',langs:['en'],standards:[['gb-bs','UK National Annexes to Eurocodes'],['gb-building','UK Building Regulations']]},
+    {code:'FR',name:'France',lang:'fr',langs:['fr','en'],standards:[['fr-ec','Eurocodes – Annexes Nationales françaises'],['fr-cctp','Règles techniques nationales']]},
+    {code:'CA',name:'Canada',lang:'en',langs:['en','fr'],standards:[['ca-nbc','National Building Code of Canada (NBCC)'],['ca-csa','CSA Structural Design Standards']]},
+    {code:'AU',name:'Australia',lang:'en',langs:['en'],standards:[['au-as1170','AS/NZS 1170 – Structural Design Actions'],['au-as3600','AS 3600 – Concrete Structures'],['au-as4100','AS 4100 – Steel Structures']]},
+    {code:'TR',name:'Türkiye',lang:'tr',langs:['tr','en'],standards:[['tr-tbdY','Türkiye Bina Deprem Yönetmeliği (TBDY)'],['tr-ts500','TS 500 – Betonarme Yapıların Tasarım ve Yapım Kuralları']]},
+    {code:'AE',name:'الإمارات / United Arab Emirates',lang:'ar',langs:['ar','en'],standards:[['ae-abu','Abu Dhabi International Building Code / local codes'],['ae-dubai','Dubai Building Code']]}
+  ];
+  const INTL_LANGS = [
+    ['fa','فارسی'],['en','English'],['zh','中文'],['ja','日本語'],['de','Deutsch'],
+    ['fr','Français'],['ar','العربية'],['tr','Türkçe'],['nl','Nederlands'],['es','Español']
+  ];
+  const INTL_UI = {
+    fa:{title:'مرکز آیین‌نامه‌های بین‌المللی',subtitle:'انتخاب کشور، زبان رابط کاربری، استاندارد مرجع و ثبت آیین‌نامه‌های جدید برای پروژه',country:'کشور پروژه',language:'زبان رابط کاربری',standard:'استاندارد / آیین‌نامه',edition:'ویرایش / سال انتشار',discipline:'حوزه فنی',source:'لینک منبع رسمی',save:'ذخیره تنظیمات برای این پروژه',addCountry:'＋ افزودن کشور',addStandard:'＋ افزودن آیین‌نامه',catalog:'فهرست استانداردهای پیشنهادی',back:'← بازگشت به داشبورد',saved:'تنظیمات آیین‌نامه‌ای پروژه ذخیره شد.',disclaimer:'توجه مهندسی: نام استانداردها صرفاً نقطه شروع است. پیش از استفاده اجرایی، ویرایش معتبر، اصلاحیه‌ها، ضوابط ملی محلی و متن رسمی هر مرجع باید توسط مهندس مسئول کنترل شود. انتخاب استاندارد به‌تنهایی به معنی تأیید محاسبات یا انطباق پروژه نیست.'},
+    en:{title:'International Codes Center',subtitle:'Choose the project country, interface language, governing code and add new standards',country:'Project country',language:'Interface language',standard:'Code / Standard',edition:'Edition / publication year',discipline:'Engineering discipline',source:'Official source URL',save:'Save settings for this project',addCountry:'＋ Add country',addStandard:'＋ Add standard',catalog:'Suggested standards',back:'← Back to dashboard',saved:'Project code settings saved.',disclaimer:'Engineering notice: code names are starting references only. Verify the applicable edition, amendments, local requirements and official text with the responsible engineer before use. Selecting a code does not certify calculations or compliance.'},
+    zh:{title:'国际规范中心',subtitle:'选择项目国家、界面语言、适用规范并添加新标准',country:'项目国家',language:'界面语言',standard:'规范 / 标准',edition:'版本 / 发布年份',discipline:'工程专业',source:'官方来源网址',save:'保存本项目设置',addCountry:'＋ 添加国家',addStandard:'＋ 添加规范',catalog:'推荐标准',back:'← 返回仪表板',saved:'项目规范设置已保存。',disclaimer:'工程提示：规范名称仅供参考。使用前须由负责工程师核实适用版本、修订内容、当地要求及官方文本。选择规范不代表计算或合规性已获认证。'},
+    ja:{title:'国際基準センター',subtitle:'国、表示言語、適用基準を選択し、新しい基準を追加します',country:'プロジェクトの国',language:'表示言語',standard:'基準 / 規格',edition:'版 / 発行年',discipline:'技術分野',source:'公式ソースURL',save:'このプロジェクトに保存',addCountry:'＋ 国を追加',addStandard:'＋ 基準を追加',catalog:'推奨基準',back:'← ダッシュボードへ戻る',saved:'プロジェクトの基準設定を保存しました。',disclaimer:'技術上の注意：基準名は参考情報です。使用前に適用版、改訂、地域要件、公式文書を責任技術者が確認してください。選択だけで計算や適合性が認証されるものではありません。'},
+    de:{title:'Zentrum für internationale Normen',subtitle:'Projektland, Oberflächensprache und maßgebende Norm auswählen; neue Normen hinzufügen',country:'Projektland',language:'Oberflächensprache',standard:'Norm / Regelwerk',edition:'Ausgabe / Veröffentlichungsjahr',discipline:'Fachgebiet',source:'URL der offiziellen Quelle',save:'Einstellungen für dieses Projekt speichern',addCountry:'＋ Land hinzufügen',addStandard:'＋ Norm hinzufügen',catalog:'Vorgeschlagene Normen',back:'← Zurück zum Dashboard',saved:'Projektnormen gespeichert.',disclaimer:'Technischer Hinweis: Normbezeichnungen dienen nur als Ausgangspunkt. Vor der Anwendung müssen Ausgabe, Änderungen, lokale Anforderungen und der offizielle Text durch die verantwortliche Fachperson geprüft werden.'},
+    fr:{title:'Centre des normes internationales',subtitle:'Choisir le pays, la langue de l’interface et le référentiel du projet',country:'Pays du projet',language:'Langue de l’interface',standard:'Code / Norme',edition:'Édition / année',discipline:'Discipline',source:'URL de la source officielle',save:'Enregistrer pour ce projet',addCountry:'＋ Ajouter un pays',addStandard:'＋ Ajouter une norme',catalog:'Normes suggérées',back:'← Retour au tableau de bord',saved:'Paramètres normatifs enregistrés.',disclaimer:'Note technique : les noms de normes sont des références initiales. Vérifier l’édition applicable, les amendements, les exigences locales et le texte officiel avec l’ingénieur responsable avant utilisation.'},
+    ar:{title:'مركز الأكواد والمعايير الدولية',subtitle:'اختر دولة المشروع ولغة الواجهة والكود المعتمد وأضف معايير جديدة',country:'دولة المشروع',language:'لغة الواجهة',standard:'الكود / المعيار',edition:'الإصدار / سنة النشر',discipline:'التخصص الهندسي',source:'رابط المصدر الرسمي',save:'حفظ إعدادات هذا المشروع',addCountry:'＋ إضافة دولة',addStandard:'＋ إضافة معيار',catalog:'المعايير المقترحة',back:'← العودة إلى لوحة التحكم',saved:'تم حفظ إعدادات أكواد المشروع.',disclaimer:'تنبيه هندسي: أسماء الأكواد مراجع أولية فقط. يجب على المهندس المسؤول التحقق من الإصدار والتعديلات والمتطلبات المحلية والنص الرسمي قبل الاستخدام. اختيار الكود لا يعني اعتماد الحسابات أو المطابقة.'},
+    tr:{title:'Uluslararası Yönetmelikler Merkezi',subtitle:'Proje ülkesini, arayüz dilini ve geçerli standardı seçin; yeni standartlar ekleyin',country:'Proje ülkesi',language:'Arayüz dili',standard:'Yönetmelik / Standart',edition:'Baskı / yayın yılı',discipline:'Mühendislik alanı',source:'Resmî kaynak bağlantısı',save:'Bu proje için ayarları kaydet',addCountry:'＋ Ülke ekle',addStandard:'＋ Standart ekle',catalog:'Önerilen standartlar',back:'← Kontrol paneline dön',saved:'Proje standart ayarları kaydedildi.',disclaimer:'Mühendislik notu: Standart adları yalnızca başlangıç referansıdır. Kullanımdan önce geçerli baskı, değişiklikler, yerel şartlar ve resmî metin sorumlu mühendis tarafından doğrulanmalıdır.'},
+    nl:{title:'Centrum internationale normen',subtitle:'Kies projectland, interfacetaal en toepasselijke norm; voeg normen toe',country:'Projectland',language:'Interfacetaal',standard:'Code / norm',edition:'Editie / publicatiejaar',discipline:'Technisch vakgebied',source:'URL officiële bron',save:'Instellingen voor dit project opslaan',addCountry:'＋ Land toevoegen',addStandard:'＋ Norm toevoegen',catalog:'Voorgestelde normen',back:'← Terug naar dashboard',saved:'Projectnormen opgeslagen.',disclaimer:'Technische opmerking: normnamen zijn startreferenties. Controleer vóór gebruik de toepasselijke editie, wijzigingen, lokale eisen en officiële tekst met de verantwoordelijke ingenieur.'},
+    es:{title:'Centro de códigos internacionales',subtitle:'Seleccione el país, el idioma de la interfaz y la norma aplicable; añada nuevas normas',country:'País del proyecto',language:'Idioma de la interfaz',standard:'Código / Norma',edition:'Edición / año de publicación',discipline:'Disciplina técnica',source:'URL de la fuente oficial',save:'Guardar configuración del proyecto',addCountry:'＋ Añadir país',addStandard:'＋ Añadir norma',catalog:'Normas sugeridas',back:'← Volver al panel',saved:'Configuración normativa guardada.',disclaimer:'Aviso técnico: los nombres de normas son referencias iniciales. Antes de utilizarlas, el ingeniero responsable debe verificar la edición aplicable, modificaciones, requisitos locales y texto oficial.'}
+  };
+  function intlEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+  function intlCatalog(){if(!Array.isArray(state.regulatoryCatalog))state.regulatoryCatalog=INTL_COUNTRIES.map(c=>({code:c.code,name:c.name,lang:c.lang,langs:c.langs,standards:c.standards.map(x=>({id:x[0],name:x[1],edition:'',discipline:'structural',source:'',status:'suggested'}))}));}
+  function intlProfile(){state.regulatoryProfile=Object.assign({country:'IR',language:'fa',standard:'ir-nbr',edition:'',discipline:'structural',source:''},state.regulatoryProfile||{});return state.regulatoryProfile;}
+  function intlRenderCountries(){const p=intlProfile();const sel=document.getElementById('intl-country');sel.innerHTML=state.regulatoryCatalog.map(c=>'<option value="'+intlEsc(c.code)+'">'+intlEsc(c.name)+'</option>').join('');sel.value=state.regulatoryCatalog.some(c=>c.code===p.country)?p.country:'IR';}
+  function intlRenderLanguages(){const p=intlProfile();const c=state.regulatoryCatalog.find(x=>x.code===p.country)||state.regulatoryCatalog[0];const preferred=(c.langs||[c.lang||'en']);const opts=[...new Set([...preferred,...INTL_LANGS.map(x=>x[0])])];document.getElementById('intl-language').innerHTML=opts.map(code=>{const x=INTL_LANGS.find(y=>y[0]===code)||[code,code];return '<option value="'+code+'">'+x[1]+'</option>';}).join('');document.getElementById('intl-language').value=opts.includes(p.language)?p.language:(c.lang||'en');}
+  function intlRenderStandards(){const p=intlProfile();const c=state.regulatoryCatalog.find(x=>x.code===p.country)||state.regulatoryCatalog[0];const sel=document.getElementById('intl-standard');sel.innerHTML=(c.standards||[]).map(x=>'<option value="'+intlEsc(x.id)+'">'+intlEsc(x.name)+'</option>').join('')+'<option value="custom">— آیین‌نامه سفارشی —</option>';if([...(c.standards||[]).map(x=>x.id),'custom'].includes(p.standard))sel.value=p.standard;else sel.selectedIndex=0;const st=(c.standards||[]).find(x=>x.id===sel.value);if(st){document.getElementById('intl-edition').value=p.edition||st.edition||'';document.getElementById('intl-discipline').value=p.discipline||st.discipline||'structural';document.getElementById('intl-source').value=p.source||st.source||'';} }
+  function intlRenderCatalog(){const p=intlProfile();const c=state.regulatoryCatalog.find(x=>x.code===p.country);document.getElementById('intl-catalog-list').innerHTML=c&&c.standards.length?c.standards.map(x=>'<div class="intl-standard-row"><div><strong>'+intlEsc(x.name)+'</strong><small>'+(x.edition?'ویرایش ثبت‌شده: '+intlEsc(x.edition):'ویرایش باید توسط مدیر/مهندس بررسی شود')+' · '+(x.status==='verified'?'تأییدشده': 'نیازمند بررسی')+'</small></div><span>📘</span></div>').join(''):'<p class="meta">هنوز استانداردی ثبت نشده است.</p>';}
+  function intlApplyLanguage(){const p=intlProfile(),d=INTL_UI[p.language]||INTL_UI.en;document.documentElement.lang=p.language;document.documentElement.dir=['fa','ar'].includes(p.language)?'rtl':'ltr';document.body.style.direction=['fa','ar'].includes(p.language)?'rtl':'ltr';const map={ 'intl-title':'title','intl-subtitle':'subtitle','lbl-country':'country','lbl-language':'language','lbl-standard':'standard','lbl-edition':'edition','lbl-discipline':'discipline','lbl-source':'source','intl-save':'save','intl-add-country':'addCountry','intl-add-standard':'addStandard','intl-catalog-title':'catalog','intl-back':'back','intl-disclaimer':'disclaimer'};Object.keys(map).forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=d[map[id]];});}
+  function intlInit(){intlCatalog();intlProfile();intlRenderCountries();intlRenderLanguages();intlRenderStandards();intlRenderCatalog();intlApplyLanguage();}
+  document.getElementById('intl-country').addEventListener('change',e=>{const p=intlProfile();p.country=e.target.value;const c=state.regulatoryCatalog.find(x=>x.code===p.country);p.language=c.lang||'en';p.standard=(c.standards[0]||{}).id||'custom';p.edition='';p.source='';intlRenderLanguages();intlRenderStandards();intlRenderCatalog();intlApplyLanguage();});
+  document.getElementById('intl-language').addEventListener('change',e=>{intlProfile().language=e.target.value;intlApplyLanguage();saveState();});
+  document.getElementById('intl-standard').addEventListener('change',e=>{const p=intlProfile();p.standard=e.target.value;const c=state.regulatoryCatalog.find(x=>x.code===p.country);const st=(c.standards||[]).find(x=>x.id===p.standard);p.edition=st?.edition||'';p.source=st?.source||'';document.getElementById('intl-edition').value=p.edition;document.getElementById('intl-source').value=p.source;});
+  document.getElementById('intl-save').addEventListener('click',()=>{const p=intlProfile();p.country=document.getElementById('intl-country').value;p.language=document.getElementById('intl-language').value;p.standard=document.getElementById('intl-standard').value;p.edition=document.getElementById('intl-edition').value.trim();p.discipline=document.getElementById('intl-discipline').value;p.source=document.getElementById('intl-source').value.trim();if(p.source&&!/^https?:\/\//i.test(p.source)){alert('لینک منبع باید با https:// یا http:// شروع شود.');return;}const c=state.regulatoryCatalog.find(x=>x.code===p.country);const st=c?.standards.find(x=>x.id===p.standard);if(st)Object.assign(st,{edition:p.edition,discipline:p.discipline,source:p.source});saveState();intlApplyLanguage();const d=INTL_UI[p.language]||INTL_UI.en;document.getElementById('intl-status').textContent=d.saved+' · '+c.name+' · '+(st?.name||'آیین‌نامه سفارشی');intlRenderCatalog();});
+  document.getElementById('intl-add-country').addEventListener('click',()=>{const name=prompt('نام کشور را وارد کن:');if(!name||!name.trim())return;const code=(prompt('کد کوتاه کشور (مانند BR):')||'').trim().toUpperCase();if(!/^[A-Z]{2,3}$/.test(code)){alert('کد کشور باید ۲ یا ۳ حرف انگلیسی باشد.');return;}if(state.regulatoryCatalog.some(x=>x.code===code)){alert('این کد کشور قبلاً ثبت شده است.');return;}const language=(prompt('کد زبان پیش‌فرض (fa, en, de, fr, ar, tr, zh, ja, nl, es):','en')||'en').trim();if(!INTL_LANGS.some(x=>x[0]===language)){alert('زبان انتخابی در فهرست زبان‌های رابط وجود ندارد.');return;}state.regulatoryCatalog.push({code,name:name.trim(),lang:language,langs:[language],standards:[]});intlProfile().country=code;intlProfile().language=language;intlProfile().standard='custom';intlRenderCountries();intlRenderLanguages();intlRenderStandards();intlRenderCatalog();saveState();});
+  document.getElementById('intl-add-standard').addEventListener('click',()=>{const c=state.regulatoryCatalog.find(x=>x.code===document.getElementById('intl-country').value);if(!c)return;const name=prompt('نام آیین‌نامه یا استاندارد:');if(!name||!name.trim())return;const id='custom-'+Date.now();c.standards.push({id,name:name.trim(),edition:document.getElementById('intl-edition').value.trim(),discipline:document.getElementById('intl-discipline').value,source:document.getElementById('intl-source').value.trim(),status:'suggested'});intlProfile().standard=id;intlRenderStandards();intlRenderCatalog();saveState();});
+  intlInit();
+
   function setWorkspaceRoute(){
     const hash = location.hash || '#app-home';
     const technical = hash === '#technical-folder' || hash === '#checklist-area';
     const updates = hash === '#update-panel';
+    const international = hash === '#international-standards';
     const folder = document.getElementById('technical-folder');
     const updateFolder = document.getElementById('update-panel');
+    const intlFolder = document.getElementById('international-standards');
     if(folder) folder.classList.toggle('active', technical);
     if(updateFolder) updateFolder.classList.toggle('active', updates);
+    if(intlFolder) intlFolder.classList.toggle('active', international);
     document.querySelectorAll('.app-sidebar a').forEach(a=>{
       const href=a.getAttribute('href');
       a.classList.toggle('active',
         (technical && href==='#technical-folder') ||
         (updates && href==='#update-panel') ||
-        (!technical && !updates && href==='#app-home'));
+        (international && href==='#international-standards') ||
+        (!technical && !updates && !international && href==='#app-home'));
     });
     if(technical && folder) setTimeout(()=>folder.scrollIntoView({behavior:'smooth',block:'start'}),30);
     else if(updates && updateFolder) setTimeout(()=>updateFolder.scrollIntoView({behavior:'smooth',block:'start'}),30);
+    else if(international && intlFolder) setTimeout(()=>intlFolder.scrollIntoView({behavior:'smooth',block:'start'}),30);
     else if(hash==='#app-home' || hash==='#pm-workspace' || hash==='#daily-area' || !location.hash) window.scrollTo({top:0,behavior:'smooth'});
   }
   window.addEventListener('hashchange',setWorkspaceRoute);
