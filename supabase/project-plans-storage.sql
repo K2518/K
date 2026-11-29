@@ -12,7 +12,7 @@ create policy "Project owners upload their own plans"
 on storage.objects for insert to authenticated
 with check (
   bucket_id = 'project-plans'
-  and (storage.foldername(name))[1] = auth.uid()::text
+  and ((storage.foldername(name))[1] = auth.uid()::text or public.is_super_admin())
 );
 
 drop policy if exists "Project owners read their own plans" on storage.objects;
@@ -20,7 +20,7 @@ create policy "Project owners read their own plans"
 on storage.objects for select to authenticated
 using (
   bucket_id = 'project-plans'
-  and (storage.foldername(name))[1] = auth.uid()::text
+  and ((storage.foldername(name))[1] = auth.uid()::text or public.is_super_admin())
 );
 
 drop policy if exists "Project owners delete their own plans" on storage.objects;
