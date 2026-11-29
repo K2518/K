@@ -1195,6 +1195,15 @@ header.site-banner img{background:#193656!important}
       <h3>اطلاعات اختصاصی پروژه برای تشکیل مدل</h3>
       <p class="pm-hint">مقادیر وابسته به محل، گزارش خاک، نقشه‌ها و مشخصات واقعی پروژه عمداً خودکار حدس زده نمی‌شوند.</p>
       <div id="etabs-project-fields" class="compliance-fields"></div>
+      <div class="control-card" style="margin-top:14px">
+        <h3>بارگذاری نقشه معماری پروژه</h3>
+        <p class="pm-hint">فرمت‌های قابل دریافت: DWG، DXF، PDF، PNG و JPG. فایل اصلی در فضای ابری خصوصی پروژه ذخیره می‌شود؛ پیش‌نمایش تصویر/PDF برای بررسی اولیه است. نقشه باید مقیاس، واحد و مرجع ابعادی مشخص داشته باشد.</p>
+        <div class="field-group"><label for="etabs-plan-upload">انتخاب فایل نقشه</label><input id="etabs-plan-upload" type="file" accept=".dwg,.dxf,.pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" multiple></div>
+        <div class="pm-actions"><button type="button" class="btn-primary" id="etabs-plan-upload-btn">بارگذاری نقشه در پرونده پروژه</button></div>
+        <p id="etabs-plan-upload-status" class="pm-hint" aria-live="polite"></p>
+        <div id="etabs-plan-files"></div>
+        <div id="etabs-plan-preview" style="margin-top:12px"></div>
+      </div>
       <div class="control-card" style="margin-top:14px;background:var(--surface-2)">
         <h4>مدل نمونه آزمایشی ساختمان</h4>
         <div id="etabs-model-preview" aria-live="polite"></div>
@@ -6844,8 +6853,37 @@ header.site-banner img{background:#193656!important}
     const codes=state.etabsModel?.codes||{},codeMissing=Object.entries(codes).filter(([,v])=>!v.id||!v.edition||!v.source);
     host.innerHTML='<p><b>اطلاعات اختصاصی ثبت‌نشده:</b> '+missing.length.toLocaleString('fa-IR')+' مورد از '+ETABS_PROFILE_FIELDS.length.toLocaleString('fa-IR')+'</p><ul>'+missing.map(([k,l])=>'<li>'+intlEsc(l)+'</li>').join('')+'</ul><p><b>کدهای نیازمند تکمیل ویرایش یا منبع:</b> '+codeMissing.length.toLocaleString('fa-IR')+' حوزه از ۴ حوزه</p><p class="pm-hint">وضعیت فعلی: '+(missing.length||codeMissing.length?'اطلاعات برای مدل نهایی کامل نیست؛ موارد بالا را تکمیل کنید.':'اطلاعات فرم تکمیل شده؛ صحت و کفایت فنی و انطباق رسمی همچنان باید کنترل شود.')+'</p>';
   }
+  function etabsRenderPlanFiles(){
+    const host=document.getElementById('etabs-plan-files');if(!host)return;
+    const files=state.etabsModel?.planFiles||[];
+    host.innerHTML=files.length?'<h4>نقشه‌های ثبت‌شده در این پروژه</h4><ul>'+files.map((f,i)=>'<li>'+intlEsc(f.name)+' · '+(Number(f.size||0)/1048576).toFixed(2)+' MB · '+intlEsc(f.uploadedAt||'')+' <button type="button" class="btn-ghost" data-plan-open="'+i+'">نمایش / دریافت</button></li>').join('')+'</ul>':'<p class="pm-hint">هنوز فایلی برای این پروژه بارگذاری نشده است.</p>';
+    host.querySelectorAll('[data-plan-open]').forEach(btn=>btn.addEventListener('click',async()=>{const f=files[Number(btn.dataset.planOpen)];if(!f||!cloudClient){alert('برای دریافت فایل، اتصال ابری پروژه لازم است.');return;}const {data,error}=await cloudClient.storage.from('project-plans').createSignedUrl(f.path,300);if(error){alert('دریافت فایل ناموفق بود: '+error.message);return;}window.open(data.signedUrl,'_blank','noopener');}));
+  }
+  async function etabsUploadPlans(){
+    const input=document.getElementById('etabs-plan-upload'),status=document.getElementById('etabs-plan-upload-status'),btn=document.getElementById('etabs-plan-upload-btn');
+    const chosen=Array.from(input?.files||[]);if(!chosen.length){if(status)status.textContent='ابتدا فایل نقشه را انتخاب کنید.';return;}
+    if(!cloudClient||!cloudUser||!cloudProjectId){if(status)status.textContent='ابتدا یک پروژه ابری را باز کنید تا فایل در پرونده همان پروژه ذخیره شود.';return;}
+    const allowed=/\.(dwg|dxf|pdf|png|jpe?g)$/i;
+    if(chosen.some(f=>!allowed.test(f.name))){if(status)status.textContent='فرمت پشتیبانی‌نشده است. فقط DWG، DXF، PDF، PNG و JPG مجازند.';return;}
+    if(chosen.some(f=>f.size>30*1024*1024)){if(status)status.textContent='حجم هر فایل باید حداکثر ۳۰ مگابایت باشد.';return;}
+    if(btn)btn.disabled=true;
+    try{
+      etabsProfileInit();if(!Array.isArray(state.etabsModel.planFiles))state.etabsModel.planFiles=[];
+      for(const file of chosen){
+        const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-100),path=cloudUser.id+'/'+cloudProjectId+'/'+Date.now()+'-'+safe;
+        const {error}=await cloudClient.storage.from('project-plans').upload(path,file,{upsert:false,contentType:file.type||'application/octet-stream'});
+        if(error)throw error;
+        state.etabsModel.planFiles.push({name:file.name,size:file.size,type:file.type||'application/octet-stream',path,uploadedAt:new Date().toISOString(),status:'uploaded-not-parsed'});
+      }
+      saveState();etabsRenderPlanFiles();if(status)status.textContent='فایل(ها) در فضای خصوصی پروژه ذخیره شدند. مرحله استخراج هندسه هنوز انجام نشده است.';
+      input.value='';
+    }catch(e){console.error('Plan upload failed',e);if(status)status.textContent='بارگذاری ناموفق بود: '+(e.message||'خطای نامشخص');}
+    finally{if(btn)btn.disabled=false;}
+  }
   function etabsInit(){
     etabsProfileInit();
+    document.getElementById('etabs-plan-upload-btn')?.addEventListener('click',etabsUploadPlans);
+    etabsRenderPlanFiles();
     document.getElementById('etabs-save')?.addEventListener('click',()=>{etabsCapture();saveState();const el=document.getElementById('etabs-save-status');if(el)el.textContent='تنظیمات مدل برای همین پروژه ذخیره شد.';etabsRenderReadiness();});
     document.getElementById('etabs-export')?.addEventListener('click',()=>{const pkg=etabsBuildPackage(),blob=new Blob([JSON.stringify(pkg,null,2)],{type:'application/json;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='javdan-etabs-input-package.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);saveState();});
     document.getElementById('etabs-print')?.addEventListener('click',()=>{const pkg=etabsBuildPackage(),w=window.open('','_blank');if(!w){alert('برای چاپ، پنجره بازشو را مجاز کنید.');return;}w.document.write('<html lang="fa" dir="rtl"><meta charset="utf-8"><title>مشخصات ورودی مدل سازه</title><style>body{font-family:Tahoma,Arial;line-height:2;padding:28px}pre{white-space:pre-wrap;direction:ltr;text-align:left}</style><h2>جاودان سازه | مشخصات ورودی مدل ETABS</h2><p>پروژه: '+intlEsc(state.project||'')+'</p><pre>'+JSON.stringify(pkg,null,2).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</pre><script>window.onload=()=>window.print()<\/script></html>');w.document.close();});
