@@ -6587,8 +6587,8 @@ header.site-banner img{background:#193656!important}
   }
   function complianceReportText(){
     const p=state.regulatoryProfile||{}, project=state.project||'پروژه بدون عنوان';
-    let out='گزارش کنترل انطباق آیین‌نامه‌ای\nپروژه: '+project+'\nکارفرما: '+(state.client||'—')+'\nمرجع انتخابی: '+complianceRefText()+'\nتاریخ گزارش: '+new Date().toLocaleString('fa-IR')+'\n\n';
-    Object.entries(COMPLIANCE_MODULES).forEach(([key,mod])=>{out+=mod.title+'\n';const vals=state.compliance.inputs[key]||{};mod.fields.forEach(([name,label])=>{if(vals[name]!==undefined && vals[name]!=='')out+='- '+label+': '+vals[name]+'\n';});out+='وضعیت: نیازمند بررسی مستند\nعلت: قاعده محاسباتی و متن معتبر بند برای ویرایش انتخابی هنوز تأیید و فعال نشده است.\nشماره بند/متن دقیق: ثبت نشده؛ از حدس خودداری شده است.\nاقدام لازم: بررسی توسط مهندس مسئول و تطبیق با نسخه رسمی آیین‌نامه.\n\n';});
+    let out='گزارش کنترل انطباق آیین‌نامه‌ای\nپروژه: '+project+'\nکارفرما: '+(state.client||'—')+'\nکشور پروژه: '+((p.country)||'—')+'\nتاریخ گزارش: '+new Date().toLocaleString('fa-IR')+'\n\n';
+    Object.entries(COMPLIANCE_MODULES).forEach(([key,mod])=>{out+=mod.title+'\nمرجع این حوزه: '+complianceRefText(key)+'\n';const vals=state.compliance.inputs[key]||{};mod.fields.forEach(([name,label])=>{if(vals[name]!==undefined && vals[name]!=='')out+='- '+label+': '+vals[name]+'\n';});out+='وضعیت: نیازمند بررسی مستند\nعلت: قاعده محاسباتی و متن معتبر بند برای ویرایش انتخابی هنوز تأیید و فعال نشده است.\nشماره بند/متن دقیق: ثبت نشده؛ از حدس خودداری شده است.\nاقدام لازم: بررسی توسط مهندس مسئول و تطبیق با نسخه رسمی آیین‌نامه.\n\n';});
     out+='این گزارش تأییدیه طراحی یا اجرا نیست و جایگزین نظر مهندس محاسب و ناظر نمی‌شود.';
     return out;
   }
