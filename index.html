@@ -5853,6 +5853,8 @@ header.site-banner img{background:#193656!important}
       if(typeof intlRenderHomeControls==='function')intlRenderHomeControls();
       if(typeof intlRenderHomeCatalog==='function')intlRenderHomeCatalog();
     }
+    if(typeof complianceRender==='function')complianceRender();
+    if(typeof etabsRender==='function')etabsRender();
     if(window.__javdanPmRender)window.__javdanPmRender();
   }
   async function loadCloudProject(row){
@@ -5991,8 +5993,9 @@ header.site-banner img{background:#193656!important}
         planFiles:[],updatedAt:new Date().toISOString(),demoOnly:true
       };
       demoState.evidence={};
-      const demoEvidenceKey='chk-'+hashId('foundation/'+0+'/کنترل نمونه آرماتوربندی و کاور پیش از بتن‌ریزی');
-      demoState.evidence[demoEvidenceKey]={description:'مستند ساختگی پروژه آزمایشی؛ عکس و گزارش واقعی بارگذاری نشده است.',report:'نمونه برای نمایش فرم مستندات و گردش کار',fileName:'DEMO-NOT-A-REAL-ATTACHMENT.txt',url:''};
+      const findEvidenceItem=(items,path)=>{for(let index=0;index<(items||[]).length;index++){const item=items[index];if(typeof item==='string'&&/کاور|خاموت|آرماتور/.test(item))return 'chk-'+hashId(path+'/'+index+'/'+item);if(item&&Array.isArray(item.items)){const found=findEvidenceItem(item.items,path+'/'+index);if(found)return found;}}return null;};
+      let demoEvidenceKey=null;for(const phase of demoPhases){demoEvidenceKey=findEvidenceItem(phase.items,phase.id);if(demoEvidenceKey)break;}
+      if(demoEvidenceKey)demoState.evidence[demoEvidenceKey]={description:'مستند ساختگی پروژه آزمایشی؛ عکس و گزارش واقعی بارگذاری نشده است.',report:'نمونه برای نمایش فرم مستندات و گردش کار؛ نیازمند جایگزینی با مدرک واقعی.',fileName:'DEMO-NOT-A-REAL-ATTACHMENT.txt',url:''};
       try{
         const {data:created,error:createError}=await cloudClient.from('projects').insert({name:demoName,client_name:demoState.client,created_by:cloudUser.id,project_data:demoState}).select('id,name,client_name,project_data,created_at').single();
         if(createError)throw createError;
