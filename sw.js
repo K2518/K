@@ -1,4 +1,4 @@
-const CACHE_NAME = "javdan-ios-shell-v20";
+const CACHE_NAME = "javdan-ios-shell-v21";
 const APP_SHELL = [
   "./",
   "./index.html",
