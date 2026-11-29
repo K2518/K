@@ -6859,9 +6859,10 @@ header.site-banner img{background:#193656!important}
     const yaw=(Number(document.getElementById('etabs-3d-rotate')?.value||35))*Math.PI/180;
     const zoom=Number(document.getElementById('etabs-3d-zoom')?.value||100)/100;
     const floor=document.getElementById('etabs-3d-floor')?.value||'all';
-    const rawProject=(x,y,z)=>{const xr=x*Math.cos(yaw)-y*Math.sin(yaw),yr=x*Math.sin(yaw)+y*Math.cos(yaw);return [(xr-yr)*24,-(xr+yr)*12-z*34];};const corners=[];[0,maxX].forEach(x=>[0,maxY].forEach(y=>[0,stories*h].forEach(z=>corners.push(rawProject(x,y,z)))));const minU=Math.min(...corners.map(v=>v[0])),maxU=Math.max(...corners.map(v=>v[0])),minV=Math.min(...corners.map(v=>v[1])),maxV=Math.max(...corners.map(v=>v[1]));const fit=Math.min(700/Math.max(1,maxU-minU),390/Math.max(1,maxV-minV));const scale=fit*zoom,centerU=(minU+maxU)/2,centerV=(minV+maxV)/2;const project=(x,y,z)=>{const q=rawProject(x,y,z);return [390+(q[0]-centerU)*scale,235+(q[1]-centerV)*scale];};
     const X=[0];bx.forEach(v=>X.push(X[X.length-1]+v));const Y=[0];by.forEach(v=>Y.push(Y[Y.length-1]+v));
-    const maxX=X[X.length-1],maxY=Y[Y.length-1],visible=floor==='all'?Array.from({length:stories+1},(_,i)=>i):[Number(floor)-1,Number(floor)];
+    const maxX=X[X.length-1],maxY=Y[Y.length-1];
+    const rawProject=(x,y,z)=>{const xr=x*Math.cos(yaw)-y*Math.sin(yaw),yr=x*Math.sin(yaw)+y*Math.cos(yaw);return [(xr-yr)*24,-(xr+yr)*12-z*34];};const corners=[];[0,maxX].forEach(x=>[0,maxY].forEach(y=>[0,stories*h].forEach(z=>corners.push(rawProject(x,y,z)))));const minU=Math.min(...corners.map(v=>v[0])),maxU=Math.max(...corners.map(v=>v[0])),minV=Math.min(...corners.map(v=>v[1])),maxV=Math.max(...corners.map(v=>v[1]));const fit=Math.min(700/Math.max(1,maxU-minU),390/Math.max(1,maxV-minV));const scale=fit*zoom,centerU=(minU+maxU)/2,centerV=(minV+maxV)/2;const project=(x,y,z)=>{const q=rawProject(x,y,z);return [390+(q[0]-centerU)*scale,235+(q[1]-centerV)*scale];};
+    const visible=floor==='all'?Array.from({length:stories+1},(_,i)=>i):[Number(floor)-1,Number(floor)];
     const p=(a)=>a.map(v=>v.join(',')).join(' ');
     let out='<svg viewBox="0 0 780 470" role="img" aria-label="مدل سه‌بعدی پارامتریک قاب سازه" style="width:100%;max-height:520px;background:var(--surface);border:1px solid var(--border);border-radius:14px;touch-action:pan-y">';
     out+='<path d="M20 420H760" stroke="currentColor" opacity=".12"/>';
