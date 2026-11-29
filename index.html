@@ -6895,19 +6895,42 @@ header.site-banner img{background:#193656!important}
     host.innerHTML='<p><b>اطلاعات اختصاصی ثبت‌نشده:</b> '+missing.length.toLocaleString('fa-IR')+' مورد از '+ETABS_PROFILE_FIELDS.length.toLocaleString('fa-IR')+'</p><ul>'+missing.map(([k,l])=>'<li>'+intlEsc(l)+'</li>').join('')+'</ul><p><b>کدهای نیازمند تکمیل ویرایش یا منبع:</b> '+codeMissing.length.toLocaleString('fa-IR')+' حوزه از ۴ حوزه</p><p class="pm-hint">وضعیت فعلی: '+(missing.length||codeMissing.length?'اطلاعات برای مدل نهایی کامل نیست؛ موارد بالا را تکمیل کنید.':'اطلاعات فرم تکمیل شده؛ صحت و کفایت فنی و انطباق رسمی همچنان باید کنترل شود.')+'</p>';
   }
   function etabsParseDxfText(source){
-    const lines=String(source||'').replace(/\r/g,'').split('\n'),pairs=[];
-    for(let i=0;i+1<lines.length;i+=2){const code=Number(lines[i].trim());if(Number.isFinite(code))pairs.push([code,String(lines[i+1]||'').trim()]);}
-    let inEntities=false,sectionPending=false,entity=null;const segments=[];
-    const flush=()=>{if(!entity)return;
-      if(entity.type==='LINE'){const x1=Number(entity.values[10]),y1=Number(entity.values[20]),x2=Number(entity.values[11]),y2=Number(entity.values[21]);if([x1,y1,x2,y2].every(Number.isFinite))segments.push([[x1,y1],[x2,y2]]);}
-      if(entity.type==='LWPOLYLINE'){const pts=[];let x=null;for(const [c,v] of entity.pairs){if(c===10){if(x!==null)pts.push([x,0]);x=Number(v);}else if(c===20&&x!==null){pts.push([x,Number(v)]);x=null;}}if(x!==null)pts.push([x,0]);for(let i=1;i<pts.length;i++)if(pts[i-1].every(Number.isFinite)&&pts[i].every(Number.isFinite))segments.push([pts[i-1],pts[i]]);if(entity.closed&&pts.length>2)segments.push([pts[pts.length-1],pts[0]]);}
-      entity=null;
+    const raw=String(source||'').replace(/\r\n?/g,'\n').split('\n'),pairs=[];
+    for(let i=0;i+1<raw.length;i+=2){const code=Number(String(raw[i]).trim());if(Number.isFinite(code))pairs.push([code,String(raw[i+1]??'').trim()]);}
+    const sections={ENTITIES:[],BLOCKS:[]};let section='',record=null,blockName='';
+    const flush=()=>{if(!record)return;if(section==='BLOCKS'){if(record.type==='BLOCK'){blockName=record.values.name||record.values.name2||'';if(blockName)sections.BLOCKS.push({name:blockName,entities:[]});}else if(blockName){const b=sections.BLOCKS[sections.BLOCKS.length-1];if(b)b.entities.push(record);}}else if(section==='ENTITIES')sections.ENTITIES.push(record);record=null;};
+    for(const [c,v] of pairs){if(c===0){flush();if(v==='SECTION'){section='';continue;}if(v==='ENDSEC'){section='';blockName='';continue;}record={type:v,pairs:[],values:{},layer:'0'};continue;}
+      if(!record){if(c===2&&(v==='ENTITIES'||v==='BLOCKS'))section=v;continue;}
+      record.pairs.push([c,v]);if(c===8)record.layer=v;
+      if(c===2&&record.type==='BLOCK')record.values.name=v;
+      if(c===3&&record.type==='BLOCK')record.values.name2=v;
+      if(c===10||c===20||c===30||c===11||c===21||c===31||c===40||c===41||c===42||c===43||c===50||c===51||c===70||c===71||c===72||c===73||c===74||c===210||c===220||c===230) (record.values[c]??=[]).push(Number(v));
+      if(c===1)record.values.text=v;
+    }flush();
+    const blocks=new Map(sections.BLOCKS.map(b=>[b.name,b.entities])),segments=[],entityCounts={},layerCounts={};
+    const num=(e,c,i=0,d=0)=>Number(e.values[c]?.[i]??d),pairPoint=(e,c=10)=>[num(e,c),num(e,c+10)];
+    const add=(a,b,layer,type)=>{if(a&&b&&a.every(Number.isFinite)&&b.every(Number.isFinite)&&Math.hypot(a[0]-b[0],a[1]-b[1])>1e-9){segments.push({a,b,layer:layer||'0',type});layerCounts[layer||'0']=(layerCounts[layer||'0']||0)+1;}};
+    const arc=(cx,cy,r,a0,a1,layer,type='ARC')=>{let span=a1-a0;while(span<=0)span+=Math.PI*2;const n=Math.max(8,Math.min(180,Math.ceil(span/(Math.PI/24))));let prev=[cx+r*Math.cos(a0),cy+r*Math.sin(a0)];for(let i=1;i<=n;i++){const t=a0+span*i/n,p=[cx+r*Math.cos(t),cy+r*Math.sin(t)];add(prev,p,layer,type);prev=p;}};
+    const bulgePolyline=(pts,closed,layer)=>{if(pts.length<2)return;const n=pts.length,limit=closed?n:n-1;for(let i=0;i<limit;i++){const p=pts[i],q=pts[(i+1)%n],bulge=Number(p[2]||0);if(Math.abs(bulge)<1e-9){add(p,q,layer,'POLYLINE');continue;}const dx=q[0]-p[0],dy=q[1]-p[1],chord=Math.hypot(dx,dy),theta=4*Math.atan(bulge),radius=chord/(2*Math.sin(Math.abs(theta)/2)),mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2,offset=chord/(2*Math.tan(theta/2)),cx=mx-dy/chord*offset,cy=my+dx/chord*offset,a0=Math.atan2(p[1]-cy,p[0]-cx);arc(cx,cy,radius,a0,a0+theta,layer,'BULGE');}};
+    const getVerts=e=>{const out=[];let cur=null;for(const [c,v] of e.pairs){if(c===10){if(cur)out.push(cur);cur=[Number(v),0,0];}else if(c===20&&cur)cur[1]=Number(v);else if(c===42&&cur)cur[2]=Number(v);}if(cur)out.push(cur);return out;};
+    const transform=(p,t)=>{const x=p[0]*t.sx,y=p[1]*t.sy,a=t.rot*Math.PI/180;return [t.x+x*Math.cos(a)-y*Math.sin(a),t.y+x*Math.sin(a)+y*Math.cos(a)];};
+    const walk=(entities,t={x:0,y:0,sx:1,sy:1,rot:0},depth=0,stack=[])=>{
+      if(depth>5)return;
+      for(let idx=0;idx<entities.length;idx++){const e=entities[idx],type=e.type,layer=e.layer||'0';entityCounts[type]=(entityCounts[type]||0)+1;
+        if(type==='LINE'){add(transform(pairPoint(e,10),t),transform(pairPoint(e,11),t),layer,type);}
+        else if(type==='LWPOLYLINE'){const pts=getVerts(e).map(p=>{const q=transform(p,t);return [q[0],q[1],p[2]];});bulgePolyline(pts,(num(e,70)&1)===1,layer);}
+        else if(type==='POLYLINE'){const pts=[];for(let j=idx+1;j<entities.length&&entities[j].type==='VERTEX';j++){const v=entities[j];pts.push([num(v,10),num(v,20),num(v,42)]);idx=j;}const tr=pts.map(p=>{const q=transform(p,t);return [q[0],q[1],p[2]];});bulgePolyline(tr,(num(e,70)&1)===1,layer);}
+        else if(type==='CIRCLE'||type==='ARC'){const c=transform(pairPoint(e,10),t),r=num(e,40)*Math.max(Math.abs(t.sx),Math.abs(t.sy)),a0=type==='ARC'?num(e,50)*Math.PI/180:0,a1=type==='ARC'?num(e,51)*Math.PI/180:Math.PI*2;arc(c[0],c[1],r,a0,a1,layer,type);}
+        else if(type==='ELLIPSE'){const c=pairPoint(e,10),major=pairPoint(e,11),ratio=num(e,40,0,1),start=num(e,41),end=num(e,42,0,Math.PI*2);let span=end-start;if(span<=0)span+=Math.PI*2;const n=Math.max(12,Math.min(180,Math.ceil(span/(Math.PI/36))));let prev=null;for(let k=0;k<=n;k++){const a=start+span*k/n,minor=[-major[1]*ratio,major[0]*ratio],p=[c[0]+major[0]*Math.cos(a)+minor[0]*Math.sin(a),c[1]+major[1]*Math.cos(a)+minor[1]*Math.sin(a)],q=transform(p,t);if(prev)add(prev,q,layer,type);prev=q;}}
+        else if(type==='SPLINE'){const xs=e.pairs.filter(p=>p[0]===10).map(p=>Number(p[1])),ys=e.pairs.filter(p=>p[0]===20).map(p=>Number(p[1]));for(let j=1;j<Math.min(xs.length,ys.length);j++)add(transform([xs[j-1],ys[j-1]],t),transform([xs[j],ys[j]],t),layer,type);}
+        else if(type==='INSERT'){const name=e.pairs.find(p=>p[0]===2)?.[1],base=blocks.get(name);if(base&&!stack.includes(name)){const ip=transform(pairPoint(e,10),t),rot=num(e,50),sx=num(e,41,0,1)*t.sx,sy=num(e,42,0,1)*t.sy;walk(base,{x:ip[0],y:ip[1],sx,sy,rot:rot+t.rot},depth+1,stack.concat(name));}}
+        else if(type==='SOLID'||type==='TRACE'||type==='3DFACE'){const pts=[];for(let k=0;k<4;k++){const x=e.pairs.find(p=>p[0]===10+k)?.[1],y=e.pairs.find(p=>p[0]===20+k)?.[1];if(x!==undefined&&y!==undefined)pts.push(transform([Number(x),Number(y)],t));}for(let k=1;k<pts.length;k++)add(pts[k-1],pts[k],layer,type);if(pts.length>2)add(pts[pts.length-1],pts[0],layer,type);}
+      }
     };
-    for(const pair of pairs){const [c,v]=pair;if(sectionPending&&c===2){inEntities=v==='ENTITIES';sectionPending=false;continue;}if(c===0){flush();if(v==='SECTION'){sectionPending=true;continue;}if(v==='ENDSEC'){inEntities=false;sectionPending=false;continue;}if(inEntities&&(v==='LINE'||v==='LWPOLYLINE'))entity={type:v,pairs:[],values:{},closed:false};continue;}if(entity){entity.pairs.push(pair);if(entity.type==='LINE'&&[10,11,20,21].includes(c))entity.values[c]=v;if(c===70&&entity.type==='LWPOLYLINE')entity.closed=(Number(v)&1)===1;}}
-    flush();
-    const trimmed=segments.slice(0,5000),xs=trimmed.flatMap(x=>x.map(p=>p[0])),ys=trimmed.flatMap(x=>x.map(p=>p[1]));
-    if(!trimmed.length)return {segments:[],bounds:null,count:0};
-    return {segments:trimmed,bounds:{minX:Math.min(...xs),maxX:Math.max(...xs),minY:Math.min(...ys),maxY:Math.max(...ys)},count:trimmed.length};
+    walk(sections.ENTITIES);
+    const xs=segments.flatMap(s=>[s.a[0],s.b[0]]),ys=segments.flatMap(s=>[s.a[1],s.b[1]]);
+    const maxSegments=50000,kept=segments.slice(0,maxSegments),bounds=kept.length?{minX:Math.min(...kept.flatMap(s=>[s.a[0],s.b[0]])),maxX:Math.max(...kept.flatMap(s=>[s.a[0],s.b[0]])),minY:Math.min(...kept.flatMap(s=>[s.a[1],s.b[1]])),maxY:Math.max(...kept.flatMap(s=>[s.a[1],s.b[1]]))}:null;
+    return {segments:kept.map(s=>[s.a,s.b]),segmentLayers:kept.map(s=>s.layer),bounds,count:kept.length,totalSegments:segments.length,truncated:segments.length>maxSegments,entityCounts,layerCounts,blockCount:blocks.size,sourceFormat:'DXF',parserVersion:'2.0'};
   }
   function etabsRenderPlanPreview(){
     const host=document.getElementById('etabs-plan-preview');if(!host)return;
@@ -6946,18 +6969,18 @@ header.site-banner img{background:#193656!important}
         const file=chosen[i],ext=(file.name.split('.').pop()||'').toLowerCase();
         etabsPlanStatus('در حال بررسی و بارگذاری '+(i+1)+' از '+chosen.length+': '+file.name+' …');
         if(ext==='dxf'){
-          try{const parsed=etabsParseDxfText(await file.text());if(parsed.count){state.etabsModel.planGeometry={...parsed,sourceName:file.name,extractedAt:new Date().toISOString(),status:'dxf-lines-preview'};}}
+          try{const parsed=etabsParseDxfText(await file.text());if(parsed.count){state.etabsModel.planGeometry={...parsed,sourceName:file.name,extractedAt:new Date().toISOString(),status:'dxf-geometry-preview'};}}
           catch(parseError){console.warn('DXF preview parsing failed',parseError);}
         }
         const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-100);
         const path=cloudUser.id+'/'+cloudProjectId+'/'+Date.now()+'-'+i+'-'+safe;
         const {error}=await cloudClient.storage.from('project-plans').upload(path,file,{upsert:false,contentType:file.type||'application/octet-stream',cacheControl:'3600'});
         if(error)throw new Error('ذخیره فایل «'+file.name+'» انجام نشد. '+(error.message||error.error||'خطای فضای ذخیره‌سازی')+' | مطمئن شو bucket خصوصی project-plans ساخته شده است.');
-        uploaded.push({name:file.name,size:file.size,type:file.type||'application/octet-stream',extension:ext,path,uploadedAt:new Date().toISOString(),status:ext==='dxf'?'dxf-lines-preview':(ext==='dwg'?'uploaded-not-parsed':'reference-file')});
+        uploaded.push({name:file.name,size:file.size,type:file.type||'application/octet-stream',extension:ext,path,uploadedAt:new Date().toISOString(),status:ext==='dxf'?'dxf-geometry-preview':(ext==='dwg'?'uploaded-not-parsed':'reference-file')});
       }
       state.etabsModel.planFiles.push(...uploaded);saveState();etabsRenderPlanFiles();
       const hasDxf=uploaded.some(f=>f.extension==='dxf'&&state.etabsModel.planGeometry?.count);
-      etabsPlanStatus('بارگذاری موفق: '+uploaded.length+' فایل در پرونده خصوصی پروژه ذخیره شد.'+(hasDxf?' پیش‌نمایش خطوط DXF استخراج شد.':'')+' فایل‌های DWG/PDF/تصویر ذخیره شده‌اند؛ استخراج هندسه DWG و تبدیل خودکار نقشه به اعضای سازه هنوز در این نسخه فعال نیست.');
+      etabsPlanStatus('بارگذاری موفق: '+uploaded.length+' فایل در پرونده خصوصی پروژه ذخیره شد.'+(hasDxf?' هندسه‌های قابل‌خواندن DXF استخراج شد.':'')+' فایل‌های DWG/PDF/تصویر فقط ذخیره شده‌اند و هنوز هندسه آن‌ها استخراج نشده است. DXF نیز ممکن است شامل اجزای پشتیبانی‌نشده یا داده‌های proxy باشد؛ قبل از مدل‌سازی باید لایه‌ها و اجزای سازه‌ای بازبینی شوند.');
       input.value='';
     }catch(e){console.error('JAVDAN plan upload failed',e);etabsPlanStatus('بارگذاری ناموفق بود: '+(e.message||String(e)),true);}
     finally{if(btn)btn.disabled=false;}
