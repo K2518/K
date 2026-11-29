@@ -1205,9 +1205,19 @@ header.site-banner img{background:#193656!important}
         <div id="etabs-plan-preview" style="margin-top:12px"></div>
       </div>
       <div class="control-card" style="margin-top:14px;background:var(--surface-2)">
-        <h4>مدل نمونه آزمایشی ساختمان</h4>
+        <h4>مدل سه‌بعدی سازه در محیط چک‌لیست</h4>
+        <p class="pm-hint">نمای سه‌بعدی پارامتریک و قابل چرخش برای بررسی هندسه و اجزای سازه. تا زمان استخراج و تأیید هندسه DWG، این نما مدل قطعی نقشه شما محسوب نمی‌شود.</p>
+        <div class="pm-actions" style="align-items:center;gap:8px;flex-wrap:wrap">
+          <label>طبقه <select id="etabs-3d-floor" class="form-control"><option value="all">همه طبقات</option></select></label>
+          <label>چرخش <input id="etabs-3d-rotate" type="range" min="-180" max="180" value="35" step="5"></label>
+          <label><input type="checkbox" id="etabs-3d-slabs" checked> سقف‌ها</label>
+          <label><input type="checkbox" id="etabs-3d-beams" checked> تیرها</label>
+          <label><input type="checkbox" id="etabs-3d-columns" checked> ستون‌ها</label>
+          <label><input type="checkbox" id="etabs-3d-braces" checked> بادبندها</label>
+          <label><input type="checkbox" id="etabs-3d-walls" checked> دیوارهای برشی</label>
+        </div>
         <div id="etabs-model-preview" aria-live="polite"></div>
-        <p class="pm-hint">نمای شماتیک برای آزمایش رابط کاربری است؛ جایگزین مدل تحلیلی، نقشه اجرایی یا مدل تأییدشده ETABS نیست.</p>
+        <div id="etabs-3d-summary" class="pm-hint"></div>
       </div>
       <div class="pm-actions" style="margin-top:14px">
         <button type="button" class="btn-primary" id="etabs-save">ذخیره تنظیمات مدل</button>
@@ -6834,11 +6844,31 @@ header.site-banner img{background:#193656!important}
   }
   function etabsRenderModelPreview(){
     const host=document.getElementById('etabs-model-preview');if(!host)return;
-    const m=state.etabsModel?.modelDraft;
-    if(!m){host.innerHTML='<p class="pm-hint">برای این پروژه هنوز مدل نمونه‌ای ثبت نشده است.</p>';return;}
-    const xs=[85,185,285,385],ys=[48,118,188],lines=xs.map(x=>'<line x1="'+x+'" y1="48" x2="'+x+'" y2="188" stroke="currentColor" stroke-width="2" opacity=".65"/>').join('')+ys.map(y=>'<line x1="85" y1="'+y+'" x2="385" y2="'+y+'" stroke="currentColor" stroke-width="2" opacity=".65"/>').join('');
-    const cols=xs.flatMap(x=>ys.map(y=>'<rect x="'+(x-5)+'" y="'+(y-5)+'" width="10" height="10" rx="2" fill="#c69a42"/>')).join('');
-    host.innerHTML='<div style="display:grid;grid-template-columns:minmax(0,1.3fr) minmax(180px,1fr);gap:14px;align-items:center"><svg viewBox="0 0 470 235" role="img" aria-label="نمای شماتیک شبکه محورها و ستون‌های مدل نمونه" style="width:100%;max-height:250px;background:var(--surface);border:1px solid var(--border);border-radius:12px"><text x="235" y="20" text-anchor="middle" fill="currentColor" font-size="12">پلان شماتیک طبقه تیپ</text>'+lines+cols+xs.map((x,i)=>'<text x="'+x+'" y="211" text-anchor="middle" fill="currentColor" font-size="11">'+String.fromCharCode(65+i)+'</text>').join('')+ys.map((y,i)=>'<text x="62" y="'+(y+4)+'" text-anchor="middle" fill="currentColor" font-size="11">'+(i+1)+'</text>').join('')+'</svg><div><b>'+intlEsc(m.title||'مدل نمونه')+'</b><p>طبقات: '+intlEsc(m.stories)+'<br>ارتفاع طبقه: '+intlEsc(m.typicalStoryHeight)+' متر<br>شبکه محورها: '+intlEsc(m.gridX+' × '+m.gridY)+' دهانه<br>تعداد ستون‌های شماتیک: '+intlEsc(m.columns)+'<br>سیستم: '+intlEsc(m.system)+'</p><small class="pm-hint">داده‌های شماتیک و فرضی؛ نیازمند تطبیق با نقشه معماری و تأیید مهندس محاسب.</small></div></div>';
+    const m=state.etabsModel?.modelDraft||{};
+    const stories=Math.max(1,Math.min(30,Number(m.stories||state.etabsModel?.inputs?.stories||5)));
+    const gx=Math.max(1,Math.min(8,Number(m.gridX||3))),gy=Math.max(1,Math.min(8,Number(m.gridY||2)));
+    const h=Math.max(2,Math.min(6,Number(m.typicalStoryHeight||3.2)));
+    const bx=Array.from({length:gx},(_,i)=>Number(m.bayWidths?.[i]||5));
+    const by=Array.from({length:gy},(_,i)=>Number(m.bayLengths?.[i]||4));
+    const floorSel=document.getElementById('etabs-3d-floor');
+    if(floorSel){const v=floorSel.value;floorSel.innerHTML='<option value="all">همه طبقات</option>'+Array.from({length:stories},(_,i)=>'<option value="'+(i+1)+'">طبقه '+(i+1)+'</option>').join('');floorSel.value=v==='all'||Number(v)<=stories?v:'all';}
+    const get=id=>document.getElementById(id)?.checked!==false;
+    const yaw=(Number(document.getElementById('etabs-3d-rotate')?.value||35))*Math.PI/180;
+    const floor=document.getElementById('etabs-3d-floor')?.value||'all';
+    const project=(x,y,z)=>{const xr=x*Math.cos(yaw)-y*Math.sin(yaw),yr=x*Math.sin(yaw)+y*Math.cos(yaw);return [390+(xr-yr)*24,330-(xr+yr)*12-z*34];};
+    const X=[0];bx.forEach(v=>X.push(X[X.length-1]+v));const Y=[0];by.forEach(v=>Y.push(Y[Y.length-1]+v));
+    const maxX=X[X.length-1],maxY=Y[Y.length-1],visible=floor==='all'?Array.from({length:stories+1},(_,i)=>i):[Number(floor)-1,Number(floor)];
+    const p=(a)=>a.map(v=>v.join(',')).join(' ');
+    let out='<svg viewBox="0 0 780 470" role="img" aria-label="مدل سه‌بعدی پارامتریک قاب سازه" style="width:100%;max-height:520px;background:var(--surface);border:1px solid var(--border);border-radius:14px;touch-action:pan-y">';
+    out+='<path d="M20 420H760" stroke="currentColor" opacity=".12"/>';
+    if(get('etabs-3d-slabs')) visible.filter(z=>z>0).forEach(k=>{const z=k*h,pts=[project(0,0,z),project(maxX,0,z),project(maxX,maxY,z),project(0,maxY,z)];out+='<polygon points="'+p(pts)+'" fill="#6fa7cf" fill-opacity=".16" stroke="#6fa7cf" stroke-width="1.5"/>';});
+    if(get('etabs-3d-columns')) for(let i=0;i<X.length;i++)for(let j=0;j<Y.length;j++)for(let k=0;k<stories;k++){if(floor!=='all'&&k!==Number(floor)-1)continue;const a=project(X[i],Y[j],k*h),b=project(X[i],Y[j],(k+1)*h);out+='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="#c69a42" stroke-width="6" stroke-linecap="round"/>'; }
+    if(get('etabs-3d-beams')) for(let k=1;k<=stories;k++){if(floor!=='all'&&k!==Number(floor))continue;for(let i=0;i<X.length;i++)for(let j=0;j<Y.length-1;j++){const a=project(X[i],Y[j],k*h),b=project(X[i],Y[j+1],k*h);out+='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="#477fae" stroke-width="3.5"/>';}for(let j=0;j<Y.length;j++)for(let i=0;i<X.length-1;i++){const a=project(X[i],Y[j],k*h),b=project(X[i+1],Y[j],k*h);out+='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="#477fae" stroke-width="3.5"/>';}}
+    if(get('etabs-3d-braces')) for(let k=0;k<stories;k++){if(floor!=='all'&&k!==Number(floor)-1)continue;for(let i=0;i<gx;i++){const z0=k*h,z1=(k+1)*h,a=project(X[i],0,z0),b=project(X[i+1],0,z1),c=project(X[i+1],0,z0),d=project(X[i],0,z1);out+='<path d="M'+a[0]+' '+a[1]+'L'+b[0]+' '+b[1]+' M'+c[0]+' '+c[1]+'L'+d[0]+' '+d[1]+'" stroke="#d18b43" stroke-width="2.5"/>';}}
+    if(get('etabs-3d-walls')){const k=floor==='all'?stories:Number(floor);const z0=(k-1)*h,z1=k*h;const a=project(0,0,z0),b=project(maxX,0,z0),c=project(maxX,0,z1),d=project(0,0,z1);out+='<polygon points="'+p([a,b,c,d])+'" fill="#8d9ba9" fill-opacity=".28" stroke="#8d9ba9" stroke-width="2"/>';}
+    out+='</svg>';host.innerHTML=out;
+    const summary=document.getElementById('etabs-3d-summary');if(summary)summary.textContent=(m.title||'مدل پارامتریک پروژه')+' · '+stories+' طبقه · '+gx+'×'+gy+' دهانه · ارتفاع کل '+(stories*h).toFixed(2)+' متر · ابعاد دهانه‌ها از مدلDraft/مقادیر پیش‌فرض؛ اجزای نمایش‌داده‌شده شماتیک‌اند.';
+    ['etabs-3d-floor','etabs-3d-rotate','etabs-3d-slabs','etabs-3d-beams','etabs-3d-columns','etabs-3d-braces','etabs-3d-walls'].forEach(id=>{const el=document.getElementById(id);if(el&&!el.dataset.bound){el.dataset.bound='1';el.addEventListener('input',etabsRenderModelPreview);el.addEventListener('change',etabsRenderModelPreview);}});
   }
   function etabsCapture(){
     etabsProfileInit();
