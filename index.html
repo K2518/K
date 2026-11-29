@@ -6542,9 +6542,9 @@ header.site-banner img{background:#193656!important}
   if(!state.compliance || typeof state.compliance!=='object') state.compliance={inputs:{},results:{},updatedAt:null};
   const COMPLIANCE_CODE_MAP = {
     IR:{concrete:['ir-topic9','ir-concrete','ir-nbr'],steel:['ir-topic10','ir-steel','ir-nbr'],loads:['ir-topic6','ir-2800-v5','ir-2800','ir-nbr'],geotech:['ir-topic7','ir-geotech','ir-nbr'],execution:['ir-topic12','ir-topic9','ir-topic10','ir-nbr']},
-    US:{concrete:['us-aci318','us-ibc','us-aci301'],steel:['us-aisc360','us-aisc341','us-ibc'],loads:['us-asce7','us-ibc'],geotech:['us-ibc'],execution:['us-aci301','us-ibc']},
+    US:{concrete:['us-aci318','us-ibc','us-aci301'],steel:['us-aisc360','us-aisc341','us-ibc'],loads:['us-asce7','us-ibc'],geotech:['us-ibc','us-asce7'],execution:['us-aci301','us-ibc']},
     CN:{concrete:['cn-gb50010','cn-gb55001'],steel:['cn-gb50017','cn-gb55001'],loads:['cn-gb50009','cn-gb50011','cn-gb55001'],geotech:['cn-gb50007','cn-gb55001'],execution:['cn-gb55001']},
-    JP:{concrete:['jp-bsl','jp-enforcement','jp-jass5','jp-jsce'],steel:['jp-bsl','jp-enforcement','jp-aiJ'],loads:['jp-bsl','jp-enforcement'],geotech:['jp-bsl','jp-enforcement'],execution:['jp-bsl','jp-enforcement','jp-jass5']},
+    JP:{concrete:['jp-bsl','jp-enforcement','jp-jass5','jp-jsce'],steel:['jp-bsl','jp-enforcement','jp-aiJ'],loads:['jp-bsl','jp-enforcement'],geotech:['jp-bsl','jp-enforcement','jp-aiJ'],execution:['jp-bsl','jp-enforcement','jp-jass5']},
     DE:{concrete:['de-ec2','de-1045'],steel:['de-ec3'],loads:['de-ec0','de-ec1','de-ec8'],geotech:['de-ec7'],execution:['de-ec0','de-1045']},
     GB:{concrete:['gb-ec2'],steel:['gb-ec3'],loads:['gb-ec0','gb-ec1','gb-ec8'],geotech:['gb-ec7'],execution:['gb-building','gb-bs5975']},
     FR:{concrete:['fr-ec2'],steel:['fr-ec3'],loads:['fr-ec0','fr-ec1','fr-ec8'],geotech:['fr-ec7'],execution:['fr-cctp']},
@@ -6577,12 +6577,14 @@ header.site-banner img{background:#193656!important}
       if(count!==null&&(!Number.isInteger(count)||count<=0))add('error','تعداد میلگرد طولی',String(count),'تعداد میلگرد باید عدد صحیح مثبت باشد.','تعداد واقعی میلگردها را از نقشه/جزئیات آرماتور وارد کنید.');
       if(dia!==null&&dia<=0||sd!==null&&sd<=0||ss!==null&&ss<=0)add('error','جزئیات آرماتور','قطر='+dia+'، قطر خاموت='+sd+'، فاصله='+ss,'قطرها و فاصله خاموت باید مثبت باشند.','مقادیر را با نقشه اجرایی و واحد میلی‌متر تطبیق دهید.');
       if(cover!==null&&b!==null&&h!==null&&cover>=Math.min(b,h)/2)add('error','پوشش بتن',cover+' mm','پوشش واردشده نسبت به کوچک‌ترین بعد مقطع نامعقول است؛ این کنترل صرفاً کنترل هندسی اولیه است.','واحد پوشش و ابعاد مقطع را بررسی کنید.');
+      if(capacity!==null&&capacity<=0)add('error','ظرفیت برشی گزارش‌شده',String(capacity),'ظرفیت برشی باید مثبت باشد.','منشأ ظرفیت، واحد و خروجی طراحی را بررسی کنید.');
       if(demand!==null&&capacity!==null&&demand>capacity)add('error','ظرفیت برشی گزارش‌شده','تقاضا '+demand+' kN > ظرفیت '+capacity+' kN','تقاضای برشی واردشده از ظرفیت گزارش‌شده بیشتر است.','مدل، ترکیبات بار، واحدها و طراحی برش را بازبینی کنید؛ این مقایسه جایگزین کنترل کامل برش آیین‌نامه‌ای نیست.');
     }
     if(key==='steel'){
       const L=num('length'),sl=num('slenderness'),d=num('demand'),c=num('capacity');
       if(L!==null&&L<=0)add('error','طول عضو',String(L),'طول عضو باید مثبت باشد.','طول مؤثر و واحد را کنترل کنید.');
       if(sl!==null&&sl<=0)add('error','نسبت لاغری',String(sl),'نسبت لاغری باید مثبت باشد.','طول مؤثر، شعاع ژیراسیون و تعریف نسبت لاغری را کنترل کنید.');
+      if(c!==null&&c<=0)add('error','ظرفیت عضو فولادی',String(c),'ظرفیت طراحی عضو باید مثبت باشد.','مبنای محاسبه و واحد ظرفیت را بررسی کنید.');
       if(d!==null&&c!==null&&d>c)add('error','ظرفیت عضو فولادی','تقاضا '+d+' > ظرفیت '+c,'اثر نیرویی طراحی از ظرفیت گزارش‌شده بیشتر است.','مقطع، طول مؤثر، کمانش، ترکیب بار و ظرفیت طراحی را بازبینی کنید؛ این مقایسه کنترل کامل اندرکنش نیست.');
     }
     if(key==='loads'){
@@ -6600,16 +6602,15 @@ header.site-banner img{background:#193656!important}
     if(key==='geotech'){
       const qa=num('qa'),q=num('qmax'),s=num('settlement'),allow=num('allowSettlement'),exc=num('excavation');
       if(qa!==null&&qa<=0)add('error','ظرفیت باربری مجاز خاک',String(qa),'ظرفیت باربری باید مثبت باشد.','واحد و مقدار گزارش ژئوتکنیک را کنترل کنید.');
-      if(q!==null&&q<0)add('error','بیشینه فشار زیر پی',String(q),'فشار واردشده منفی است؛ قرارداد علامت و خروجی را بررسی کنید.','فشار فشاری/کششی و قرارداد علامت را کنترل کنید.');
+      if(allow!==null&&allow<=0)add('error','حد مجاز نشست',String(allow),'حد مجاز نشست باید مثبت باشد.','حد مجاز را از مبانی طراحی/گزارش ژئوتکنیک معتبر وارد کنید.');
       if(qa!==null&&q!==null&&q>qa)add('error','کنترل مقدماتی فشار زیر پی','qmax='+q+' kPa > qa='+qa+' kPa','فشار بیشینه گزارش‌شده از ظرفیت باربری مجاز واردشده بیشتر است.','ابعاد پی، بارها، سطح مؤثر، ترکیب بار و مبنای qa را بررسی کنید؛ شرایط بارگذاری و ضرایب باید با آیین‌نامه تطبیق داده شوند.');
       if(s!==null&&allow!==null&&s>allow)add('error','کنترل مقدماتی نشست','نشست '+s+' mm > حد مجاز '+allow+' mm','نشست محاسبه‌شده از حد مجاز ثبت‌شده بیشتر است.','مدل نشست، نوع نشست، مدت زمان و حد مجاز مصوب پروژه را بازبینی کنید.');
-      if(exc!==null&&exc<0)add('error','عمق گودبرداری',String(exc),'عمق گودبرداری نمی‌تواند منفی باشد.','عمق را به‌صورت مقدار مثبت از تراز مبنا وارد کنید.');
-    }
+          }
     const code=state.compliance.standards?.[key]||{}, country=(state.regulatoryProfile||{}).country||'IR';
     const catalog=(state.regulatoryCatalog||[]).find(c=>c.code===country), standard=(catalog?.standards||[]).find(x=>x.id===code.standard);
-    const refReady=!!(standard&&String(code.edition||'').trim()&&/^https?:\/\//i.test(String(code.source||'')));
+    const effectiveEdition=code.edition||standard?.edition||''; const effectiveSource=code.source||standard?.source||''; const refReady=!!(standard&&String(effectiveEdition).trim()&&/^https?:\/\//i.test(String(effectiveSource)));
     const hasErrors=findings.some(x=>x.level==='error');
-    return {findings,missing,refReady,scopeRefs:COMPLIANCE_SCOPE_REFERENCES[key]||[],standardName:standard?.name||'آیین‌نامه سفارشی/ثبت‌نشده',verificationNote:standard?.verificationNote||'',edition:code.edition||standard?.edition||'',source:code.source||standard?.source||'',status:hasErrors?'conflict':(missing.length||!refReady?'review_required':'review_required')};
+    return {findings,missing,refReady,scopeRefs:COMPLIANCE_SCOPE_REFERENCES[key]||[],standardName:standard?.name||'آیین‌نامه سفارشی/ثبت‌نشده',verificationNote:standard?.verificationNote||'',edition:code.edition||standard?.edition||'',source:code.source||standard?.source||'',status:hasErrors?'conflict':'review_required'};
   }
   function complianceRefText(moduleKey){
     const p=state.regulatoryProfile||{}, country=p.country||'—';
@@ -6639,19 +6640,20 @@ header.site-banner img{background:#193656!important}
     const saved=state.compliance.standards[key]||{};
     const catalogCountry=(state.regulatoryCatalog||[]).find(c=>c.code===country);
     const standards=(catalogCountry?.standards||[]);
-    const suggested=COMPLIANCE_CODE_MAP[country]?.[key]||[];
+    const suggested=(COMPLIANCE_CODE_MAP[country]?.[key]||[]).filter(id=>standards.some(x=>x.id===id));
     const ordered=[...standards.filter(x=>suggested.includes(x.id)),...standards.filter(x=>!suggested.includes(x.id))];
     const fallback=suggested.find(id=>standards.some(x=>x.id===id))||p.standard||standards[0]?.id||'custom';
-    const selected=(saved.standard==='custom'||standards.some(x=>x.id===saved.standard))?saved.standard:fallback; const selectedMeta=standards.find(x=>x.id===selected)||{}; if(!state.compliance.standards[key])state.compliance.standards[key]={}; if(!state.compliance.standards[key].edition&&selectedMeta.edition)state.compliance.standards[key].edition=selectedMeta.edition; if(!state.compliance.standards[key].source&&selectedMeta.source)state.compliance.standards[key].source=selectedMeta.source;
+    const selected=(saved.standard==='custom'||standards.some(x=>x.id===saved.standard))?saved.standard:fallback; const selectedMeta=standards.find(x=>x.id===selected)||{}; if(!state.compliance.standards[key])state.compliance.standards[key]={}; state.compliance.standards[key].standard=selected; if(!state.compliance.standards[key].edition&&selectedMeta.edition)state.compliance.standards[key].edition=selectedMeta.edition; if(!state.compliance.standards[key].source&&selectedMeta.source)state.compliance.standards[key].source=selectedMeta.source;
     if(saved.standard && selected!==saved.standard) state.compliance.standards[key]={...saved,standard:selected};
     const standardOptions=ordered.map(x=>'<option value="'+intlEsc(x.id)+'">'+(suggested.includes(x.id)?'★ ':'')+intlEsc(x.name)+(suggested.includes(x.id)?' — گزینه پیشنهادی برای این حوزه':'')+'</option>').join('');
     host.innerHTML='<div class="compliance-code-select"><label>آیین‌نامه مرجع این حوزه (مختص کشور انتخاب‌شده)<select class="form-control" id="compliance-standard">'+standardOptions+'<option value="custom">آیین‌نامه سفارشی / هنوز در فهرست نیست</option></select></label><label>ویرایش دقیق این مرجع<input class="form-control" id="compliance-edition" value="'+intlEsc(state.compliance.standards[key].edition||p.edition||'')+'" placeholder="مثلاً 2024 / 2021 Edition"></label><label>لینک منبع رسمی همین مرجع<input class="form-control" id="compliance-source" type="url" value="'+intlEsc(state.compliance.standards[key].source||p.source||'')+'" placeholder="https://..."></label></div>'+mod.fields.map(([name,label,type])=>'<label class="compliance-field">'+label+'<input class="form-control" data-compliance-field="'+name+'" type="'+type+'" '+(type==='number'?'step="any"':'')+' value="'+String((state.compliance.inputs[key]||{})[name]??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')+'"></label>').join('');
     const std=document.getElementById('compliance-standard'); if(std)std.value=[...standards.map(x=>x.id),'custom'].includes(selected)?selected:'custom';
     document.getElementById('compliance-reference').textContent=complianceRefText(key);
+    host.querySelectorAll('[data-compliance-field],#compliance-standard,#compliance-edition,#compliance-source').forEach(el=>{el.addEventListener('change',()=>{complianceCapture(key);complianceRender();saveState();});});
     const results=document.getElementById('compliance-results');
     const evaluation=complianceEvaluate(key);
     const last=state.compliance.results[key];
-    const status=evaluation.status==='conflict'?'مغایرت در داده‌ها / ظرفیت گزارش‌شده':(evaluation.missing.length?'نیازمند تکمیل اطلاعات':'نیازمند تأیید بند و محاسبه آیین‌نامه‌ای');
+    const status=evaluation.status==='conflict'?'مغایرت در داده‌ها / ظرفیت گزارش‌شده':(evaluation.missing.length?'نیازمند تکمیل اطلاعات':'نیازمند بررسی بندها و محاسبات آیین‌نامه‌ای');
     const missingHtml=evaluation.missing.length?'<h4>اطلاعات ثبت‌نشده</h4><ul>'+evaluation.missing.map(x=>'<li>'+intlEsc(x)+'</li>').join('')+'</ul>':'<p>فیلدهای اطلاعاتی این فرم تکمیل شده‌اند.</p>';
     const findingsHtml=evaluation.findings.length?'<h4>موارد شناسایی‌شده</h4>'+evaluation.findings.map(x=>'<div class="compliance-finding"><b>'+intlEsc(x.title)+'</b><p>مقدار: '+intlEsc(x.actual)+'</p><p>'+intlEsc(x.reason)+'</p><p>اقدام پیشنهادی: '+intlEsc(x.action)+'</p><small>نوع: کنترل مقدماتی داده/ظرفیت؛ شماره بند آیین‌نامه از این نتیجه استنباط نشده است.</small></div>').join(''):'<p>در کنترل‌های مقدماتیِ قابل محاسبه با داده‌های فعلی، تناقض عددی آشکاری شناسایی نشد.</p>';
     results.innerHTML='<div class="compliance-result"><strong>'+mod.title+'</strong><span class="compliance-status">'+status+'</span><p><b>مرجع انتخابی:</b> '+intlEsc(evaluation.standardName)+' · '+intlEsc(evaluation.edition||'ویرایش نامشخص')+'</p><p><b>فصل‌ها و دامنه‌های مرتبط بررسی‌شده:</b></p><ul>'+evaluation.scopeRefs.map(x=>'<li>'+intlEsc(x)+'</li>').join('')+'</ul>'+missingHtml+findingsHtml+'<hr><p><b>وضعیت استناد آیین‌نامه‌ای:</b> '+(evaluation.refReady?'ویرایش و لینک منبع ثبت شده‌اند؛ اصالت و جاری‌بودن آن‌ها هنوز باید با مرجع رسمی کنترل شود.':'ویرایش دقیق و/یا لینک رسمی این حوزه ثبت نشده است.')+'</p>'+(evaluation.verificationNote?'<p><b>یادداشت منبع:</b> '+intlEsc(evaluation.verificationNote)+'</p>':'')+'<p><b>شماره بند و متن دقیق:</b> هنوز به قاعده مستندِ قابل‌ردیابی برای همین کشور و ویرایش متصل نشده؛ بنابراین عمداً شماره بند یا متن ساختگی درج نمی‌شود.</p><p><b>نتیجه:</b> '+(evaluation.findings.length?'یک یا چند ناسازگاری مقدماتی در داده‌ها/ظرفیت‌های واردشده وجود دارد.':'عدم کشف تناقض مقدماتی، به معنی انطباق آیین‌نامه‌ای نیست.')+'</p></div>';
