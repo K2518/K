@@ -6865,29 +6865,52 @@ header.site-banner img{background:#193656!important}
     host.innerHTML=files.length?'<h4>نقشه‌های ثبت‌شده در این پروژه</h4><ul>'+files.map((f,i)=>'<li>'+intlEsc(f.name)+' · '+(Number(f.size||0)/1048576).toFixed(2)+' MB · '+intlEsc(f.uploadedAt||'')+' <button type="button" class="btn-ghost" data-plan-open="'+i+'">نمایش / دریافت</button></li>').join('')+'</ul>':'<p class="pm-hint">هنوز فایلی برای این پروژه بارگذاری نشده است.</p>';
     host.querySelectorAll('[data-plan-open]').forEach(btn=>btn.addEventListener('click',async()=>{const f=files[Number(btn.dataset.planOpen)];if(!f||!cloudClient){alert('برای دریافت فایل، اتصال ابری پروژه لازم است.');return;}const {data,error}=await cloudClient.storage.from('project-plans').createSignedUrl(f.path,300);if(error){alert('دریافت فایل ناموفق بود: '+error.message);return;}window.open(data.signedUrl,'_blank','noopener');}));
   }
+  function etabsPlanStatus(message,isError=false){
+    const status=document.getElementById('etabs-plan-upload-status');
+    if(status){status.textContent=message;status.style.color=isError?'var(--error)':'var(--text-muted)';status.setAttribute('role',isError?'alert':'status');}
+  }
   async function etabsUploadPlans(){
-    const input=document.getElementById('etabs-plan-upload'),status=document.getElementById('etabs-plan-upload-status'),btn=document.getElementById('etabs-plan-upload-btn');
-    const chosen=Array.from(input?.files||[]);if(!chosen.length){if(status)status.textContent='ابتدا فایل نقشه را انتخاب کنید.';return;}
-    if(!cloudClient||!cloudUser||!cloudProjectId){if(status)status.textContent='ابتدا یک پروژه ابری را باز کنید تا فایل در پرونده همان پروژه ذخیره شود.';return;}
-    const allowed=/\.dwg$/i;
-    if(chosen.some(f=>!allowed.test(f.name))){if(status)status.textContent='فرمت پشتیبانی‌نشده است. در این بخش فقط فایل با پسوند DWG پذیرفته می‌شود.';return;}
-    if(chosen.some(f=>f.size>30*1024*1024)){if(status)status.textContent='حجم هر فایل باید حداکثر ۳۰ مگابایت باشد.';return;}
+    const input=document.getElementById('etabs-plan-upload'),btn=document.getElementById('etabs-plan-upload-btn');
+    const chosen=Array.from(input?.files||[]);
+    if(!chosen.length){etabsPlanStatus('ابتدا فایل DWG را از دکمه انتخاب فایل انتخاب کنید.',true);return;}
+    if(!cloudClient){etabsPlanStatus('اتصال به فضای ابری برقرار نیست. صفحه را تازه‌سازی کنید و دوباره وارد حساب شوید.',true);return;}
+    if(!cloudUser){etabsPlanStatus('حساب کاربری شناسایی نشده است. خارج شوید و دوباره وارد شوید.',true);return;}
+    if(!cloudProjectId){etabsPlanStatus('ابتدا از فهرست پروژه‌های ابری، یک پروژه را باز کنید؛ انتخاب پروژه محلی کافی نیست.',true);return;}
+    const invalid=chosen.filter(f=>!String(f.name||'').toLowerCase().endsWith('.dwg'));
+    if(invalid.length){etabsPlanStatus('این بخش فقط فایل با پسوند DWG می‌پذیرد: '+invalid.map(f=>f.name).join('، '),true);return;}
+    const tooLarge=chosen.filter(f=>f.size>30*1024*1024);
+    if(tooLarge.length){etabsPlanStatus('حجم هر فایل باید حداکثر ۳۰ مگابایت باشد: '+tooLarge.map(f=>f.name).join('، '),true);return;}
     if(btn)btn.disabled=true;
+    const uploaded=[];
     try{
-      etabsProfileInit();if(!Array.isArray(state.etabsModel.planFiles))state.etabsModel.planFiles=[];
-      for(const file of chosen){
-        const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-100),path=cloudUser.id+'/'+cloudProjectId+'/'+Date.now()+'-'+safe;
-        const {error}=await cloudClient.storage.from('project-plans').upload(path,file,{upsert:false,contentType:file.type||'application/octet-stream'});
-        if(error)throw error;
-        state.etabsModel.planFiles.push({name:file.name,size:file.size,type:file.type||'application/octet-stream',path,uploadedAt:new Date().toISOString(),status:'uploaded-not-parsed'});
+      etabsProfileInit();
+      if(!Array.isArray(state.etabsModel.planFiles))state.etabsModel.planFiles=[];
+      for(let i=0;i<chosen.length;i++){
+        const file=chosen[i];
+        etabsPlanStatus('در حال بارگذاری '+(i+1)+' از '+chosen.length+': '+file.name+' …');
+        const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-100);
+        const path=cloudUser.id+'/'+cloudProjectId+'/'+Date.now()+'-'+i+'-'+safe;
+        const {error}=await cloudClient.storage.from('project-plans').upload(path,file,{upsert:false,contentType:'application/octet-stream',cacheControl:'3600'});
+        if(error)throw new Error('ذخیره فایل «'+file.name+'» انجام نشد. '+(error.message||error.error||'خطای فضای ذخیره‌سازی')+' | اگر bucket ساخته نشده، فایل supabase/project-plans-storage.sql را در SQL Editor اجرا کنید.');
+        uploaded.push({name:file.name,size:file.size,type:'application/acad',path,uploadedAt:new Date().toISOString(),status:'uploaded-not-parsed'});
       }
-      saveState();etabsRenderPlanFiles();if(status)status.textContent='فایل(های) DWG در فضای خصوصی پروژه ذخیره شدند. استخراج هندسه و تبدیل نقشه به مدل سازه‌ای هنوز انجام نشده و در مرحله پردازش محلی انجام خواهد شد.';
+      state.etabsModel.planFiles.push(...uploaded);
+      saveState();
+      etabsRenderPlanFiles();
+      etabsPlanStatus('بارگذاری موفق: '+uploaded.length+' فایل DWG در پرونده خصوصی پروژه ذخیره شد. استخراج هندسه هنوز انجام نشده است.');
       input.value='';
-    }catch(e){console.error('Plan upload failed',e);if(status)status.textContent='بارگذاری ناموفق بود: '+(e.message||'خطای نامشخص');}
-    finally{if(btn)btn.disabled=false;}
+    }catch(e){
+      console.error('JAVDAN DWG upload failed',e);
+      etabsPlanStatus('بارگذاری ناموفق بود: '+(e.message||String(e)),true);
+    }finally{if(btn)btn.disabled=false;}
   }
   function etabsInit(){
     etabsProfileInit();
+    const planInput=document.getElementById('etabs-plan-upload');
+    planInput?.addEventListener('change',()=>{
+      const files=Array.from(planInput.files||[]);
+      etabsPlanStatus(files.length?'انتخاب شد: '+files.map(f=>f.name+' ('+(f.size/1048576).toFixed(2)+' MB)').join('، ')+' — اکنون دکمه «بارگذاری نقشه در پرونده پروژه» را بزنید.':'فایلی انتخاب نشده است.');
+    });
     document.getElementById('etabs-plan-upload-btn')?.addEventListener('click',etabsUploadPlans);
     etabsRenderPlanFiles();
     document.getElementById('etabs-save')?.addEventListener('click',()=>{etabsCapture();saveState();const el=document.getElementById('etabs-save-status');if(el)el.textContent='تنظیمات مدل برای همین پروژه ذخیره شد.';etabsRenderReadiness();});
