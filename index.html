@@ -746,6 +746,37 @@ html[data-theme="dark"] #theme-toggle{background:#A9C6E8!important;color:#14243A
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 @media print{body{background:#fff!important;color:#111!important}.app-sidebar,.mobile-app-nav,header:not(.site-banner),button{display:none!important}.control-card,.progress-card,.phase,.sub-accordion,.pm-shell,.pm-pane,.visual-card{box-shadow:none!important;background:#fff!important;color:#111!important;border:1px solid #bbb!important}}
 </style>
+<style id="javdan-header-workshop-live-fix">
+/* هویت بصری سرمه‌ای/آبی/سفید/مشکی برای سه بخش جاافتاده */
+header.site-banner{background:#193656!important;box-shadow:0 7px 24px rgba(15,35,62,.2)!important}
+header.site-banner img{background:#193656!important}
+.app-hero{background:linear-gradient(115deg,#142A43 0%,#244A78 55%,#527EAD 100%)!important;color:#fff!important;box-shadow:0 16px 38px rgba(20,42,67,.23)!important}
+.app-hero:before,.app-hero:after{border-color:rgba(255,255,255,.18)!important}
+.app-hero .hero-brand{color:#E7EFF8!important}.app-hero .hero-role{background:rgba(255,255,255,.12)!important;border-color:rgba(255,255,255,.3)!important;color:#fff!important}
+.app-hero h2{color:#fff!important}.app-hero p{color:#E1EAF5!important}
+.app-hero .hero-actions a{background:#fff!important;color:#193656!important;border-color:#fff!important}
+.app-hero .hero-actions a.secondary{background:rgba(255,255,255,.12)!important;color:#fff!important;border-color:rgba(255,255,255,.35)!important}
+.dashboard-visuals .visual-card:first-child{background:linear-gradient(145deg,var(--deep),var(--surface))!important;border-color:var(--border)!important}
+.dashboard-visuals .visual-card:first-child h3{color:var(--text-primary)!important}
+.dashboard-visuals .visual-card:first-child p{color:var(--text-secondary)!important}
+.dashboard-visuals .site-illustration{border-radius:13px;background:linear-gradient(145deg,#E8EEF5,#D6E0EC)!important}
+.dashboard-visuals .site-illustration defs linearGradient stop:first-child{stop-color:#7896B8!important}
+.dashboard-visuals .site-illustration defs linearGradient stop:last-child{stop-color:#244A78!important}
+.dashboard-visuals .site-illustration circle:first-of-type{fill:#fff!important}
+.dashboard-visuals .site-illustration path{stroke:#315D91!important}
+.dashboard-visuals .site-illustration path[fill]{fill:#D1DCE9!important}
+.dashboard-visuals .site-illustration g[fill]{fill:#527EAD!important}
+.live-chart-card{background:linear-gradient(145deg,var(--deep),var(--surface))!important;border:1px solid var(--border)!important}
+.live-chart-heading h3{color:var(--text-primary)!important}
+.live-chart-heading p,.live-chart-card .chart-foot{color:var(--text-secondary)!important}
+.live-pill{background:#193656!important;color:#fff!important;border:1px solid #315D91!important}
+.live-chart-card .chart-empty{background:var(--surface)!important;color:var(--text-secondary)!important;border:1px dashed var(--border)!important}
+.live-chart-card svg text{fill:var(--text-primary)!important}
+.live-chart-card svg .grid-line{stroke:var(--border)!important}
+html[data-theme="dark"] .dashboard-visuals .site-illustration{background:linear-gradient(145deg,#202F46,#172337)!important}
+html[data-theme="dark"] .dashboard-visuals .site-illustration path[fill]{fill:#344761!important}
+html[data-theme="dark"] .live-pill{background:#A9C6E8!important;color:#14243A!important}
+</style>
 </head>
 <body>
 
