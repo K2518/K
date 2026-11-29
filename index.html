@@ -828,6 +828,15 @@ html[data-theme="dark"] .live-pill{background:#A9C6E8!important;color:#14243A!im
 header.site-banner{background:#193656!important}
 header.site-banner img{background:#193656!important}
 </style>
+<style id="javdan-compliance-engine-style">
+#compliance-center .compliance-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:18px}
+#compliance-center .compliance-field{display:flex;flex-direction:column;gap:7px;font-size:.9rem;font-weight:600}
+#compliance-center .compliance-field input{width:100%;min-width:0}
+#compliance-center .compliance-result{border:1px solid var(--border);border-radius:14px;padding:16px;margin-top:12px;background:var(--surface)}
+#compliance-center .compliance-status{display:inline-block;margin:8px 0;padding:5px 10px;border-radius:20px;background:#fff0d6;color:#805500;font-weight:700}
+#compliance-center .compliance-meta{font-weight:700;line-height:2}
+@media(max-width:600px){#compliance-center .compliance-fields{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 
@@ -845,7 +854,7 @@ header.site-banner img{background:#193656!important}
   <a href="#technical-folder"><span class="side-ico">✓</span>پایش فنی و چک‌لیست</a>
   <a href="#daily-area"><span class="side-ico">▧</span>گزارش‌های روزانه</a>
   <a href="#update-panel"><span class="side-ico">⌘</span>منابع و آیین‌نامه‌ها</a>
-  <a href="#international-standards"><span class="side-ico">🌐</span>آیین‌نامه‌های بین‌المللی</a>
+  <a href="#international-standards"><span class="side-ico">🌐</span>آیین‌نامه‌های بین‌المللی</a><a href="#compliance-center">کنترل انطباق آیین‌نامه‌ای</a>
  </nav>
  <div class="sidebar-caption">مدیریت و اسناد</div>
  <nav class="sidebar-links">
@@ -1149,6 +1158,26 @@ header.site-banner img{background:#193656!important}
       <div class="pm-actions"><button class="btn-primary" id="pm-export">دریافت نسخه پشتیبان کامل (JSON)</button><button class="btn-ghost" id="pm-csv">خروجی فعالیت‌ها (CSV)</button><label class="btn-ghost" for="pm-import-file" style="display:inline-block;cursor:pointer;padding:.55rem .8rem;border-radius:9px">بازیابی نسخه پشتیبان</label><input id="pm-import-file" type="file" accept="application/json,.json" hidden></div>
       <p class="pm-hint">بازیابی، اطلاعات فعلی را با نسخه انتخابی جایگزین می‌کند؛ قبل از آن نسخه فعلی را خروجی بگیرید.</p>
     </div>
+  </section>
+
+
+  <section class="module-view" id="compliance-center">
+    <div class="module-top"><div><h2>موتور کنترل انطباق آیین‌نامه‌ای</h2><p>ثبت داده‌های فنی، ارزیابی مستند و تهیه گزارش قابل ارائه به کارفرما و ناظر</p></div><a class="module-back" href="#app-home">← بازگشت به داشبورد</a></div>
+    <div class="control-card" style="margin-bottom:16px">
+      <div class="compliance-meta" id="compliance-reference"></div>
+      <p class="meta">مبنای ارزیابی از کشور، استاندارد و ویرایش انتخاب‌شده در پروفایل همین پروژه خوانده می‌شود. تا زمان بارگذاری/تأیید متن معتبر بند و پیاده‌سازی قاعده محاسباتی، نتیجه «نیازمند بررسی» است؛ هیچ خطای قطعی یا شماره بند حدس زده نمی‌شود.</p>
+    </div>
+    <div class="control-card">
+      <label for="compliance-module-select">حوزه کنترل</label>
+      <select id="compliance-module-select" class="form-control">
+        <option value="concrete">۱. سازه بتنی</option><option value="steel">۲. سازه فولادی</option><option value="loads">۳. بارگذاری و زلزله</option><option value="geotech">۴. ژئوتکنیک و فونداسیون</option><option value="execution">۵. اجرا و کنترل کارگاهی</option>
+      </select>
+      <div id="compliance-fields" class="compliance-fields"></div>
+      <div class="pm-actions" style="margin-top:14px"><button type="button" class="btn-primary" id="compliance-save">ذخیره داده‌های فنی و ارزیابی</button><button type="button" class="btn-ghost" id="compliance-report">گزارش چاپی / PDF</button><button type="button" class="btn-ghost" id="compliance-json">خروجی داده‌ها (JSON)</button></div>
+      <p id="compliance-save-status" class="pm-hint" aria-live="polite"></p>
+    </div>
+    <div class="control-card" style="margin-top:16px"><h3>نتایج کنترل انطباق</h3><div id="compliance-results"></div></div>
+    <p class="pm-hint">توجه: این ابزار جایگزین محاسبات مهندس محاسب، کنترل نقشه‌ها، آزمایش‌ها یا تأیید ناظر نیست. نتایج تا تأیید قواعد و اسناد رسمی، صرفاً پرونده بررسی فنی هستند.</p>
   </section>
 
   <section class="module-view" id="international-standards">
@@ -6486,28 +6515,88 @@ header.site-banner img{background:#193656!important}
   // Public refresh hook: repaint the international-code panel after auth/cloud project loading.
   window.javdanRefreshIntlHome=()=>{try{intlCatalog();intlProfile();intlRenderCountries();intlRenderLanguages();intlRenderStandards();intlRenderCatalog();intlRenderHomeControls();intlRenderHomeCatalog();}catch(err){console.error('International standards panel render failed:',err);const host=document.getElementById('intl-home-standards');if(host)host.innerHTML='<p class="meta">بارگذاری فهرست آیین‌نامه‌ها با خطا مواجه شد. صفحه را دوباره بارگذاری کنید.</p>';}};
 
+
+  // JAVDAN compliance engine: structured project inputs and evidence-first review.
+  const COMPLIANCE_MODULES = {
+    concrete:{title:'سازه بتنی',fields:[['system','سیستم سازه‌ای','text'],['fc','مقاومت مشخصه بتن (MPa)','number'],['fy','تنش تسلیم میلگرد (MPa)','number'],['columnB','عرض مقطع ستون (mm)','number'],['columnH','ارتفاع مقطع ستون (mm)','number'],['cover','پوشش بتن (mm)','number'],['barDia','قطر میلگرد طولی (mm)','number'],['barCount','تعداد میلگرد طولی','number'],['stirrupDia','قطر خاموت (mm)','number'],['stirrupSpacing','فاصله خاموت (mm)','number'],['shearDemand','نیروی برشی طراحی (kN)','number'],['shearCapacity','ظرفیت برشی گزارش‌شده (kN)','number']]},
+    steel:{title:'سازه فولادی',fields:[['system','سیستم باربر جانبی','text'],['steelGrade','رده فولاد / مشخصات مصالح','text'],['fy','تنش تسلیم فولاد (MPa)','number'],['memberType','نوع عضو (تیر/ستون/مهاربند)','text'],['section','مقطع عضو','text'],['length','طول عضو (mm)','number'],['slenderness','نسبت لاغری گزارش‌شده','number'],['demand','اثر نیرویی طراحی','number'],['capacity','ظرفیت طراحی گزارش‌شده','number'],['connection','نوع اتصال','text'],['boltGrade','رده پیچ یا مشخصات جوش','text']]},
+    loads:{title:'بارگذاری و زلزله',fields:[['city','شهر محل پروژه','text'],['risk','رده اهمیت ساختمان','text'],['soilType','تیپ خاک / پارامترهای ژئوتکنیکی','text'],['system','سیستم مقاوم جانبی','text'],['height','ارتفاع سازه (m)','number'],['period','زمان تناوب تحلیلی (s)','number'],['baseShear','برش پایه تحلیل (kN)','number'],['drift','بیشینه دریفت گزارش‌شده','number'],['deadLoad','بار مرده مبنا (kN/m²)','number'],['liveLoad','بار زنده مبنا (kN/m²)','number'],['windLoad','بار باد مبنا (kN/m²)','number']]},
+    geotech:{title:'ژئوتکنیک و فونداسیون',fields:[['soilReport','شماره/تاریخ گزارش مکانیک خاک','text'],['foundationType','نوع پی','text'],['qa','ظرفیت باربری مجاز خاک (kPa)','number'],['qmax','بیشینه فشار زیر پی (kPa)','number'],['settlement','نشست محاسبه‌شده (mm)','number'],['allowSettlement','حد مجاز نشست پروژه (mm)','number'],['groundwater','تراز آب زیرزمینی (m)','number'],['liquefaction','نتیجه بررسی روانگرایی','text'],['dimensions','ابعاد پی (m)','text'],['excavation','عمق گودبرداری (m)','number']]},
+    execution:{title:'اجرا و کنترل کارگاهی',fields:[['concreteTests','نتایج آزمایش بتن / شماره گزارش','text'],['weldTests','نتایج آزمون جوش و NDT','text'],['rebarInspection','وضعیت بازرسی آرماتوربندی','text'],['formwork','وضعیت قالب‌بندی و شمع‌بندی','text'],['bolts','گزارش کنترل پیچ‌ها و اتصالات','text'],['witness','صورت‌جلسات نظارت و نقاط توقف','text'],['safety','ارزیابی ایمنی کارگاه','text'],['materials','گواهی مصالح و ردیابی محموله','text'],['curing','روش و مدت عمل‌آوری بتن','text'],['asBuilt','وضعیت نقشه‌های چون‌ساخت','text']]}
+  };
+  if(!state.compliance || typeof state.compliance!=='object') state.compliance={inputs:{},results:{},updatedAt:null};
+  function complianceRefText(){
+    const p=state.regulatoryProfile||{};
+    const catalog=Array.isArray(state.regulatoryCatalog)?state.regulatoryCatalog:[];
+    let standard=p.standard||'انتخاب نشده';
+    for(const c of catalog){if(c && (c.id===p.country || c.code===p.country) && Array.isArray(c.standards)){const found=c.standards.find(x=>x.id===p.standard);if(found)standard=found.name||found.title||standard;}}
+    return 'کشور: '+(p.country||'—')+' | استاندارد: '+standard+' | ویرایش ثبت‌شده: '+(p.edition||'تعیین نشده')+' | منبع: '+(p.source||'ثبت نشده');
+  }
+  function complianceRender(){
+    const sel=document.getElementById('compliance-module-select'); if(!sel)return;
+    const key=sel.value, mod=COMPLIANCE_MODULES[key], host=document.getElementById('compliance-fields');
+    document.getElementById('compliance-reference').textContent=complianceRefText();
+    const vals=state.compliance.inputs[key]||{};
+    host.innerHTML=mod.fields.map(([name,label,type])=>'<label class="compliance-field">'+label+'<input class="form-control" data-compliance-field="'+name+'" type="'+type+'" '+(type==='number'?'step="any"':'')+' value="'+String(vals[name]??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')+'"></label>').join('');
+    const results=document.getElementById('compliance-results');
+    results.innerHTML='<div class="compliance-result"><strong>'+mod.title+'</strong><span class="compliance-status">نیازمند بررسی مستند</span><p>هنوز قاعده محاسباتی تأییدشده و متصل به متن معتبر آیین‌نامه برای این ورودی‌ها فعال نشده است. اطلاعات ثبت‌شده برای بررسی مهندس و اتصال قواعد نگهداری می‌شود.</p><small>ارجاع بند: پس از تعیین دقیق ویرایش و تطبیق منبع رسمی ثبت خواهد شد.</small></div>';
+    const saved=state.compliance.results[key];
+    if(saved && saved.updatedAt) results.innerHTML+='<p class="meta">آخرین ثبت: '+new Date(saved.updatedAt).toLocaleString('fa-IR')+'</p>';
+  }
+  function complianceCollect(){
+    const sel=document.getElementById('compliance-module-select'), key=sel.value, vals={};
+    document.querySelectorAll('#compliance-fields [data-compliance-field]').forEach(el=>{vals[el.dataset.complianceField]=el.value.trim();});
+    state.compliance.inputs[key]=vals;
+    state.compliance.results[key]={status:'review_required',reason:'نیازمند تطبیق با متن رسمی بند و قاعده محاسباتی تأییدشده',reference:null,updatedAt:new Date().toISOString()};
+    state.compliance.updatedAt=new Date().toISOString();
+    saveState();
+    document.getElementById('compliance-save-status').textContent='داده‌های '+COMPLIANCE_MODULES[key].title+' در پرونده همین پروژه ذخیره شد؛ وضعیت کنترل: نیازمند بررسی.';
+    complianceRender();
+  }
+  function complianceReportText(){
+    const p=state.regulatoryProfile||{}, project=state.project||'پروژه بدون عنوان';
+    let out='گزارش کنترل انطباق آیین‌نامه‌ای\nپروژه: '+project+'\nکارفرما: '+(state.client||'—')+'\nمرجع انتخابی: '+complianceRefText()+'\nتاریخ گزارش: '+new Date().toLocaleString('fa-IR')+'\n\n';
+    Object.entries(COMPLIANCE_MODULES).forEach(([key,mod])=>{out+=mod.title+'\n';const vals=state.compliance.inputs[key]||{};mod.fields.forEach(([name,label])=>{if(vals[name]!==undefined && vals[name]!=='')out+='- '+label+': '+vals[name]+'\n';});out+='وضعیت: نیازمند بررسی مستند\nعلت: قاعده محاسباتی و متن معتبر بند برای ویرایش انتخابی هنوز تأیید و فعال نشده است.\nشماره بند/متن دقیق: ثبت نشده؛ از حدس خودداری شده است.\nاقدام لازم: بررسی توسط مهندس مسئول و تطبیق با نسخه رسمی آیین‌نامه.\n\n';});
+    out+='این گزارش تأییدیه طراحی یا اجرا نیست و جایگزین نظر مهندس محاسب و ناظر نمی‌شود.';
+    return out;
+  }
+  function complianceInit(){
+    const sel=document.getElementById('compliance-module-select'); if(!sel)return;
+    sel.addEventListener('change',complianceRender);
+    document.getElementById('compliance-save').addEventListener('click',complianceCollect);
+    document.getElementById('compliance-report').addEventListener('click',()=>{complianceCollect();const w=window.open('','_blank');if(!w){alert('برای چاپ، پنجره بازشو را مجاز کنید.');return;}w.document.write('<html lang="fa" dir="rtl"><meta charset="utf-8"><title>گزارش انطباق</title><style>body{font-family:Tahoma,Arial;line-height:2;padding:28px;white-space:pre-wrap}h1{font-size:20px}</style><h1>جاودان سازه | گزارش انطباق</h1><pre>'+complianceReportText().replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</pre><script>window.onload=()=>window.print()<\/script></html>');w.document.close();});
+    document.getElementById('compliance-json').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({project:state.project,client:state.client,regulatoryProfile:state.regulatoryProfile,compliance:state.compliance},null,2)],{type:'application/json;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='javdan-compliance-report.json';a.click();URL.revokeObjectURL(a.href);});
+    complianceRender();
+  }
+  complianceInit();
+
   function setWorkspaceRoute(){
     const hash = location.hash || '#app-home';
     const technical = hash === '#technical-folder' || hash === '#checklist-area';
     const updates = hash === '#update-panel';
     const international = hash === '#international-standards';
+    const compliance = hash === '#compliance-center';
     const folder = document.getElementById('technical-folder');
     const updateFolder = document.getElementById('update-panel');
     const intlFolder = document.getElementById('international-standards');
+    const complianceFolder = document.getElementById('compliance-center');
     if(folder) folder.classList.toggle('active', technical);
     if(updateFolder) updateFolder.classList.toggle('active', updates);
     if(intlFolder) intlFolder.classList.toggle('active', international);
+    if(complianceFolder) complianceFolder.classList.toggle('active', compliance);
     document.querySelectorAll('.app-sidebar a').forEach(a=>{
       const href=a.getAttribute('href');
       a.classList.toggle('active',
         (technical && href==='#technical-folder') ||
         (updates && href==='#update-panel') ||
         (international && href==='#international-standards') ||
-        (!technical && !updates && !international && href==='#app-home'));
+        (compliance && href==='#compliance-center') ||
+        (!technical && !updates && !international && !compliance && href==='#app-home'));
     });
     if(technical && folder) setTimeout(()=>folder.scrollIntoView({behavior:'smooth',block:'start'}),30);
     else if(updates && updateFolder) setTimeout(()=>updateFolder.scrollIntoView({behavior:'smooth',block:'start'}),30);
     else if(international && intlFolder) setTimeout(()=>intlFolder.scrollIntoView({behavior:'smooth',block:'start'}),30);
+    else if(compliance && complianceFolder) setTimeout(()=>complianceFolder.scrollIntoView({behavior:'smooth',block:'start'}),30);
     else if(hash==='#app-home' || hash==='#pm-workspace' || hash==='#daily-area' || !location.hash) window.scrollTo({top:0,behavior:'smooth'});
   }
   window.addEventListener('hashchange',setWorkspaceRoute);
