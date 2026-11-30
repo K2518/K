@@ -395,8 +395,10 @@ namespace JavdanEtabs20Bridge
         private double GetConcreteFc()
         {
             var inputs = package.ContainsKey("inputs") ? package["inputs"] as Dictionary<string, object> : null;
-            double fc = inputs != null && inputs.ContainsKey("fc") ? ToDouble(inputs["fc"], 30) : 30;
-            if (fc < 10 || fc > 100) throw new Exception("مقاومت فشاری بتن خارج از محدوده کنترل اولیه است.");
+            if (inputs == null || !inputs.ContainsKey("fc") || string.IsNullOrWhiteSpace(Convert.ToString(inputs["fc"])))
+                throw new Exception("مقاومت فشاری بتن (fc) را در اطلاعات مدل سایت وارد و بسته JSON را دوباره صادر کنید؛ مقدار پیش‌فرض حدس زده نمی‌شود.");
+            double fc = ToDouble(inputs["fc"], double.NaN);
+            if (double.IsNaN(fc) || fc < 10 || fc > 100) throw new Exception("مقاومت فشاری بتن خارج از محدوده کنترل اولیه است.");
             return fc;
         }
 
