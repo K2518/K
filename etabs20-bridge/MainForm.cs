@@ -360,14 +360,14 @@ namespace JavdanEtabs20Bridge
                 if (used.Contains(seed)) continue;
                 var path = new List<double[]> { new[] { segs[seed].X1, segs[seed].Y1 }, new[] { segs[seed].X2, segs[seed].Y2 } };
                 used.Add(seed); string start = PKey(path[0][0], path[0][1]), current = PKey(path[1][0], path[1][1]);
-                int guard = 0; bool closed = false;
+                int guard = 0, previousEdge = seed; bool closed = false;
                 while (guard++ < segs.Count + 2)
                 {
                     if (current == start) { closed = true; break; }
                     if (!adjacency.ContainsKey(current) || adjacency[current].Count != 2) break;
-                    int next = adjacency[current][0] == used.LastOrDefault(-1) ? adjacency[current][1] : adjacency[current][0];
+                    int next = adjacency[current][0] == previousEdge ? adjacency[current][1] : adjacency[current][0];
                     if (used.Contains(next)) break;
-                    used.Add(next);
+                    used.Add(next); previousEdge = next;
                     var n = segs[next];
                     double[] point = PKey(n.X1, n.Y1) == current ? new[] { n.X2, n.Y2 } : new[] { n.X1, n.Y1 };
                     path.Add(point); current = PKey(point[0], point[1]);
