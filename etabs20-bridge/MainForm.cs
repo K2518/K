@@ -53,7 +53,7 @@ namespace JavdanEtabs20Bridge
 
             var sections = new GroupBox { Text = "ابعاد مقاطع اولیه (متر) — صرفاً مقادیر پیش‌فرض قابل تغییر، نه طراحی‌شده", Dock = DockStyle.Fill, Padding = new Padding(10) };
             var grid = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 6, RowCount = 1 };
-            for (int i = 0; i < 6; i++) grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 16.66));
+            for (int i = 0; i < 6; i++) grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 16.66f));
             AddNumeric(grid, "عرض ستون", colWidth, 0, 0, 0.4m);
             AddNumeric(grid, "عمق ستون", colDepth, 1, 0, 0.4m);
             AddNumeric(grid, "عرض تیر", beamWidth, 2, 0, 0.3m);
