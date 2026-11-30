@@ -171,6 +171,14 @@ namespace JavdanEtabs20Bridge
                 var allRoles = Dict(package.ContainsKey("planLayerRoles") ? package["planLayerRoles"] : null);
                 var fileByPath = new Dictionary<string, Dictionary<string, object>>();
                 foreach (object item in files) { var f = Dict(item); if (f != null && f.ContainsKey("path")) fileByPath[Convert.ToString(f["path"])] = f; }
+                foreach (object pathObject in active)
+                {
+                    string activePath = Convert.ToString(pathObject);
+                    if (string.IsNullOrWhiteSpace(activePath) || !fileByPath.ContainsKey(activePath))
+                        throw new Exception("یکی از نقشه‌های فعال در فهرست فایل‌ها وجود ندارد: " + activePath);
+                    if (!geometries.ContainsKey(activePath))
+                        throw new Exception("هندسه یکی از نقشه‌های فعال در بسته موجود نیست: " + activePath + "؛ نقشه را دوباره به مدل اضافه و بسته را مجدداً صادر کنید.");
+                }
 
                 var planSegments = new List<PlanSegment>();
                 double minX = double.MaxValue, minY = double.MaxValue;
@@ -181,8 +189,11 @@ namespace JavdanEtabs20Bridge
                     var file = fileByPath[path];
                     string role = GetString(file, "role", "floor");
                     if (role == "site") continue;
-                    int floor = role == "roof" ? stories : Math.Max(1, Math.Min(stories, GetInt(file, "floor", 1)));
+                    int floor = role == "roof" ? stories : GetInt(file, "floor", 1);
+                    if (role != "roof" && (floor < 1 || floor > stories))
+                        throw new Exception("شماره طبقه نقشه «" + GetString(file, "name", path) + "» خارج از محدوده تعداد طبقات مدل است: " + floor);
                     var geo = Dict(geometries[path]);
+                    if (geo == null) throw new Exception("ساختار هندسه نقشه نامعتبر است: " + GetString(file, "name", path));
                     var segs = List(geo.ContainsKey("segments") ? geo["segments"] : null);
                     var layers = List(geo.ContainsKey("segmentLayers") ? geo["segmentLayers"] : null);
                     var roleMap = Dict(allRoles != null && allRoles.ContainsKey(path) ? allRoles[path] : null);
@@ -203,6 +214,8 @@ namespace JavdanEtabs20Bridge
                 if (minX == double.MaxValue) throw new Exception("هندسه نقشه خالی است.");
                 foreach (var s in planSegments) { s.X1 -= minX; s.X2 -= minX; s.Y1 -= minY; s.Y2 -= minY; }
 
+                // Validate required engineering inputs before launching ETABS or creating a blank model.
+                double fc = GetConcreteFc();
                 var etabsType = Type.GetTypeFromProgID("CSI.ETABS.API.ETABSObject");
                 if (etabsType == null) throw new Exception("COM API مربوط به ETABS ثبت نشده است. ETABS 20 را Repair کنید و برنامه را با همان سطح دسترسی اجرا کنید.");
                 dynamic etabs = Activator.CreateInstance(etabsType);
@@ -211,9 +224,8 @@ namespace JavdanEtabs20Bridge
                 Check((int)sap.InitializeNewModel(6), "InitializeNewModel(kN_m_C)");
                 Check((int)sap.File.NewBlank(), "NewBlank");
 
-                const string mat = "JAVDAN_C30_DRAFT";
+                const string mat = "JAVDAN_CONCRETE_DRAFT";
                 Check((int)sap.PropMaterial.SetMaterial(mat, 2), "SetMaterial");
-                double fc = GetConcreteFc();
                 Check((int)sap.PropMaterial.SetMPIsotropic(mat, 4700.0 * Math.Sqrt(fc) * 1000.0, 0.2, 0.00001), "SetMPIsotropic");
                 Check((int)sap.PropFrame.SetRectangle("JAVDAN_COL_DRAFT", mat, (double)colDepth.Value, (double)colWidth.Value), "SetRectangle column");
                 Check((int)sap.PropFrame.SetRectangle("JAVDAN_BEAM_DRAFT", mat, (double)beamDepth.Value, (double)beamWidth.Value), "SetRectangle beam");
