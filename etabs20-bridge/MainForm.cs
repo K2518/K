@@ -127,7 +127,52 @@ namespace JavdanEtabs20Bridge
             cell.Controls.Add(input); cell.Controls.Add(l); panel.Controls.Add(cell, col, row);
         }
 
-        private void ChooseCad()\n        {\n            using (var d = new OpenFileDialog { Filter = "نقشه‌های CAD (*.dwg;*.dxf)|*.dwg;*.dxf|همه فایل‌ها (*.*)|*.*" })\n                if (d.ShowDialog(this) == DialogResult.OK) cadPath.Text = d.FileName;\n        }\n\n        private void ChooseModel()\n        {\n            using (var d = new OpenFileDialog { Filter = "ETABS Model (*.edb)|*.edb|All files (*.*)|*.*" })\n                if (d.ShowDialog(this) == DialogResult.OK) modelPath.Text = d.FileName;\n        }\n\n        private void OpenNativeFile(string path, string kind)\n        {\n            try\n            {\n                if (string.IsNullOrWhiteSpace(path) || !File.Exists(path)) throw new Exception("ابتدا فایل معتبر را انتخاب کنید.");\n                Process.Start(new ProcessStartInfo { FileName = path, UseShellExecute = true });\n                WriteLog("درخواست بازکردن " + kind + " به ویندوز سپرده شد: " + path);\n                WriteLog("اگر نرم‌افزار اصلی باز نشد، association فایل در ویندوز تنظیم یا نرم‌افزار از مسیر نصب اجرا شود.");\n            }\n            catch (Exception ex) { WriteLog("بازکردن " + kind + " ناموفق بود: " + ex.Message); MessageBox.Show(this, ex.Message, "JAVDAN", MessageBoxButtons.OK, MessageBoxIcon.Warning); }\n        }\n\n        private void ChoosePackage()
+        private void ChooseCad()\n        {\n            using (var d = new OpenFileDialog { Filter = "نقشه‌های CAD (*.dwg;*.dxf)|*.dwg;*.dxf|همه فایل‌ها (*.*)|*.*" })\n                if (d.ShowDialog(this) == DialogResult.OK) cadPath.Text = d.FileName;\n        }\n\n        private void ConvertDxfToDwg()
+        {
+            object app = null, documents = null, document = null;
+            try
+            {
+                if (string.IsNullOrWhiteSpace(cadPath.Text) || !File.Exists(cadPath.Text))
+                    throw new Exception("ابتدا یک فایل DXF معتبر انتخاب کنید.");
+                if (!string.Equals(Path.GetExtension(cadPath.Text), ".dxf", StringComparison.OrdinalIgnoreCase))
+                    throw new Exception("این تبدیل فقط برای فایل DXF انجام می‌شود؛ فایل DWG را مستقیماً در AutoCAD ویرایش کنید.");
+
+                string output;
+                using (var d = new SaveFileDialog { Filter = "AutoCAD Drawing (*.dwg)|*.dwg", FileName = Path.GetFileNameWithoutExtension(cadPath.Text) + ".dwg", InitialDirectory = Path.GetDirectoryName(cadPath.Text) })
+                {
+                    if (d.ShowDialog(this) != DialogResult.OK) return;
+                    output = d.FileName;
+                }
+
+                Type acadType = Type.GetTypeFromProgID("AutoCAD.Application");
+                if (acadType == null)
+                    throw new Exception("AutoCAD در ویندوز نصب یا COM آن ثبت نشده است. ابتدا AutoCAD دسکتاپ را نصب و یک‌بار اجرا کنید.");
+
+                try { app = Marshal.GetActiveObject("AutoCAD.Application"); }
+                catch { app = Activator.CreateInstance(acadType); }
+
+                app.GetType().InvokeMember("Visible", System.Reflection.BindingFlags.SetProperty, null, app, new object[] { true });
+                documents = app.GetType().InvokeMember("Documents", System.Reflection.BindingFlags.GetProperty, null, app, null);
+                document = documents.GetType().InvokeMember("Open", System.Reflection.BindingFlags.InvokeMethod, null, documents, new object[] { cadPath.Text, false, Type.Missing });
+                document.GetType().InvokeMember("SaveAs", System.Reflection.BindingFlags.InvokeMethod, null, document, new object[] { output, 0, Type.Missing });
+                WriteLog("تبدیل با AutoCAD انجام شد: " + output);
+                WriteLog("فایل خروجی DWG واقعی است؛ برای کنترل سازگاری و اجزای نقشه آن را در AutoCAD بازبینی کنید.");
+                MessageBox.Show(this, "فایل DWG ذخیره شد:\\n" + output, "JAVDAN SAZEH", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                WriteLog("تبدیل DXF به DWG ناموفق بود: " + ex.Message);
+                MessageBox.Show(this, ex.Message, "تبدیل DWG", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            finally
+            {
+                if (document != null && Marshal.IsComObject(document)) Marshal.ReleaseComObject(document);
+                if (documents != null && Marshal.IsComObject(documents)) Marshal.ReleaseComObject(documents);
+                if (app != null && Marshal.IsComObject(app)) Marshal.ReleaseComObject(app);
+            }
+        }
+
+        private void ChooseModel()\n        {\n            using (var d = new OpenFileDialog { Filter = "ETABS Model (*.edb)|*.edb|All files (*.*)|*.*" })\n                if (d.ShowDialog(this) == DialogResult.OK) modelPath.Text = d.FileName;\n        }\n\n        private void OpenNativeFile(string path, string kind)\n        {\n            try\n            {\n                if (string.IsNullOrWhiteSpace(path) || !File.Exists(path)) throw new Exception("ابتدا فایل معتبر را انتخاب کنید.");\n                Process.Start(new ProcessStartInfo { FileName = path, UseShellExecute = true });\n                WriteLog("درخواست بازکردن " + kind + " به ویندوز سپرده شد: " + path);\n                WriteLog("اگر نرم‌افزار اصلی باز نشد، association فایل در ویندوز تنظیم یا نرم‌افزار از مسیر نصب اجرا شود.");\n            }\n            catch (Exception ex) { WriteLog("بازکردن " + kind + " ناموفق بود: " + ex.Message); MessageBox.Show(this, ex.Message, "JAVDAN", MessageBoxButtons.OK, MessageBoxIcon.Warning); }\n        }\n\n        private void ChoosePackage()
         {
             using (var d = new OpenFileDialog { Filter = "JAVDAN ETABS package (*.json)|*.json|All files (*.*)|*.*" })
                 if (d.ShowDialog(this) == DialogResult.OK) { packagePath.Text = d.FileName; LoadPackage(); }
