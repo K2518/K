@@ -4,6 +4,7 @@ using System.Collections;
 using System.Linq;
 using System.Drawing;
 using System.IO;
+using System.Diagnostics;
 using System.Web.Script.Serialization;
 using System.Windows.Forms;
 
@@ -11,6 +12,8 @@ namespace JavdanEtabs20Bridge
 {
     public sealed class MainForm : Form
     {
+        private readonly TextBox cadPath = new TextBox();
+        private readonly TextBox modelPath = new TextBox();
         private readonly TextBox packagePath = new TextBox();
         private readonly TextBox outputPath = new TextBox();
         private readonly TextBox log = new TextBox();
@@ -35,8 +38,10 @@ namespace JavdanEtabs20Bridge
 
         private void BuildUi()
         {
-            var root = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(16), ColumnCount = 1, RowCount = 7 };
+            var root = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(16), ColumnCount = 1, RowCount = 9 };
             root.RowStyles.Add(new RowStyle(SizeType.Absolute, 54));
+            root.RowStyles.Add(new RowStyle(SizeType.Absolute, 70));
+            root.RowStyles.Add(new RowStyle(SizeType.Absolute, 70));
             root.RowStyles.Add(new RowStyle(SizeType.Absolute, 70));
             root.RowStyles.Add(new RowStyle(SizeType.Absolute, 70));
             root.RowStyles.Add(new RowStyle(SizeType.Absolute, 142));
@@ -48,8 +53,10 @@ namespace JavdanEtabs20Bridge
             var header = new Label { Text = "پل ارتباطی جاودان سازه با ETABS 20", Dock = DockStyle.Fill, Font = new Font("Segoe UI", 16, FontStyle.Bold), TextAlign = ContentAlignment.MiddleLeft };
             root.Controls.Add(header, 0, 0);
 
-            root.Controls.Add(PathRow("بسته ورودی JSON از سایت جاودان", packagePath, "انتخاب فایل", ChoosePackage), 0, 1);
-            root.Controls.Add(PathRow("مسیر ذخیره فایل واقعی EDB", outputPath, "انتخاب مسیر", ChooseOutput), 0, 2);
+            root.Controls.Add(PathRow("نقشه معماری برای بازکردن در AutoCAD (DWG / DXF)", cadPath, "انتخاب نقشه", ChooseCad), 0, 1);
+            root.Controls.Add(PathRow("مدل ETABS برای بازکردن در نرم‌افزار اصلی (EDB)", modelPath, "انتخاب مدل", ChooseModel), 0, 2);
+            root.Controls.Add(PathRow("بسته ورودی JSON از سایت جاودان", packagePath, "انتخاب فایل", ChoosePackage), 0, 3);
+            root.Controls.Add(PathRow("مسیر ذخیره فایل واقعی EDB", outputPath, "انتخاب مسیر", ChooseOutput), 0, 4);
 
             var sections = new GroupBox { Text = "ابعاد مقاطع اولیه (متر) — صرفاً مقادیر پیش‌فرض قابل تغییر، نه طراحی‌شده", Dock = DockStyle.Fill, Padding = new Padding(10) };
             var grid = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 6, RowCount = 1 };
@@ -61,29 +68,36 @@ namespace JavdanEtabs20Bridge
             AddNumeric(grid, "ضخامت دیوار", wallThickness, 4, 0, 0.2m);
             AddNumeric(grid, "ضخامت سقف", slabThickness, 5, 0, 0.18m);
             sections.Controls.Add(grid);
-            root.Controls.Add(sections, 0, 3);
+            root.Controls.Add(sections, 0, 5);
 
             allowBuild.Text = "می‌دانم مدل از لایه‌های دسته‌بندی‌شده DXF ساخته می‌شود؛ مقاطع و ضخامت‌ها فرض اولیه‌اند و بارگذاری، تحلیل و طراحی خودکار انجام نمی‌شود. ساخت پیش‌نویس هندسی را تأیید می‌کنم.";
             allowBuild.Dock = DockStyle.Fill;
-            root.Controls.Add(allowBuild, 0, 4);
+            root.Controls.Add(allowBuild, 0, 6);
 
             var actions = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.LeftToRight };
             var load = new Button { Text = "بررسی بسته ورودی", Width = 150, Height = 32 };
             load.Click += (s, e) => LoadPackage();
             var build = new Button { Text = "ساخت مدل در ETABS 20", Width = 190, Height = 32 };
             build.Click += (s, e) => BuildModel();
+            var openCad = new Button { Text = "بازکردن نقشه در AutoCAD", Width = 190, Height = 32 };
+            openCad.Click += (s, e) => OpenNativeFile(cadPath.Text, "نقشه CAD");
+            var openModel = new Button { Text = "بازکردن مدل در ETABS", Width = 170, Height = 32 };
+            openModel.Click += (s, e) => OpenNativeFile(modelPath.Text, "مدل ETABS");
             actions.Controls.Add(load);
             actions.Controls.Add(build);
-            root.Controls.Add(actions, 0, 5);
+            actions.Controls.Add(openCad);
+            actions.Controls.Add(openModel);
+            root.Controls.Add(actions, 0, 7);
 
             log.Multiline = true;
             log.ScrollBars = ScrollBars.Vertical;
             log.ReadOnly = true;
             log.Dock = DockStyle.Fill;
             log.Font = new Font("Consolas", 9F);
-            root.Controls.Add(log, 0, 6);
-            WriteLog("آماده. ابتدا بسته JSON را از ماژول ETABS سایت جاودان دانلود و انتخاب کنید.");
-            WriteLog("این برنامه فقط روی ویندوزی اجرا می‌شود که ETABS 20 و CSI API آن نصب و ثبت شده باشد.");
+            root.Controls.Add(log, 0, 8);
+            WriteLog("آماده. نقشه DWG/DXF را انتخاب و در AutoCAD باز کنید؛ فایل EDB را نیز در ETABS اصلی باز کنید.");
+            WriteLog("برای ساخت EDB، بسته JSON را از ماژول ETABS سایت جاودان انتخاب کنید.");
+            WriteLog("این برنامه روی ویندوز اجرا می‌شود. برای ساخت EDB، ETABS 20 و CSI API باید نصب و ثبت شده باشند.");
             WriteLog("برای هر نقشه، واحد CAD و نقش لایه‌ها را در سایت تعیین کنید؛ مبدأ مختصات طبقات باید یکسان باشد.");
         }
 
@@ -113,7 +127,7 @@ namespace JavdanEtabs20Bridge
             cell.Controls.Add(input); cell.Controls.Add(l); panel.Controls.Add(cell, col, row);
         }
 
-        private void ChoosePackage()
+        private void ChooseCad()\n        {\n            using (var d = new OpenFileDialog { Filter = "نقشه‌های CAD (*.dwg;*.dxf)|*.dwg;*.dxf|همه فایل‌ها (*.*)|*.*" })\n                if (d.ShowDialog(this) == DialogResult.OK) cadPath.Text = d.FileName;\n        }\n\n        private void ChooseModel()\n        {\n            using (var d = new OpenFileDialog { Filter = "ETABS Model (*.edb)|*.edb|All files (*.*)|*.*" })\n                if (d.ShowDialog(this) == DialogResult.OK) modelPath.Text = d.FileName;\n        }\n\n        private void OpenNativeFile(string path, string kind)\n        {\n            try\n            {\n                if (string.IsNullOrWhiteSpace(path) || !File.Exists(path)) throw new Exception("ابتدا فایل معتبر را انتخاب کنید.");\n                Process.Start(new ProcessStartInfo { FileName = path, UseShellExecute = true });\n                WriteLog("درخواست بازکردن " + kind + " به ویندوز سپرده شد: " + path);\n                WriteLog("اگر نرم‌افزار اصلی باز نشد، association فایل در ویندوز تنظیم یا نرم‌افزار از مسیر نصب اجرا شود.");\n            }\n            catch (Exception ex) { WriteLog("بازکردن " + kind + " ناموفق بود: " + ex.Message); MessageBox.Show(this, ex.Message, "JAVDAN", MessageBoxButtons.OK, MessageBoxIcon.Warning); }\n        }\n\n        private void ChoosePackage()
         {
             using (var d = new OpenFileDialog { Filter = "JAVDAN ETABS package (*.json)|*.json|All files (*.*)|*.*" })
                 if (d.ShowDialog(this) == DialogResult.OK) { packagePath.Text = d.FileName; LoadPackage(); }
