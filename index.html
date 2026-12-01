@@ -6737,11 +6737,11 @@ header.site-banner img{background:#193656!important}
     const mappedIds=COMPLIANCE_CODE_MAP[country]?.[key]||[];
     const applicableCodes=mappedIds.map(id=>standards.find(x=>x.id===id)).filter(Boolean);
     const standard=standards.find(x=>x.id===code.standard)||applicableCodes[0]||null;
-    const effectiveEdition=code.edition||standard?.edition||''; const effectiveSource=code.source||standard?.source||''; const refReady=!!(standard&&String(effectiveEdition).trim()&&/^https?:\/\//i.test(String(effectiveSource)));
+    const effectiveEdition=code.edition||standard?.edition||''; const effectiveSource=code.source||standard?.source||''; const refReady=!!(standard&&String(effectiveEdition).trim()&&String(effectiveSource).startsWith('https://'));
     const hasErrors=findings.some(x=>x.level==='error');
     const iranRefs=country==='IR'?(COMPLIANCE_SCOPE_REFERENCES[key]||[]):[];
     const scopeRefs=country==='IR'?iranRefs:(applicableCodes.length?applicableCodes.map(x=>x.name+' — دامنه کاربرد: '+({concrete:'مصالح، طراحی و جزئیات اعضای بتن‌آرمه',steel:'مصالح، پایداری، طراحی و اتصالات فولادی',loads:'بارهای مرده، زنده، باد، برف و زلزله',geotech:'شناسایی زمین، پی، نشست و سازه نگهبان',execution:'کنترل کیفیت، اجرا، بازرسی و ایمنی'}[key]||'کنترل‌های مرتبط')):['برای این حوزه، مرجع مشخصی در کاتالوگ کشور ثبت نشده است.'];
-    const allRefsReady=applicableCodes.length>0&&applicableCodes.every(x=>!!(x.edition&&/^https?:\\/\\//i.test(String(x.source||''))));
+    const allRefsReady=applicableCodes.length>0&&applicableCodes.every(x=>!!(x.edition&&String(x.source||'').startsWith('https://')));
     return {findings,missing,refReady:refReady||allRefsReady,scopeRefs,applicableCodes,standardName:standard?.name||'آیین‌نامه سفارشی/ثبت‌نشده',verificationNote:standard?.verificationNote||'',edition:code.edition||standard?.edition||'',source:code.source||standard?.source||'',status:hasErrors?'conflict':'review_required'};
   }
   function complianceRefText(moduleKey){
