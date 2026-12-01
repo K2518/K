@@ -5,6 +5,7 @@ using System.Linq;
 using System.Drawing;
 using System.IO;
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 using System.Web.Script.Serialization;
 using System.Windows.Forms;
 
@@ -83,10 +84,13 @@ namespace JavdanEtabs20Bridge
             openCad.Click += (s, e) => OpenNativeFile(cadPath.Text, "نقشه CAD");
             var openModel = new Button { Text = "بازکردن مدل در ETABS", Width = 170, Height = 32 };
             openModel.Click += (s, e) => OpenNativeFile(modelPath.Text, "مدل ETABS");
+            var convertCad = new Button { Text = "تبدیل DXF به DWG با AutoCAD", Width = 220, Height = 32 };
+            convertCad.Click += (s, e) => ConvertDxfToDwg();
             actions.Controls.Add(load);
             actions.Controls.Add(build);
             actions.Controls.Add(openCad);
             actions.Controls.Add(openModel);
+            actions.Controls.Add(convertCad);
             root.Controls.Add(actions, 0, 7);
 
             log.Multiline = true;
