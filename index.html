@@ -1198,7 +1198,22 @@ header.site-banner img{background:#193656!important}
       <div class="control-card" style="margin-top:14px">
         <h3>ورود پلان معماری پروژه و مبنای مدل‌سازی</h3>
         <p class="pm-hint">پلان را مستقیماً از رایانه یا گوشی داخل همین پروژه انتخاب کن؛ نیازی به بارگذاری در گفت‌وگو نیست. فرمت‌های DWG و DXF برای نقشه CAD، و PDF و تصویر برای مرجع و کنترل چشمی پذیرفته می‌شوند. فایل‌ها خصوصی و وابسته به همین پروژه ذخیره می‌شوند. فایل DXF متنی می‌تواند در مرورگر برای استخراج اولیه خطوط و محدوده پلان خوانده شود؛ DWG برای استخراج هندسه دقیق به مبدل/پردازشگر سازگار نیاز دارد.</p>
-        <div class="control-card" id="etabs-native-workflow" style="margin:12px 0;background:var(--surface)"><h3>گردش‌کار ترکیبی؛ سایت جاودان + نرم‌افزارهای اصلی</h3><p class="pm-hint">در سایت، نقشه‌ها را بارگذاری و بررسی اولیه کنید؛ سپس فایل اصلی را در AutoCAD و مدل EDB را در ETABS 20 باز کنید. ویرایش تخصصی در نرم‌افزار اصلی انجام می‌شود و نسخه اصلاح‌شده را دوباره در پرونده همین پروژه بارگذاری کنید.</p><ol style="padding-right:22px;line-height:2"><li>نقشه DWG/DXF را در فهرست نقشه‌ها دریافت کنید و در AutoCAD ویرایش کامل انجام دهید.</li><li>در سایت، لایه‌ها، طبقات، مقیاس و محدوده مدل‌سازی را کنترل و بسته JSON را صادر کنید.</li><li>در پل ارتباطی ویندوز، بسته را انتخاب و پیش‌نویس EDB را با CSI API بسازید؛ سپس EDB را در ETABS 20 باز و تکمیل کنید.</li><li>فایل‌های DWG/DXF و EDB اصلاح‌شده را با نام نسخه‌دار در پرونده پروژه بارگذاری کنید.</li></ol><p class="pm-hint"><b>محدودیت فعلی:</b> بازکردن مستقیم نرم‌افزار از مرورگر هنوز فعال نیست؛ پل ویندوزی باید روی همان رایانه نصب و اجرا شود. Viewer ابری Autodesk نیز تا زمان ثبت APS Client ID/Secret و راه‌اندازی سرویس امن سمت سرور فعال نمی‌شود.</p><a href="etabs20-bridge/README.md" target="_blank" rel="noopener">راهنمای پل ویندوزی و گردش‌کار ←</a></div><div class="field-group"><label for="etabs-plan-upload">انتخاب پلان (DWG / DXF / PDF / PNG / JPG)</label><input id="etabs-plan-upload" type="file" accept=".dwg,.dxf,.pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg,application/acad,application/x-acad,application/autocad_dwg" multiple></div>
+        <div class="control-card" id="etabs-native-workflow" style="margin:12px 0;background:var(--surface)"><h3>گردش‌کار ترکیبی؛ سایت جاودان + نرم‌افزارهای اصلی</h3><p class="pm-hint">در سایت، نقشه‌ها را بارگذاری و بررسی اولیه کنید؛ سپس فایل اصلی را در AutoCAD و مدل EDB را در ETABS 20 باز کنید. ویرایش تخصصی در نرم‌افزار اصلی انجام می‌شود و نسخه اصلاح‌شده را دوباره در پرونده همین پروژه بارگذاری کنید.</p><ol style="padding-right:22px;line-height:2"><li>نقشه DWG/DXF را در فهرست نقشه‌ها دریافت کنید و در AutoCAD ویرایش کامل انجام دهید.</li><li>در سایت، لایه‌ها، طبقات، مقیاس و محدوده مدل‌سازی را کنترل و بسته JSON را صادر کنید.</li><li>در پل ارتباطی ویندوز، بسته را انتخاب و پیش‌نویس EDB را با CSI API بسازید؛ سپس EDB را در ETABS 20 باز و تکمیل کنید.</li><li>فایل‌های DWG/DXF و EDB اصلاح‌شده را با نام نسخه‌دار در پرونده پروژه بارگذاری کنید.</li></ol><p class="pm-hint"><b>محدودیت فعلی:</b> بازکردن مستقیم نرم‌افزار از مرورگر هنوز فعال نیست؛ پل ویندوزی باید روی همان رایانه نصب و اجرا شود. Viewer ابری Autodesk نیز تا زمان ثبت APS Client ID/Secret و راه‌اندازی سرویس امن سمت سرور فعال نمی‌شود.</p><a href="etabs20-bridge/README.md" target="_blank" rel="noopener">راهنمای پل ویندوزی و گردش‌کار ←</a></div><div class="control-card" id="javdan-architecture-editor" style="margin:12px 0;background:var(--surface-2)">
+          <h4>ترسیم پلان معماری از مشخصات پروژه</h4>
+          <p class="pm-hint">بدون فایل اتوکد، ابعاد و تعداد اتاق‌ها را وارد کن تا پلان دوبعدی معماری با دیوارها، تیغه‌ها، درها، پنجره‌ها، مبلمان شماتیک و اندازه‌گذاری ساخته شود. این یک پلان اولیه پارامتریک است و برای نقشه اجرایی باید توسط معمار اصلاح و تأیید شود.</p>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px">
+            <label>عرض بنا (متر)<input id="arch-width" type="number" min="5" max="40" step=".1" value="11" class="form-control"></label>
+            <label>طول بنا (متر)<input id="arch-depth" type="number" min="5" max="50" step=".1" value="16" class="form-control"></label>
+            <label>تعداد اتاق خواب<select id="arch-bedrooms" class="form-control"><option value="1">۱ خواب</option><option value="2" selected>۲ خواب</option><option value="3">۳ خواب</option><option value="4">۴ خواب</option></select></label>
+            <label>ضخامت دیوار پیرامونی (cm)<input id="arch-wall" type="number" min="15" max="40" value="20" class="form-control"></label>
+          </div>
+          <div class="pm-actions" style="gap:8px;flex-wrap:wrap;margin:10px 0">
+            <button type="button" class="btn-primary" id="arch-generate">ترسیم / به‌روزرسانی پلان</button>
+            <button type="button" class="btn-ghost" id="arch-export-dxf">خروجی DXF قابل بازشدن در AutoCAD</button>
+          </div>
+          <div id="arch-plan-preview" style="background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:8px;overflow:auto;min-height:180px"></div>
+          <p class="pm-hint" id="arch-plan-status">برای شروع، مشخصات را تنظیم و «ترسیم پلان» را انتخاب کن. برای دریافت DWG، فایل DXF را در پل ویندوزی با AutoCAD به DWG تبدیل کن.</p>
+        </div><div class="field-group"><label for="etabs-plan-upload">انتخاب پلان (DWG / DXF / PDF / PNG / JPG)</label><input id="etabs-plan-upload" type="file" accept=".dwg,.dxf,.pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg,application/acad,application/x-acad,application/autocad_dwg" multiple></div>
         <p class="pm-hint">برای مدل‌سازی از روی نقشه، هر طبقه را جداگانه بارگذاری و لایه‌های معماری را در فهرست به تیر، ستون، دیوار، دیوار برشی یا سقف نگاشت کن. واحد ترسیم باید با فایل CAD منطبق باشد.</p><label>واحد مختصات فایل‌های DXF <select id="etabs-plan-units" class="form-control"><option value="m">متر</option><option value="mm">میلی‌متر</option><option value="cm">سانتی‌متر</option><option value="inch">اینچ</option></select></label><div class="pm-actions" style="gap:10px;flex-wrap:wrap"><label>نوع نقشه هنگام بارگذاری <select id="etabs-plan-role" class="form-control"><option value="floor">پلان طبقه</option><option value="roof">پلان بام / روف</option><option value="site">پلان سایت (مرجع)</option></select></label><label>شماره طبقه <input id="etabs-plan-floor" type="number" min="1" max="30" value="1" style="width:82px"></label></div>
         <div class="pm-actions"><button type="button" class="btn-primary" id="etabs-plan-upload-btn">ذخیره پلان در پرونده پروژه</button></div>
         <p id="etabs-plan-upload-status" class="pm-hint" aria-live="polite"></p>
@@ -6938,7 +6953,69 @@ header.site-banner img{background:#193656!important}
     const maxSegments=50000,kept=segments.slice(0,maxSegments),bounds=kept.length?{minX:Math.min(...kept.flatMap(s=>[s.a[0],s.b[0]])),maxX:Math.max(...kept.flatMap(s=>[s.a[0],s.b[0]])),minY:Math.min(...kept.flatMap(s=>[s.a[1],s.b[1]])),maxY:Math.max(...kept.flatMap(s=>[s.a[1],s.b[1]]))}:null;
     return {segments:kept.map(s=>[s.a,s.b]),segmentLayers:kept.map(s=>s.layer),stairSegments:stairSegments.slice(0,maxSegments).map(s=>({a:s.a,b:s.b,layer:s.layer,type:s.type})),stairLayers,stairCount:stairSegments.length, penthouseSegments:penthouseSegments.slice(0,maxSegments).map(s=>({a:s.a,b:s.b,layer:s.layer,type:s.type})),penthouseLayers,penthouseCount:penthouseSegments.length,bounds,count:kept.length,totalSegments:segments.length,truncated:segments.length>maxSegments,entityCounts,layerCounts,blockCount:blocks.size,sourceFormat:'DXF',parserVersion:'2.2-penthouse-layer-detection'};
   }
+  function javdanBuildArchitecturePlan(){
+    const val=(id,fallback)=>{const n=Number(document.getElementById(id)?.value);return Number.isFinite(n)?n:fallback;};
+    const W=Math.max(5,Math.min(40,val('arch-width',11))),H=Math.max(5,Math.min(50,val('arch-depth',16))),beds=Math.max(1,Math.min(4,val('arch-bedrooms',2))),wall=Math.max(.15,Math.min(.4,val('arch-wall',20)/100));
+    const x0=0,y0=0,x1=W,y1=H,mid=W*.5,service=H*.28,bedH=H*.34,rooms=[];
+    const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    const parts=[];
+    const line=(x1,y1,x2,y2,sw=2)=>parts.push('<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="#111827" stroke-width="'+sw+'" fill="none"/>');
+    const text=(x,y,t,size=.28)=>parts.push('<text x="'+x+'" y="'+y+'" font-size="'+size+'" text-anchor="middle" fill="#111827">'+esc(t)+'</text>');
+    const rect=(x,y,w,h,sw=1.5)=>parts.push('<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="none" stroke="#111827" stroke-width="'+sw+'"/>');
+    // perimeter walls as paired lines
+    const t=wall;rect(t/2,t/2,W-t,H-t,3);rect(t*1.5,t*1.5,W-3*t,H-3*t,1.4);
+    // living / dining zone and private zone
+    line(mid, t, mid, H*.72, 1.8);line(t,H*.72,W-t,H*.72,1.8);
+    line(t,H*.34,mid,H*.34,1.6);
+    // bedroom subdivisions
+    const bedWidth=(W*.5-t*2)/beds;
+    for(let i=1;i<beds;i++)line(mid+i*bedWidth,H*.34,mid+i*bedWidth,H*.72,1.5);
+    // service/kitchen partition and bath blocks
+    line(mid,H*.22,W-t,H*.22,1.5);
+    line(W*.72,H*.22,W*.72,H*.34,1.5);
+    // door openings shown as gaps with swing arcs
+    const door=(x,y,r=.8)=>parts.push('<path d="M '+x+' '+y+' A '+r+' '+r+' 0 0 1 '+(x+r)+' '+(y-r)+'" fill="none" stroke="#64748b" stroke-width="1"/><line x1="'+x+'" y1="'+y+'" x2="'+(x+r)+'" y2="'+y+'" stroke="#64748b" stroke-width="1"/>');
+    door(mid,H*.72,.85);door(mid,H*.34,.8);door(W*.72,H*.22,.7);
+    // windows
+    const win=(x1,y1,x2,y2)=>{line(x1,y1,x2,y2,4);line(x1,y1+.08,x2,y2+.08,1);};
+    win(W*.18,t/2,W*.42,t/2);win(W*.62,t/2,W*.86,t/2);win(t/2,H*.43,t/2,H*.61);win(W-t/2,H*.43,W-t/2,H*.61);
+    text(W*.25,H*.18,'پذیرایی و نشیمن',.34);text(W*.75,H*.12,'آشپزخانه',.30);text(W*.25,H*.53,'اتاق خواب ۱',.28);
+    for(let i=0;i<beds;i++)text(mid+(i+.5)*bedWidth,H*.53,'اتاق خواب '+(i+2),.23);
+    text(W*.60,H*.29,'حمام',.22);text(W*.84,H*.29,'سرویس',.22);text(W*.5,H*.86,'ورودی / راهرو',.27);
+    // schematic furniture
+    rect(W*.08,H*.07,W*.28,H*.07,1);rect(W*.10,H*.16,W*.08,H*.05,1);rect(W*.26,H*.16,W*.08,H*.05,1);
+    rect(W*.58,H*.06,W*.28,H*.07,1);rect(W*.61,H*.08,W*.06,H*.03,1);
+    for(let i=0;i<beds;i++){const bx=mid+i*bedWidth+bedWidth*.15;rect(bx,H*.40,bedWidth*.68,H*.17,1);line(bx,H*.44,bx+bedWidth*.68,H*.44,1);}
+    // dimension strings
+    line(0,-.8,W,-.8,.7);line(0,-.65,0,-.95,.7);line(W,-.65,W,-.95,.7);text(W/2,-1,' '+W.toFixed(2)+' m ',.32);
+    line(-.8,0,-.8,H,.7);line(-.95,0,-.65,0,.7);line(-.95,H,-.65,H,.7);
+    parts.push('<text x="-1.05" y="'+(H/2)+'" font-size=".32" transform="rotate(-90 -1.05 '+(H/2)+')" text-anchor="middle" fill="#111827">'+H.toFixed(2)+' m</text>');
+    const viewW=W+2.4,viewH=H+2.1,svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1.5 -1.25 '+viewW+' '+viewH+'" style="width:100%;min-width:340px;max-height:620px" role="img" aria-label="پلان معماری شماتیک"><g transform="translate(0 '+H+') scale(1 -1)">'+parts.filter(p=>!p.startsWith('<text')).join('')+'</g><g>'+parts.filter(p=>p.startsWith('<text')).map(p=>p.replace(/y="([^"]+)"/,'y="'+(H-Number(RegExp.$1||0))+'"')).join('')+'</g></svg>';
+    const host=document.getElementById('arch-plan-preview');if(host)host.innerHTML=svg;
+    const status=document.getElementById('arch-plan-status');if(status)status.textContent='پلان پارامتریک شماتیک ساخته شد: '+W+' × '+H+' متر، '+beds+' اتاق خواب. جانمایی‌ها نمونه اولیه‌اند و هنوز بر اساس ضوابط، نورگیری، سازه یا نیازهای کارفرما طراحی نشده‌اند.';
+    return {W,H,beds,wall};
+  }
+  function javdanExportArchitectureDxf(){
+    const p=javdanBuildArchitecturePlan();const W=p.W,H=p.H,t=p.wall;
+    const ent=[];const ln=(x1,y1,x2,y2,layer='A-WALL')=>ent.push('0\nLINE\n8\n'+layer+'\n10\n'+x1+'\n20\n'+y1+'\n30\n0\n11\n'+x2+'\n21\n'+y2+'\n31\n0\n');
+    const txt=(x,y,str)=>ent.push('0\nTEXT\n8\nA-TEXT\n10\n'+x+'\n20\n'+y+'\n30\n0\n40\n0.25\n1\n'+str+'\n');
+    // double-line perimeter
+    [[t/2,t/2,W-t/2,t/2],[t/2,H-t/2,W-t/2,H-t/2],[t/2,t/2,t/2,H-t/2],[W-t/2,t/2,W-t/2,H-t/2],[t*1.5,t*1.5,W-t*1.5,t*1.5],[t*1.5,H-t*1.5,W-t*1.5,H-t*1.5],[t*1.5,t*1.5,t*1.5,H-t*1.5],[W-t*1.5,t*1.5,W-t*1.5,H-t*1.5]].forEach(a=>ln(...a));
+    ln(W/2,t,W/2,H*.72);ln(t,H*.72,W-t,H*.72);ln(t,H*.34,W/2,H*.34);
+    const bw=(W*.5-t*2)/p.beds;for(let i=1;i<p.beds;i++)ln(W/2+i*bw,H*.34,W/2+i*bw,H*.72);
+    ln(W/2,H*.22,W-t,H*.22);ln(W*.72,H*.22,W*.72,H*.34);
+    txt(W*.25,H*.18,'LIVING');txt(W*.75,H*.12,'KITCHEN');txt(W*.25,H*.53,'BEDROOM 1');
+    for(let i=0;i<p.beds;i++)txt(W/2+(i+.5)*bw,H*.53,'BEDROOM '+(i+2));
+    txt(W*.60,H*.29,'BATH');txt(W*.84,H*.29,'WC');txt(W/2,H*.86,'ENTRY HALL');
+    ln(0,-.8,W,-.8,'A-DIMS');ln(0,-.95,0,-.65,'A-DIMS');ln(W,-.95,W,-.65,'A-DIMS');txt(W/2,-1,'WIDTH '+W.toFixed(2)+'m');
+    ln(-.8,0,-.8,H,'A-DIMS');txt(-1,H/2,'DEPTH '+H.toFixed(2)+'m');
+    const dxf='0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n9\n$INSUNITS\n70\n6\n0\nENDSEC\n0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nLAYER\n70\n4\n0\nLAYER\n2\nA-WALL\n70\n0\n62\n7\n6\nCONTINUOUS\n0\nLAYER\n2\nA-DOOR\n70\n0\n62\n3\n6\nCONTINUOUS\n0\nLAYER\n2\nA-WINDOW\n70\n0\n62\n4\n6\nCONTINUOUS\n0\nLAYER\n2\nA-TEXT\n70\n0\n62\n7\n6\nCONTINUOUS\n0\nENDTAB\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n'+ent.join('')+'0\nENDSEC\n0\nEOF\n';
+    const blob=new Blob([dxf],{type:'application/dxf'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='JAVDAN-Architectural-Plan.dxf';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+    const st=document.getElementById('arch-plan-status');if(st)st.textContent='فایل DXF دانلود شد. آن را در AutoCAD باز کن و برای دریافت DWG از پل ویندوزی جاودان، گزینه تبدیل DXF به DWG را اجرا کن.';
+  }
   function etabsRenderPlanPreview(){
+    const archHost=document.getElementById('arch-plan-preview');
+    if(archHost&&!archHost.dataset.bound){archHost.dataset.bound='1';document.getElementById('arch-generate')?.addEventListener('click',javdanBuildArchitecturePlan);document.getElementById('arch-export-dxf')?.addEventListener('click',javdanExportArchitectureDxf);['arch-width','arch-depth','arch-bedrooms','arch-wall'].forEach(id=>document.getElementById(id)?.addEventListener('change',javdanBuildArchitecturePlan));javdanBuildArchitecturePlan();}
     const host=document.getElementById('etabs-plan-preview');if(!host)return;
     const g=state.etabsModel?.planGeometry;
     if(!g||!Array.isArray(g.segments)||!g.segments.length){host.innerHTML='<p class="pm-hint">پس از بارگذاری DXF، هندسه‌های قابل‌خواندن در این قسمت نمایش داده می‌شوند. DWG باینری تا زمان اتصال مبدل سازگار فقط ذخیره می‌شود و هنوز تحلیل هندسی نشده است.</p>';return;}
