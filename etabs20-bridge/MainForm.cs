@@ -131,7 +131,13 @@ namespace JavdanEtabs20Bridge
             cell.Controls.Add(input); cell.Controls.Add(l); panel.Controls.Add(cell, col, row);
         }
 
-        private void ChooseCad()\n        {\n            using (var d = new OpenFileDialog { Filter = "نقشه‌های CAD (*.dwg;*.dxf)|*.dwg;*.dxf|همه فایل‌ها (*.*)|*.*" })\n                if (d.ShowDialog(this) == DialogResult.OK) cadPath.Text = d.FileName;\n        }\n\n        private void ConvertDxfToDwg()
+        private void ChooseCad()
+        {
+            using (var d = new OpenFileDialog { Filter = "نقشه‌های CAD (*.dwg;*.dxf)|*.dwg;*.dxf|همه فایل‌ها (*.*)|*.*" })
+                if (d.ShowDialog(this) == DialogResult.OK) cadPath.Text = d.FileName;
+        }
+
+        private void ConvertDxfToDwg()
         {
             object app = null, documents = null, document = null;
             try
@@ -176,7 +182,25 @@ namespace JavdanEtabs20Bridge
             }
         }
 
-        private void ChooseModel()\n        {\n            using (var d = new OpenFileDialog { Filter = "ETABS Model (*.edb)|*.edb|All files (*.*)|*.*" })\n                if (d.ShowDialog(this) == DialogResult.OK) modelPath.Text = d.FileName;\n        }\n\n        private void OpenNativeFile(string path, string kind)\n        {\n            try\n            {\n                if (string.IsNullOrWhiteSpace(path) || !File.Exists(path)) throw new Exception("ابتدا فایل معتبر را انتخاب کنید.");\n                Process.Start(new ProcessStartInfo { FileName = path, UseShellExecute = true });\n                WriteLog("درخواست بازکردن " + kind + " به ویندوز سپرده شد: " + path);\n                WriteLog("اگر نرم‌افزار اصلی باز نشد، association فایل در ویندوز تنظیم یا نرم‌افزار از مسیر نصب اجرا شود.");\n            }\n            catch (Exception ex) { WriteLog("بازکردن " + kind + " ناموفق بود: " + ex.Message); MessageBox.Show(this, ex.Message, "JAVDAN", MessageBoxButtons.OK, MessageBoxIcon.Warning); }\n        }\n\n        private void ChoosePackage()
+        private void ChooseModel()
+        {
+            using (var d = new OpenFileDialog { Filter = "ETABS Model (*.edb)|*.edb|All files (*.*)|*.*" })
+                if (d.ShowDialog(this) == DialogResult.OK) modelPath.Text = d.FileName;
+        }
+
+        private void OpenNativeFile(string path, string kind)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(path) || !File.Exists(path)) throw new Exception("ابتدا فایل معتبر را انتخاب کنید.");
+                Process.Start(new ProcessStartInfo { FileName = path, UseShellExecute = true });
+                WriteLog("درخواست بازکردن " + kind + " به ویندوز سپرده شد: " + path);
+                WriteLog("اگر نرم‌افزار اصلی باز نشد، association فایل در ویندوز تنظیم یا نرم‌افزار از مسیر نصب اجرا شود.");
+            }
+            catch (Exception ex) { WriteLog("بازکردن " + kind + " ناموفق بود: " + ex.Message); MessageBox.Show(this, ex.Message, "JAVDAN", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+        }
+
+        private void ChoosePackage()
         {
             using (var d = new OpenFileDialog { Filter = "JAVDAN ETABS package (*.json)|*.json|All files (*.*)|*.*" })
                 if (d.ShowDialog(this) == DialogResult.OK) { packagePath.Text = d.FileName; LoadPackage(); }
