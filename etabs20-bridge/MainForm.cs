@@ -329,6 +329,7 @@ namespace JavdanEtabs20Bridge
                 string folder = Path.GetDirectoryName(outputPath.Text);
                 if (!Directory.Exists(folder)) Directory.CreateDirectory(folder);
                 Check((int)sap.File.Save(outputPath.Text), "File.Save");
+                modelPath.Text = outputPath.Text;
                 try { sap.View.RefreshView(0, false); } catch { }
                 WriteLog("فایل EDB واقعی از هندسه لایه‌های DXF ذخیره شد: " + outputPath.Text);
                 WriteLog("عناصر ایجادشده از پلان: " + beams + " تیرِ خطی با طول حداقل ۰٫۵ متر، " + columns + " ستون (از مرکز حلقه‌های بسته)، " + walls + " دیوار/دیوار برشی، " + slabs + " دال (از حلقه‌های بسته سقف).");
