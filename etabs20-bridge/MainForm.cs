@@ -187,6 +187,9 @@ namespace JavdanEtabs20Bridge
                     string path = Convert.ToString(pathObject);
                     if (!geometries.ContainsKey(path) || !fileByPath.ContainsKey(path)) continue;
                     var file = fileByPath[path];
+                    double fileScale = scale * GetDouble(file, "drawingScale", 1.0);
+                    if (double.IsNaN(fileScale) || fileScale <= 0 || fileScale > 1000)
+                        throw new Exception("ضریب مقیاس ترسیم در فایل «" + GetString(file, "name", path) + "» نامعتبر است.");
                     string role = GetString(file, "role", "floor");
                     if (role == "site") continue;
                     int floor = role == "roof" ? stories : GetInt(file, "floor", 1);
@@ -221,7 +224,7 @@ namespace JavdanEtabs20Bridge
                             if (!ClipSegment(ref x1, ref y1, ref x2, ref y2, rMinX, rMinY, rMaxX, rMaxY)) continue;
                             a = new[] { x1, y1 }; b = new[] { x2, y2 };
                         }
-                        var s = new PlanSegment { X1 = a[0] * scale, Y1 = a[1] * scale, X2 = b[0] * scale, Y2 = b[1] * scale, Layer = layer, Role = layerRole, Floor = floor, IsRoof = role == "roof" };
+                        var s = new PlanSegment { X1 = a[0] * fileScale, Y1 = a[1] * fileScale, X2 = b[0] * fileScale, Y2 = b[1] * fileScale, Layer = layer, Role = layerRole, Floor = floor, IsRoof = role == "roof" };
                         planSegments.Add(s);
                         minX = Math.Min(minX, Math.Min(s.X1, s.X2)); minY = Math.Min(minY, Math.Min(s.Y1, s.Y2));
                     }
