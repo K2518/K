@@ -197,6 +197,16 @@ namespace JavdanEtabs20Bridge
                     var segs = List(geo.ContainsKey("segments") ? geo["segments"] : null);
                     var layers = List(geo.ContainsKey("segmentLayers") ? geo["segmentLayers"] : null);
                     var roleMap = Dict(allRoles != null && allRoles.ContainsKey(path) ? allRoles[path] : null);
+                    var region = Dict(file.ContainsKey("modelRegion") ? file["modelRegion"] : null);
+                    bool cropEnabled = region != null && region.ContainsKey("enabled") && Convert.ToBoolean(region["enabled"]);
+                    double rMinX = 0, rMinY = 0, rMaxX = 0, rMaxY = 0;
+                    if (cropEnabled)
+                    {
+                        rMinX = GetDouble(region, "minX", double.NaN); rMinY = GetDouble(region, "minY", double.NaN);
+                        rMaxX = GetDouble(region, "maxX", double.NaN); rMaxY = GetDouble(region, "maxY", double.NaN);
+                        if (double.IsNaN(rMinX) || double.IsNaN(rMinY) || double.IsNaN(rMaxX) || double.IsNaN(rMaxY) || rMaxX <= rMinX || rMaxY <= rMinY)
+                            throw new Exception("محدوده برش نقشه «" + GetString(file, "name", path) + "» معتبر نیست؛ حداقل/حداکثر X و Y را کنترل کنید.");
+                    }
                     for (int i = 0; i < segs.Count; i++)
                     {
                         var pair = List(segs[i]); if (pair.Count < 2) continue;
@@ -205,6 +215,12 @@ namespace JavdanEtabs20Bridge
                         string layerRole = roleMap != null && roleMap.ContainsKey(layer) ? Convert.ToString(roleMap[layer]) : AutoRole(layer);
                         if (layerRole == "auto") layerRole = AutoRole(layer);
                         if (layerRole == "ignore" || layerRole == "opening" || layerRole == "stair") continue;
+                        if (cropEnabled)
+                        {
+                            double x1 = a[0], y1 = a[1], x2 = b[0], y2 = b[1];
+                            if (!ClipSegment(ref x1, ref y1, ref x2, ref y2, rMinX, rMinY, rMaxX, rMaxY)) continue;
+                            a = new[] { x1, y1 }; b = new[] { x2, y2 };
+                        }
                         var s = new PlanSegment { X1 = a[0] * scale, Y1 = a[1] * scale, X2 = b[0] * scale, Y2 = b[1] * scale, Layer = layer, Role = layerRole, Floor = floor, IsRoof = role == "roof" };
                         planSegments.Add(s);
                         minX = Math.Min(minX, Math.Min(s.X1, s.X2)); minY = Math.Min(minY, Math.Min(s.Y1, s.Y2));
@@ -230,10 +246,12 @@ namespace JavdanEtabs20Bridge
                 Check((int)sap.PropFrame.SetRectangle("JAVDAN_COL_DRAFT", mat, (double)colDepth.Value, (double)colWidth.Value), "SetRectangle column");
                 Check((int)sap.PropFrame.SetRectangle("JAVDAN_BEAM_DRAFT", mat, (double)beamDepth.Value, (double)beamWidth.Value), "SetRectangle beam");
                 Check((int)sap.PropArea.SetWall("JAVDAN_WALL_DRAFT", 0, 1, mat, (double)wallThickness.Value), "SetWall");
+                Check((int)sap.PropArea.SetWall("JAVDAN_SHEARWALL_DRAFT", 0, 1, mat, (double)wallThickness.Value), "SetShearWall");
                 Check((int)sap.PropArea.SetSlab("JAVDAN_SLAB_DRAFT", 0, 1, mat, (double)slabThickness.Value), "SetSlab");
 
-                int beams = 0, columns = 0, walls = 0, slabs = 0;
+                int beams = 0, columns = 0, walls = 0, slabs = 0, shortBeamSegmentsSkipped = 0;
                 var columnCenters = new HashSet<string>();
+                var beamKeys = new HashSet<string>();
                 foreach (var group in GroupByRoleLayer(planSegments, "column"))
                 {
                     foreach (var center in ClosedLoopCentroids(group.Value))
@@ -251,24 +269,29 @@ namespace JavdanEtabs20Bridge
                 {
                     if (s.Role == "beam")
                     {
+                        // Reject short annotation/section-marker edges; these are not beam centerlines.
+                        double beamLength = Length(s);
+                        if (beamLength < 0.50) { shortBeamSegmentsSkipped++; continue; }
                         double z = s.Floor * height; string name = "";
-                        if (Length(s) > 0.05)
-                        {
-                            Check((int)sap.FrameObj.AddByCoord(s.X1, s.Y1, z, s.X2, s.Y2, z, ref name, "JAVDAN_BEAM_DRAFT", "CAD_BEAM", "Global"), "Add CAD beam");
-                            beams++;
-                        }
+                        string p1 = PKey(s.X1, s.Y1), p2 = PKey(s.X2, s.Y2);
+                        string beamKey = s.Floor + ":" + (String.CompareOrdinal(p1, p2) <= 0 ? p1 + ":" + p2 : p2 + ":" + p1);
+                        if (!beamKeys.Add(beamKey)) continue;
+                        Check((int)sap.FrameObj.AddByCoord(s.X1, s.Y1, z, s.X2, s.Y2, z, ref name, "JAVDAN_BEAM_DRAFT", "CAD_BEAM", "Global"), "Add CAD beam");
+                        beams++;
                     }
                     else if (s.Role == "wall" || s.Role == "shearwall" || s.Role == "penthouse")
                     {
-                        double z0 = s.Role == "penthouse" || s.IsRoof ? stories * height : (s.Floor - 1) * height;
-                        double z1 = s.Role == "penthouse" || s.IsRoof ? z0 + 3.0 : s.Floor * height;
+                        // A roof-plan wall belongs to the top storey; only an explicitly tagged penthouse rises above the roof.
+                        double z0 = s.Role == "penthouse" ? stories * height : (s.Floor - 1) * height;
+                        double z1 = s.Role == "penthouse" ? z0 + 3.0 : s.Floor * height;
                         double dx = s.X2 - s.X1, dy = s.Y2 - s.Y1, len = Math.Sqrt(dx * dx + dy * dy);
                         if (len < 0.05) continue;
                         double t = (double)wallThickness.Value / 2.0, nx = -dy / len * t, ny = dx / len * t;
                         double[] ax = { s.X1 + nx, s.X2 + nx, s.X2 - nx, s.X1 - nx };
                         double[] ay = { s.Y1 + ny, s.Y2 + ny, s.Y2 - ny, s.Y1 - ny };
                         double[] az = { z0, z0, z1, z1 }; string areaName = "";
-                        Check((int)sap.AreaObj.AddByCoord(4, ref ax, ref ay, ref az, ref areaName, "JAVDAN_WALL_DRAFT", "CAD_WALL", "Global"), "Add CAD wall area");
+                        string wallProp = s.Role == "shearwall" ? "JAVDAN_SHEARWALL_DRAFT" : "JAVDAN_WALL_DRAFT";
+                        Check((int)sap.AreaObj.AddByCoord(4, ref ax, ref ay, ref az, ref areaName, wallProp, s.Role == "shearwall" ? "CAD_SHEARWALL" : "CAD_WALL", "Global"), "Add CAD wall area");
                         walls++;
                     }
                 }
@@ -291,7 +314,9 @@ namespace JavdanEtabs20Bridge
                 Check((int)sap.File.Save(outputPath.Text), "File.Save");
                 try { sap.View.RefreshView(0, false); } catch { }
                 WriteLog("فایل EDB واقعی از هندسه لایه‌های DXF ذخیره شد: " + outputPath.Text);
-                WriteLog("عناصر ایجادشده از پلان: " + beams + " تیر، " + columns + " ستون (از حلقه‌های بسته ستون)، " + walls + " دیوار/دیوار برشی، " + slabs + " دال (از حلقه‌های بسته سقف).");
+                WriteLog("عناصر ایجادشده از پلان: " + beams + " تیرِ خطی با طول حداقل ۰٫۵ متر، " + columns + " ستون (از مرکز حلقه‌های بسته)، " + walls + " دیوار/دیوار برشی، " + slabs + " دال (از حلقه‌های بسته سقف).");
+                if (shortBeamSegmentsSkipped > 0) WriteLog(shortBeamSegmentsSkipped + " قطعه کوتاه از لایه تیر حذف شد؛ این قطعات احتمالاً علامت/جزئیات ترسیمی‌اند، نه محور تیر.");
+                WriteLog("برای نقشه‌هایی که چند پلان/جزئیات را کنار هم دارند، قبل از ساخت مدل محدوده برش X/Y هر فایل را در سایت فعال و دقیق تعیین کنید.");
                 WriteLog("واحد نقشه به متر تبدیل شد؛ مبدأ کلی هندسه به صفر منتقل شد. طبقات باید در نقشه‌ها مبدأ مشترک داشته باشند.");
                 WriteLog("این خروجی پیش‌نویس هندسی است: بازشوها، پله، بارها، جرم، دیافراگم، ترکیب‌بار، تکیه‌گاه‌ها، قیود طراحی و تحلیل خودکار هنوز تنظیم نشده‌اند.");
                 WriteLog("قبل از تحلیل یا استفاده اجرایی، همه اعضا، اتصال‌ها، مقاطع، مصالح، تکیه‌گاه‌ها و ضوابط باید توسط مهندس محاسب کنترل شوند.");
@@ -336,6 +361,23 @@ namespace JavdanEtabs20Bridge
             return "ignore";
         }
         private static double Length(PlanSegment s) { double x = s.X2 - s.X1, y = s.Y2 - s.Y1; return Math.Sqrt(x * x + y * y); }
+        private static bool ClipSegment(ref double x0, ref double y0, ref double x1, ref double y1, double minX, double minY, double maxX, double maxY)
+        {
+            double dx = x1 - x0, dy = y1 - y0, u0 = 0, u1 = 1;
+            double[] p = { -dx, dx, -dy, dy };
+            double[] q = { x0 - minX, maxX - x0, y0 - minY, maxY - y0 };
+            for (int i = 0; i < 4; i++)
+            {
+                if (Math.Abs(p[i]) < 1e-12) { if (q[i] < 0) return false; continue; }
+                double t = q[i] / p[i];
+                if (p[i] < 0) { if (t > u1) return false; if (t > u0) u0 = t; }
+                else { if (t < u0) return false; if (t < u1) u1 = t; }
+            }
+            double ox = x0, oy = y0;
+            x0 = ox + u0 * dx; y0 = oy + u0 * dy;
+            x1 = ox + u1 * dx; y1 = oy + u1 * dy;
+            return Math.Sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0)) > 1e-9;
+        }
         private sealed class RoleLayerKey : IEquatable<RoleLayerKey>
         {
             public int Floor; public string Role, Layer;
