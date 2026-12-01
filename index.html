@@ -7081,21 +7081,31 @@ header.site-banner img{background:#193656!important}
       for(let i=0;i<chosen.length;i++){
         const file=chosen[i],ext=(file.name.split('.').pop()||'').toLowerCase();
         etabsPlanStatus('در حال بررسی و بارگذاری '+(i+1)+' از '+chosen.length+': '+file.name+' …');
-        let extractionInfo=null;
+        let extractionInfo=null,parsedGeometry=null;
         if(ext==='dxf'){
           try{
-            const parsed=etabsParseDxfText(await file.text());
-            if(parsed.count){state.etabsModel.planGeometry={...parsed,sourceName:file.name,extractedAt:new Date().toISOString(),status:'dxf-geometry-preview'};extractionInfo={segmentCount:parsed.count,entityCounts:parsed.entityCounts,layerCounts:parsed.layerCounts,parserVersion:parsed.parserVersion};}
-            else extractionInfo={segmentCount:0,warning:'No supported geometric entities were found'};
-          }catch(parseError){console.warn('DXF geometry extraction failed',parseError);extractionInfo={segmentCount:0,warning:parseError.message||String(parseError)};}
+            parsedGeometry=etabsParseDxfText(await file.text());
+            if(parsedGeometry.count){extractionInfo={segmentCount:parsedGeometry.count,entityCounts:parsedGeometry.entityCounts,layerCounts:parsedGeometry.layerCounts,parserVersion:parsedGeometry.parserVersion,bounds:parsedGeometry.bounds};}
+            else {parsedGeometry=null;extractionInfo={segmentCount:0,warning:'No supported geometric entities were found'};}
+          }catch(parseError){console.warn('DXF geometry extraction failed',parseError);parsedGeometry=null;extractionInfo={segmentCount:0,warning:parseError.message||String(parseError)};}
         }
         const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-100);
         const path=cloudUser.id+'/'+cloudProjectId+'/'+Date.now()+'-'+i+'-'+safe;
         const {error}=await cloudClient.storage.from('project-plans').upload(path,file,{upsert:false,contentType:file.type||'application/octet-stream',cacheControl:'3600'});
         if(error)throw new Error('ذخیره فایل «'+file.name+'» انجام نشد. '+(error.message||error.error||'خطای فضای ذخیره‌سازی')+' | مطمئن شو bucket خصوصی project-plans ساخته شده است.');
-        uploaded.push({name:file.name,size:file.size,type:file.type||'application/octet-stream',extension:ext,path,role:document.getElementById('etabs-plan-role')?.value||'floor',floor:Math.max(1,Math.min(30,Number(document.getElementById('etabs-plan-floor')?.value)||1)),uploadedAt:new Date().toISOString(),status:ext==='dxf'?(extractionInfo?.segmentCount?'dxf-geometry-preview':'dxf-uploaded-no-geometry'):(ext==='dwg'?'uploaded-not-parsed':'reference-file'),extraction:extractionInfo});
+        const planRecord={name:file.name,size:file.size,type:file.type||'application/octet-stream',extension:ext,path,role:document.getElementById('etabs-plan-role')?.value||'floor',floor:Math.max(1,Math.min(30,Number(document.getElementById('etabs-plan-floor')?.value)||1)),uploadedAt:new Date().toISOString(),status:ext==='dxf'?(extractionInfo?.segmentCount?'dxf-geometry-preview':'dxf-uploaded-no-geometry'):(ext==='dwg'?'uploaded-not-parsed':'reference-file'),extraction:extractionInfo};
+        uploaded.push(planRecord);
+        if(parsedGeometry){
+          parsedGeometry.sourceName=file.name;parsedGeometry.extractedAt=new Date().toISOString();parsedGeometry.status='dxf-geometry-preview';
+          if(!state.etabsModel.planGeometries)state.etabsModel.planGeometries={};
+          state.etabsModel.planGeometries[path]=parsedGeometry;state.etabsModel.planGeometry=parsedGeometry;
+          state.etabsModel.selectedPlanPath=path;state.etabsModel.selectedPlanName=file.name;
+          if(!Array.isArray(state.etabsModel.activePlanPaths))state.etabsModel.activePlanPaths=[];
+          if(!state.etabsModel.activePlanPaths.includes(path))state.etabsModel.activePlanPaths.push(path);
+          state.etabsModel.planUnits=document.getElementById('etabs-plan-units')?.value||state.etabsModel.planUnits||'m';
+        }
       }
-      state.etabsModel.planFiles.push(...uploaded);saveState();etabsRenderPlanFiles();
+      state.etabsModel.planFiles.push(...uploaded);saveState();etabsRenderPlanFiles();etabsRenderModelPreview();etabsRenderPlanPreview();
       const hasDxf=uploaded.some(f=>f.extension==='dxf'&&Number(f.extraction?.segmentCount)>0);
       const emptyDxf=uploaded.some(f=>f.extension==='dxf'&&!Number(f.extraction?.segmentCount));
       etabsPlanStatus('بارگذاری موفق: '+uploaded.length+' فایل در پرونده خصوصی پروژه ذخیره شد.'+(hasDxf?' هندسه‌های قابل‌خواندن DXF استخراج شد.':'')+(emptyDxf?' از حداقل یکی از فایل‌های DXF هندسه پشتیبانی‌شده استخراج نشد؛ ممکن است فایل نسخه باینری/نامعتبر یا متکی به عوارض پشتیبانی‌نشده باشد.':'')+' فایل‌های DWG/PDF/تصویر فقط ذخیره شده‌اند و هنوز هندسه آن‌ها استخراج نشده است. DXF نیز ممکن است شامل اجزای پشتیبانی‌نشده یا داده‌های proxy باشد؛ قبل از مدل‌سازی باید لایه‌ها و اجزای سازه‌ای بازبینی شوند.');
