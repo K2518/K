@@ -6990,7 +6990,7 @@ header.site-banner img{background:#193656!important}
     line(0,-.8,W,-.8,.7);line(0,-.65,0,-.95,.7);line(W,-.65,W,-.95,.7);text(W/2,-1,' '+W.toFixed(2)+' m ',.32);
     line(-.8,0,-.8,H,.7);line(-.95,0,-.65,0,.7);line(-.95,H,-.65,H,.7);
     parts.push('<text x="-1.05" y="'+(H/2)+'" font-size=".32" transform="rotate(-90 -1.05 '+(H/2)+')" text-anchor="middle" fill="#111827">'+H.toFixed(2)+' m</text>');
-    const viewW=W+2.4,viewH=H+2.1,svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1.5 -1.25 '+viewW+' '+viewH+'" style="width:100%;min-width:340px;max-height:620px" role="img" aria-label="پلان معماری شماتیک"><g transform="translate(0 '+H+') scale(1 -1)">'+parts.filter(p=>!p.startsWith('<text')).join('')+'</g><g>'+parts.filter(p=>p.startsWith('<text')).map(p=>p.replace(/y="([^"]+)"/,'y="'+(H-Number(RegExp.$1||0))+'"')).join('')+'</g></svg>';
+    const viewW=W+2.4,viewH=H+2.1,svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1.5 -1.25 '+viewW+' '+viewH+'" style="width:100%;min-width:340px;max-height:620px" role="img" aria-label="پلان معماری شماتیک"><g transform="translate(0 '+H+') scale(1 -1)">'+parts.filter(p=>!p.startsWith('<text')).join('')+'</g><g>'+parts.filter(p=>p.startsWith('<text')).map(p=>p.replace(/y="([^"]+)"/,(m,v)=>'y="'+(H-Number(v))+'"')).join('')+'</g></svg>';
     const host=document.getElementById('arch-plan-preview');if(host)host.innerHTML=svg;
     const status=document.getElementById('arch-plan-status');if(status)status.textContent='پلان پارامتریک شماتیک ساخته شد: '+W+' × '+H+' متر، '+beds+' اتاق خواب. جانمایی‌ها نمونه اولیه‌اند و هنوز بر اساس ضوابط، نورگیری، سازه یا نیازهای کارفرما طراحی نشده‌اند.';
     return {W,H,beds,wall};
