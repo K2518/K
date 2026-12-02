@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مرکز هوشمند OCR آیین‌نامه‌ها | جاودان سازه</title>
+<link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.0.4/dist/tesseract.min.js"></script>
+<style>
+:root{color-scheme:light;--bg:#f4f8f5;--card:#fff;--ink:#172b22;--muted:#64756b;--line:#dce7df;--green:#16734b;--soft:#eaf5ee;--warn:#fff4d8;--danger:#a83232}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Vazirmatn, sans-serif;line-height:1.8}
+main{max-width:1180px;margin:28px auto;padding:0 18px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+h1{font-size:1.45rem;margin:0}.sub{color:var(--muted);margin:5px 0 0}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 8px 26px #163b2010}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px;font-weight:600;font-size:.9rem}
+input,select{font:inherit;border:1px solid var(--line);border-radius:9px;padding:10px;background:#fff;color:var(--ink);min-width:0}
+button,.btn{border:0;border-radius:9px;padding:10px 15px;font:inherit;font-weight:700;cursor:pointer;background:var(--green);color:white;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+button:disabled{opacity:.5;cursor:not-allowed}.secondary{background:var(--soft);color:var(--green);border:1px solid var(--line)}.danger{background:#fff0f0;color:var(--danger);border:1px solid #f1cccc}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.hint{font-size:.82rem;color:var(--muted)}.status{background:var(--soft);padding:11px 13px;border-radius:10px;margin-top:12px;white-space:pre-wrap}.status.warn{background:var(--warn)}
+.progress{height:10px;background:#e6eee8;border-radius:20px;overflow:hidden;margin-top:10px}.progress span{height:100%;display:block;background:var(--green);width:0;transition:width .2s}
+.doc{border:1px solid var(--line);border-radius:12px;padding:13px;margin:10px 0}.doc-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.tag{font-size:.75rem;padding:3px 8px;border-radius:20px;background:var(--soft);color:var(--green)}.tag.draft{background:#fff4d8;color:#805700}.doc small{color:var(--muted)}
+#access-denied{display:none}.hidden{display:none!important}
+@media(max-width:600px){main{margin:12px auto;padding:0 10px}.card{padding:13px}h1{font-size:1.2rem}}
+</style>
+</head>
+<body>
+<main>
+ <div class="top"><div><h1>مرکز هوشمند OCR و مدیریت آیین‌نامه‌ها</h1><p class="sub">استخراج متن اسناد، حفظ شماره صفحات و انتشار بندهای تأییدشده برای چک‌لیست جاودان سازه</p></div><a class="btn secondary" href="index.html#compliance-center">بازگشت به چک‌لیست</a></div>
+ <div id="access-denied" class="card"><h3>دسترسی محدود</h3><p>این بخش فقط برای مدیر ارشد سامانه فعال است. با حساب مدیر وارد شوید.</p><a class="btn" href="auth.html">ورود به سامانه</a></div>
+ <div id="app" class="hidden">
+  <section class="card">
+   <h2>۱. ثبت سند آیین‌نامه‌ای</h2>
+   <div class="grid">
+    <label class="field">عنوان سند<input id="title" placeholder="مثلاً مبحث نهم مقررات ملی ساختمان"></label>
+    <label class="field">کشور<select id="country"><option value="IR">ایران</option><option value="US">آمریکا</option><option value="CN">چین</option><option value="JP">ژاپن</option><option value="DE">آلمان</option><option value="GB">بریتانیا</option><option value="FR">فرانسه</option><option value="CA">کانادا</option><option value="AU">استرالیا</option><option value="TR">ترکیه</option><option value="AE">امارات</option><option value="NL">هلند</option></select></label>
+    <label class="field">شناسه / نام استاندارد<input id="standard" placeholder="ir-mabhas-9"></label>
+    <label class="field">ویرایش / سال<input id="edition" placeholder="ویرایش پنجم ۱۳۹۹"></label>
+    <label class="field">زبان OCR<select id="language"><option value="fas+eng">فارسی + انگلیسی</option><option value="eng">انگلیسی</option><option value="deu+eng">آلمانی + انگلیسی</option><option value="fra+eng">فرانسوی + انگلیسی</option><option value="ara+eng">عربی + انگلیسی</option><option value="tur+eng">ترکی + انگلیسی</option><option value="nld+eng">هلندی + انگلیسی</option><option value="chi_sim+eng">چینی ساده + انگلیسی</option><option value="jpn+eng">ژاپنی + انگلیسی</option></select></label>
+    <label class="field">لینک منبع رسمی<input id="source" type="url" placeholder="https://..."></label>
+   </div>
+   <label class="field" style="margin-top:12px">فایل اصلی (PDF یا تصویر اسکن‌شده)<input id="file" type="file" accept=".pdf,application/pdf,image/png,image/jpeg,image/tiff"></label>
+   <p class="hint">پردازش OCR در مرورگر مدیر انجام می‌شود. برای PDF متنی، متن مستقیم استخراج می‌شود و OCR فقط برای صفحاتی اجرا می‌شود که متن قابل‌خواندن ندارند. فایل اصلی در مخزن خصوصی ذخیره می‌شود.</p>
+   <div class="actions"><button id="start">بارگذاری و استخراج OCR</button><button id="refresh" class="secondary">به‌روزرسانی فهرست</button></div>
+   <div id="status" class="status" aria-live="polite">آماده دریافت سند. قبل از انتشار، خروجی OCR باید بازبینی شود.</div>
+   <div class="progress"><span id="bar"></span></div>
+  </section>
+  <section class="card"><h2>۲. اسناد و وضعیت انتشار</h2><p class="hint">سندهای «پیش‌نویس» فقط برای مدیر قابل مشاهده‌اند. پس از بازبینی، انتشار باعث می‌شود متن استخراج‌شده در جست‌وجوی آیین‌نامه‌ای کاربران ظاهر شود.</p><div id="docs">در حال دریافت فهرست…</div></section>
+  <section class="card"><h2>۳. کنترل کیفیت OCR</h2><ul><li>شماره صفحه و متن هر صفحه همراه سند ذخیره می‌شود.</li><li>جدول‌ها، فرمول‌ها، نمادها و نقشه‌ها ممکن است به OCR دستی و بازبینی نیاز داشته باشند.</li><li>متن استخراج‌شده تا پیش از تأیید مدیر، مبنای الزام قطعی در چک‌لیست نخواهد بود.</li><li>این نسخه، استخراج متن و جست‌وجوی متنی را فراهم می‌کند؛ تفسیر حقوقی/مهندسی و استخراج خودکار قواعد محاسباتی مرحله جداگانه است.</li></ul></section>
+ </div>
+</main>
+<script>
+(async()=>{
+ const URL='https://eqpmqpsbaragfuvifrwl.supabase.co';
+ const KEY='sb_publishable_lvwJF3To0AiSOo9KzFQYBA_KSMyItli';
+ const sb=window.supabase.createClient(URL,KEY);
+ const $=id=>document.getElementById(id);
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const status=(s,w=false)=>{$('status').textContent=s;$('status').classList.toggle('warn',w)};
+ const progress=n=>$('bar').style.width=Math.max(0,Math.min(100,n))+'%';
+ let user=null;
+ try{
+  const auth=await sb.auth.getUser();user=auth.data.user;
+  if(!user)throw new Error('not signed in');
+  const {data:profile,error}=await sb.from('profiles').select('role,is_active').eq('user_id',user.id).maybeSingle();
+  if(error||!profile||profile.role!=='super_admin'||!profile.is_active)throw new Error('admin only');
+  $('app').classList.remove('hidden');
+ }catch(e){$('access-denied').style.display='block';return;}
+ if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+ const tessBase='https://tessdata.projectnaptha.com/4.0.0/';
+ async function imageOCR(canvas,lang,worker){
+   const result=await worker.recognize(canvas);return (result.data.text||'').trim();
+ }
+ async function makeWorker(lang){
+   return await Tesseract.createWorker(lang,1,{logger:m=>{
+    if(m.status==='recognizing text')status('در حال OCR صفحه جاری… '+Math.round((m.progress||0)*100)+'٪');
+   }});
+ }
+ async function extractPdf(file,lang){
+  const bytes=await file.arrayBuffer(),pdf=await pdfjsLib.getDocument({data:bytes}).promise;
+  if(pdf.numPages>500)throw new Error('تعداد صفحات بیش از حد مجاز نسخه فعلی است (حداکثر ۵۰۰ صفحه).');
+  const pages=[];let worker=null;
+  try{
+   for(let n=1;n<=pdf.numPages;n++){
+    const page=await pdf.getPage(n),textContent=await page.getTextContent();
+    let txt=textContent.items.map(x=>x.str||'').join(' ').replace(/\s+/g,' ').trim(),method='PDF text';
+    if(txt.replace(/\s/g,'').length<35){
+     if(!worker)worker=await makeWorker(lang);
+     const viewport=page.getViewport({scale:1.65}),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
+     canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+     await page.render({canvasContext:ctx,viewport}).promise;
+     txt=await imageOCR(canvas,lang,worker);method='Tesseract OCR';
+     canvas.width=1;canvas.height=1;
+    }
+    pages.push({page:n,text:txt,method});
+    progress(n/pdf.numPages*85);
+    status('پردازش صفحه '+n+' از '+pdf.numPages+' · '+method);
+   }
+  }finally{if(worker)await worker.terminate();}
+  return pages;
+ }
+ async function extractImage(file,lang){
+  const worker=await makeWorker(lang);
+  try{const r=await worker.recognize(file);return [{page:1,text:(r.data.text||'').trim(),method:'Tesseract OCR'}];}
+  finally{await worker.terminate();}
+ }
+ async function refreshDocs(){
+  $('docs').textContent='در حال دریافت…';
+  const {data,error}=await sb.from('regulatory_documents').select('id,title,country_code,standard_id,edition,page_count,status,created_at,ocr_completed_at').order('created_at',{ascending:false}).limit(100);
+  if(error){$('docs').textContent='خطا: '+error.message;return;}
+  if(!data?.length){$('docs').textContent='هنوز سندی ثبت نشده است.';return;}
+  $('docs').innerHTML=data.map(d=>'<article class="doc"><div class="doc-head"><strong>'+esc(d.title)+'</strong><span class="tag '+(d.status==='published'?'':'draft')+'">'+({draft:'پیش‌نویس',review:'در انتظار بازبینی',published:'منتشرشده',rejected:'ردشده'}[d.status]||d.status)+'</span></div><small>'+esc(d.country_code)+' · '+esc(d.standard_id)+' · '+esc(d.edition)+' · '+d.page_count+' صفحه</small><div class="actions">'+(d.status!=='published'?'<button data-publish="'+d.id+'">تأیید و انتشار متن OCR</button>':'<button class="secondary" data-unpublish="'+d.id+'">بازگشت به پیش‌نویس</button>')+'<button class="danger" data-delete="'+d.id+'">حذف سند</button></div></article>').join('');
+  $('docs').querySelectorAll('[data-publish]').forEach(b=>b.onclick=()=>setDocStatus(b.dataset.publish,'published'));
+  $('docs').querySelectorAll('[data-unpublish]').forEach(b=>b.onclick=()=>setDocStatus(b.dataset.unpublish,'draft'));
+  $('docs').querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>deleteDoc(b.dataset.delete));
+ }
+ async function setDocStatus(id,next){
+  const patch={status:next,approved_by:next==='published'?user.id:null,approved_at:next==='published'?new Date().toISOString():null,updated_at:new Date().toISOString()};
+  const {error}=await sb.from('regulatory_documents').update(patch).eq('id',id);
+  if(error){status('تغییر وضعیت ناموفق: '+error.message,true);return;}await refreshDocs();
+ }
+ async function deleteDoc(id){
+  if(!confirm('سند و فایل اصلی آن حذف شود؟'))return;
+  const {data,error}=await sb.from('regulatory_documents').select('file_path').eq('id',id).single();
+  if(error){status(error.message,true);return;}
+  const rm=await sb.storage.from('regulatory-library').remove([data.file_path]);
+  if(rm.error){status('حذف فایل ناموفق: '+rm.error.message,true);return;}
+  const del=await sb.from('regulatory_documents').delete().eq('id',id);
+  if(del.error){status('حذف رکورد ناموفق: '+del.error.message,true);return;}
+  status('سند حذف شد.');await refreshDocs();
+ }
+ $('start').onclick=async()=>{
+  const file=$('file').files[0],title=$('title').value.trim(),standard=$('standard').value.trim();
+  if(!file||!title||!standard){status('عنوان، شناسه استاندارد و فایل را تکمیل کن.',true);return;}
+  if(file.size>100*1024*1024){status('حجم فایل بیش از ۱۰۰ مگابایت است.',true);return;}
+  const ext=(file.name.split('.').pop()||'').toLowerCase();
+  if(!['pdf','png','jpg','jpeg','tif','tiff'].includes(ext)){status('فقط PDF و تصاویر مجاز هستند.',true);return;}
+  $('start').disabled=true;progress(0);
+  let filePath='';
+  try{
+   const id=crypto.randomUUID();filePath=user.id+'/'+id+'/'+file.name.replace(/[^\p{L}\p{N}._-]/gu,'_');
+   status('در حال بارگذاری فایل اصلی در مخزن خصوصی…');
+   const up=await sb.storage.from('regulatory-library').upload(filePath,file,{contentType:file.type||'application/octet-stream',upsert:false});
+   if(up.error)throw up.error;
+   const lang=$('language').value;
+   const pages=ext==='pdf'?await extractPdf(file,lang):await extractImage(file,lang);
+   const fullText=pages.map(p=>'[صفحه '+p.page+'] '+p.text).join('\n\n');
+   if(fullText.replace(/\s/g,'').length<20)throw new Error('متن قابل‌خواندن استخراج نشد؛ کیفیت تصویر، زبان OCR و وضوح اسکن را بررسی کن.');
+   progress(92);status('در حال ذخیره متن استخراج‌شده و مشخصات سند…');
+   const row={id,title,country_code:$('country').value,standard_id:standard,edition:$('edition').value.trim(),language_code:lang,source_url:$('source').value.trim()||null,file_path:filePath,page_count:pages.length,pages,full_text:fullText,status:'draft',ocr_engine:'Tesseract.js 5 + PDF.js text extraction',ocr_completed_at:new Date().toISOString(),created_by:user.id};
+   const ins=await sb.from('regulatory_documents').insert(row);
+   if(ins.error)throw ins.error;
+   progress(100);status('استخراج انجام شد و سند به‌صورت پیش‌نویس ذخیره شد. اکنون متن و شماره صفحات را بازبینی و سپس منتشر کن.');
+   $('file').value='';await refreshDocs();
+  }catch(e){
+   if(filePath){try{await sb.storage.from('regulatory-library').remove([filePath]);}catch(_){}}
+   status('عملیات ناموفق: '+(e.message||String(e)),true);progress(0);
+  }finally{$('start').disabled=false;}
+ };
+ $('refresh').onclick=refreshDocs;
+ await refreshDocs();
+})();
+</script>
+</body></html>
