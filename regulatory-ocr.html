@@ -5,7 +5,7 @@
 <title>مرکز هوشمند OCR آیین‌نامه‌ها | جاودان سازه</title>
 <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.0.4/dist/tesseract.min.js"></script>
 <style>
 :root{color-scheme:light;--bg:#f4f8f5;--card:#fff;--ink:#172b22;--muted:#64756b;--line:#dce7df;--green:#16734b;--soft:#eaf5ee;--warn:#fff4d8;--danger:#a83232}
@@ -65,7 +65,7 @@ button:disabled{opacity:.5;cursor:not-allowed}.secondary{background:var(--soft);
   if(error||!profile||profile.role!=='super_admin'||!profile.is_active)throw new Error('admin only');
   $('app').classList.remove('hidden');
  }catch(e){$('access-denied').style.display='block';return;}
- if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+ if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
  const tessBase='https://tessdata.projectnaptha.com/4.0.0/';
  async function imageOCR(canvas,lang,worker){
    const result=await worker.recognize(canvas);return (result.data.text||'').trim();
@@ -76,7 +76,7 @@ button:disabled{opacity:.5;cursor:not-allowed}.secondary{background:var(--soft);
    }});
  }
  async function extractPdf(file,lang){
-  const bytes=await file.arrayBuffer(),pdf=await pdfjsLib.getDocument({data:bytes}).promise;
+  const bytes=await file.arrayBuffer();\n  let pdf;\n  try{pdf=await pdfjsLib.getDocument({data:bytes}).promise;}\n  catch(firstError){\n   pdfjsLib.GlobalWorkerOptions.workerSrc='https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.worker.min.js';\n   try{pdf=await pdfjsLib.getDocument({data:bytes}).promise;}\n   catch(secondError){throw new Error('بارگذاری موتور PDF از دو منبع ناموفق بود. اتصال اینترنت یا دسترسی به CDN را بررسی کن. جزئیات: '+(secondError.message||firstError.message));}\n  }
   if(pdf.numPages>500)throw new Error('تعداد صفحات بیش از حد مجاز نسخه فعلی است (حداکثر ۵۰۰ صفحه).');
   const pages=[];let worker=null;
   try{
