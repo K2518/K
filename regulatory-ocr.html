@@ -67,14 +67,34 @@ button:disabled{opacity:.5;cursor:not-allowed}.secondary{background:var(--soft);
  }catch(e){$('access-denied').style.display='block';return;}
  if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
  const tessBase='https://tessdata.projectnaptha.com/4.0.0/';
+ async function ensureLibrary(globalName,urls){
+  if(window[globalName])return window[globalName];
+  let lastError=null;
+  for(const url of urls){
+   try{
+    await new Promise((resolve,reject)=>{
+     const script=document.createElement('script');script.src=url;script.async=true;
+     script.onload=resolve;script.onerror=()=>{script.remove();reject(new Error('بارگیری ناموفق: '+url));};
+     document.head.appendChild(script);
+    });
+    if(window[globalName])return window[globalName];
+    lastError=new Error('کتابخانه بارگیری شد اما شیء '+globalName+' در دسترس نیست.');
+   }catch(e){lastError=e;}
+  }
+  throw new Error('بارگیری کتابخانه '+globalName+' از همه منابع ناموفق بود. اتصال اینترنت، فیلترشکن یا محدودیت CDN را بررسی کن. '+(lastError?.message||''));
+ }
  async function imageOCR(canvas,lang,worker){
    const result=await worker.recognize(canvas);return (result.data.text||'').trim();
  }
  async function makeWorker(lang){
+   await ensureLibrary('Tesseract',[
+    'https://cdn.jsdelivr.net/npm/tesseract.js@5.0.4/dist/tesseract.min.js',
+    'https://unpkg.com/tesseract.js@5.0.4/dist/tesseract.min.js'
+   ]);
    status('در حال بارگیری موتور OCR و بسته زبان '+lang+'…');
    try{
     return await Tesseract.createWorker(lang,1,{
-     workerPath:'https://cdn.jsdelivr.net/npm/tesseract.js@5.0.4/dist/worker.min.js',
+     workerPath:'https://unpkg.com/tesseract.js@5.0.4/dist/worker.min.js',
      corePath:'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.0.0/tesseract-core.wasm.js',
      langPath:'https://tessdata.projectnaptha.com/4.0.0',
      gzip:true,
@@ -88,6 +108,10 @@ button:disabled{opacity:.5;cursor:not-allowed}.secondary{background:var(--soft);
    }
  }
  async function extractPdf(file,lang){
+  await ensureLibrary('pdfjsLib',[
+   'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',
+   'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js'
+  ]);
   const bytes=await file.arrayBuffer();
   let pdf;
   try{pdf=await pdfjsLib.getDocument({data:bytes}).promise;}
@@ -118,6 +142,10 @@ button:disabled{opacity:.5;cursor:not-allowed}.secondary{background:var(--soft);
   return pages;
  }
  async function extractImage(file,lang){
+  await ensureLibrary('Tesseract',[
+   'https://cdn.jsdelivr.net/npm/tesseract.js@5.0.4/dist/tesseract.min.js',
+   'https://unpkg.com/tesseract.js@5.0.4/dist/tesseract.min.js'
+  ]);
   const worker=await makeWorker(lang);
   try{const r=await worker.recognize(file);return [{page:1,text:(r.data.text||'').trim(),method:'Tesseract OCR'}];}
   finally{await worker.terminate();}
@@ -168,7 +196,16 @@ button:disabled{opacity:.5;cursor:not-allowed}.secondary{background:var(--soft);
    stage='بارگذاری فایل در فضای ابری';status('در حال بارگذاری فایل اصلی در مخزن خصوصی…');
    const up=await sb.storage.from('regulatory-library').upload(filePath,file,{contentType:file.type||'application/octet-stream',upsert:false});
    if(up.error)throw up.error;
-   stage='استخراج متن و OCR';const lang=$('language').value;
+   stage='بارگیری کتابخانه‌های پردازش';const lang=$('language').value;
+   if(ext==='pdf')await ensureLibrary('pdfjsLib',[
+    'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',
+    'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js'
+   ]);
+   await ensureLibrary('Tesseract',[
+    'https://cdn.jsdelivr.net/npm/tesseract.js@5.0.4/dist/tesseract.min.js',
+    'https://unpkg.com/tesseract.js@5.0.4/dist/tesseract.min.js'
+   ]);
+   stage='استخراج متن و OCR';
    const pages=ext==='pdf'?await extractPdf(file,lang):await extractImage(file,lang);
    const fullText=pages.map(p=>'[صفحه '+p.page+'] '+p.text).join('\n\n');
    if(fullText.replace(/\s/g,'').length<20)throw new Error('متن قابل‌خواندن استخراج نشد؛ کیفیت تصویر، زبان OCR و وضوح اسکن را بررسی کن.');
