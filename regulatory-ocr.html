@@ -146,10 +146,17 @@ button:disabled{opacity:.5;cursor:not-allowed}.secondary{background:var(--soft);
    const fullText=pages.map(p=>'[صفحه '+p.page+'] '+p.text).join('\n\n');
    if(fullText.replace(/\s/g,'').length<20)throw new Error('متن قابل‌خواندن استخراج نشد؛ کیفیت تصویر، زبان OCR و وضوح اسکن را بررسی کن.');
    progress(92);status('در حال ذخیره متن استخراج‌شده و مشخصات سند…');
-   const row={id,title,country_code:$('country').value,standard_id:standard,edition:$('edition').value.trim(),language_code:lang,source_url:$('source').value.trim()||null,file_path:filePath,page_count:pages.length,pages,full_text:fullText,status:'draft',ocr_engine:'Tesseract.js 5 + PDF.js text extraction',ocr_completed_at:new Date().toISOString(),created_by:user.id};
+   const row={id,title,country_code:$('country').value,standard_id:standard,edition:$('edition').value.trim(),language_code:lang,source_url:$('source').value.trim()||null,file_path:filePath,page_count:pages.length,status:'draft',ocr_engine:'Tesseract.js 5 + PDF.js text extraction',ocr_completed_at:new Date().toISOString(),created_by:user.id};
    const ins=await sb.from('regulatory_documents').insert(row);
    if(ins.error)throw ins.error;
-   progress(100);status('استخراج انجام شد و سند به‌صورت پیش‌نویس ذخیره شد. اکنون متن و شماره صفحات را بازبینی و سپس منتشر کن.');
+   for(let offset=0;offset<pages.length;offset+=40){
+    const batch=pages.slice(offset,offset+40).map(p=>({document_id:id,page_number:p.page,extracted_text:p.text||'',extraction_method:p.method||'Tesseract OCR'}));
+    const saved=await sb.from('regulatory_document_pages').insert(batch);
+    if(saved.error)throw saved.error;
+    progress(92+(Math.min(pages.length,offset+batch.length)/pages.length)*7);
+    status('ذخیره متن OCR صفحات '+Math.min(pages.length,offset+batch.length)+' از '+pages.length);
+   }
+   progress(100);status('استخراج انجام شد و '+pages.length+' صفحه به‌صورت پیش‌نویس ذخیره شد. سند را بازبینی و سپس منتشر کن.');
    $('file').value='';await refreshDocs();
   }catch(e){
    if(filePath){try{await sb.storage.from('regulatory-library').remove([filePath]);}catch(_){}}
