@@ -5960,6 +5960,8 @@ header.site-banner img{background:#193656!important}
     }
     cloudBox.hidden=false;
     accessNotice.hidden=true;
+    const demoButtonAccess=document.getElementById('cloud-demo-project');
+    if(demoButtonAccess){demoButtonAccess.hidden=!cloudIsAdmin;demoButtonAccess.title=cloudIsAdmin?'ساخت پروژه نمونه برای آزمون همه بخش‌ها':'ساخت پروژه آزمایشی فقط در اختیار مدیر ارشد است.';}
     if(!projects.length && cloudIsAdmin){
       const name=state.project||'پروژه اول';
       const {data:created,error:createError}=await cloudClient.from('projects').insert({name,client_name:state.client||null,created_by:cloudUser.id,project_data:JSON.parse(JSON.stringify(state))}).select('id,name,client_name,project_data,created_at,is_approved').single();
@@ -6063,7 +6065,8 @@ header.site-banner img{background:#193656!important}
           if(profileError)throw new Error('بررسی سطح دسترسی ناموفق بود: '+profileError.message);
           if(!profile||!profile.is_active)throw new Error('حساب کاربری هنوز توسط مدیر فعال نشده است.');
         }
-        const existingDemo=projects.find(p=>p.name===demoName&&!p.is_approved);
+        if(!cloudIsAdmin)throw new Error('ساخت پروژه آزمایشی فقط برای مدیر ارشد سامانه مجاز است؛ حساب شما دسترسی مدیر ارشد ندارد.');
+      const existingDemo=projects.find(p=>p.name===demoName);
         let demoRow;
         const projectPayload={name:demoName,client_name:demoState.client,project_data:demoState,updated_at:new Date().toISOString()};
         if(existingDemo){
