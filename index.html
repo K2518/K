@@ -6805,21 +6805,18 @@ header.site-banner img{background:#193656!important}
     if(!cloudClient){host.textContent='اتصال ابری آماده نیست؛ دوباره تلاش کنید.';return;}
     host.textContent='در حال جست‌وجو در متن اسناد منتشرشده…';
     const country=document.getElementById('reg-ref-country')?.value||(state.regulatoryProfile||{}).country||'IR';
-    const {data,error}=await cloudClient.from('regulatory_documents')
-      .select('id,title,standard_id,edition,country_code,pages,full_text,source_url')
-      .eq('status','published').eq('country_code',country)
-      .ilike('full_text','%'+term+'%').limit(12);
+    const {data,error}=await cloudClient.from('regulatory_document_pages')
+      .select('page_number,extracted_text,regulatory_documents!inner(id,title,standard_id,edition,country_code,source_url,status)')
+      .eq('regulatory_documents.status','published').eq('regulatory_documents.country_code',country)
+      .ilike('extracted_text','%'+term+'%').limit(20);
     if(error){host.textContent='جست‌وجو انجام نشد: '+error.message+' — بررسی کن مهاجرت regulatory-ocr-library.sql در Supabase اجرا شده باشد.';return;}
     if(!data?.length){host.textContent='در اسناد منتشرشده این کشور نتیجه‌ای پیدا نشد. ممکن است سند هنوز بارگذاری/منتشر نشده باشد یا متن OCR عبارت را درست تشخیص نداده باشد.';return;}
     const escHtml=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    host.innerHTML=data.map(doc=>{
-      const text=String(doc.full_text||''),idx=text.toLocaleLowerCase().indexOf(term.toLocaleLowerCase());
+    host.innerHTML=data.map(row=>{
+      const doc=row.regulatory_documents||{},text=String(row.extracted_text||''),idx=text.toLocaleLowerCase().indexOf(term.toLocaleLowerCase());
       const start=Math.max(0,idx-260),end=Math.min(text.length,idx+term.length+520);
       const excerpt=text.slice(start,end);
-      const before=text.slice(0,Math.max(0,idx));
-      const matches=[...before.matchAll(/\[صفحه\s+(\d+)\]/g)];
-      const page=matches.length?matches[matches.length-1][1]:'نامشخص';
-      return '<article class="compliance-result"><b>'+escHtml(doc.title)+'</b><p>'+escHtml(doc.standard_id)+' · '+escHtml(doc.edition||'ویرایش نامشخص')+' · صفحه '+page+'</p><p style="white-space:pre-wrap">'+escHtml(excerpt)+'</p><small>منبع OCR تأییدشده؛ متن استخراجی است و باید با نسخه رسمی صفحه تطبیق داده شود.</small>'+(doc.source_url?'<p><a href="'+escHtml(doc.source_url)+'" target="_blank" rel="noopener">مشاهده منبع رسمی</a></p>':'')+'</article>';
+      return '<article class="compliance-result"><b>'+escHtml(doc.title)+'</b><p>'+escHtml(doc.standard_id)+' · '+escHtml(doc.edition||'ویرایش نامشخص')+' · صفحه '+row.page_number+'</p><p style="white-space:pre-wrap">'+escHtml(excerpt)+'</p><small>متن OCR تأییدشده؛ متن استخراجی است و باید با نسخه رسمی صفحه تطبیق داده شود.</small>'+(doc.source_url?'<p><a href="'+escHtml(doc.source_url)+'" target="_blank" rel="noopener">مشاهده منبع رسمی</a></p>':'')+'</article>';
     }).join('');
   }
   document.getElementById('reg-ref-search')?.addEventListener('click',searchRegulatoryOcr);
