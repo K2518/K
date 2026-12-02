@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="fa" dir="rtl" data-theme="light">
 <head>
   <meta charset="UTF-8">
@@ -1197,27 +1197,31 @@ header.site-banner img{background:#193656!important}
       <div id="etabs-project-fields" class="compliance-fields"></div>
       <div class="control-card" style="margin-top:14px">
         <h3>ورود پلان معماری پروژه و مبنای مدل‌سازی</h3>
-        <p class="pm-hint">پلان را مستقیماً از رایانه یا گوشی داخل همین پروژه انتخاب کن؛ نیازی به بارگذاری در گفت‌وگو نیست. فرمت‌های DWG و DXF برای نقشه CAD، و PDF و تصویر برای مرجع و کنترل چشمی پذیرفته می‌شوند. فایل‌ها خصوصی و وابسته به همین پروژه ذخیره می‌شوند. فایل DXF متنی می‌تواند در مرورگر برای استخراج اولیه هندسه خوانده شود. فایل DWG نیز به‌صورت اصلی ذخیره می‌شود، اما برای استخراج هندسه باید ابتدا در پل ویندوزی با AutoCAD به DXF تبدیل و سپس DXF خروجی در همین بخش بارگذاری شود.</p>
-        <div class="control-card" id="etabs-native-workflow" style="margin:12px 0;background:var(--surface)"><h3>گردش‌کار ترکیبی؛ سایت جاودان + نرم‌افزارهای اصلی</h3><p class="pm-hint">در سایت، نقشه‌ها را بارگذاری و بررسی اولیه کنید؛ سپس فایل اصلی را در AutoCAD و مدل EDB را در ETABS 20 باز کنید. ویرایش تخصصی در نرم‌افزار اصلی انجام می‌شود و نسخه اصلاح‌شده را دوباره در پرونده همین پروژه بارگذاری کنید.</p><ol style="padding-right:22px;line-height:2"><li>نقشه DWG/DXF را در فهرست نقشه‌ها دریافت کنید و در AutoCAD ویرایش کامل انجام دهید.</li><li>در سایت، لایه‌ها، طبقات، مقیاس و محدوده مدل‌سازی را کنترل و بسته JSON را صادر کنید.</li><li>در پل ارتباطی ویندوز، بسته را انتخاب و پیش‌نویس EDB را با CSI API بسازید؛ سپس EDB را در ETABS 20 باز و تکمیل کنید.</li><li>فایل‌های DWG/DXF و EDB اصلاح‌شده را با نام نسخه‌دار در پرونده پروژه بارگذاری کنید.</li></ol><p class="pm-hint"><b>محدودیت فعلی:</b> بازکردن مستقیم نرم‌افزار از مرورگر هنوز فعال نیست؛ پل ویندوزی باید روی همان رایانه نصب و اجرا شود. Viewer ابری Autodesk نیز تا زمان ثبت APS Client ID/Secret و راه‌اندازی سرویس امن سمت سرور فعال نمی‌شود.</p><a href="etabs20-bridge/README.md" target="_blank" rel="noopener">راهنمای پل ویندوزی و گردش‌کار ←</a></div><div class="control-card" id="javdan-architecture-editor" style="margin:12px 0;background:var(--surface-2)">
-          <h4>ترسیم پلان معماری از مشخصات پروژه</h4>
-          <p class="pm-hint">بدون فایل اتوکد، ابعاد و تعداد اتاق‌ها را وارد کن تا پلان دوبعدی معماری با دیوارها، تیغه‌ها، درها، پنجره‌ها، مبلمان شماتیک و اندازه‌گذاری ساخته شود. این یک پلان اولیه پارامتریک است و برای نقشه اجرایی باید توسط معمار اصلاح و تأیید شود.</p>
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px">
-            <label>عرض بنا (متر)<input id="arch-width" type="number" min="5" max="40" step=".1" value="11" class="form-control"></label>
-            <label>طول بنا (متر)<input id="arch-depth" type="number" min="5" max="50" step=".1" value="16" class="form-control"></label>
-            <label>تعداد اتاق خواب<select id="arch-bedrooms" class="form-control"><option value="1">۱ خواب</option><option value="2" selected>۲ خواب</option><option value="3">۳ خواب</option><option value="4">۴ خواب</option></select></label>
-            <label>ضخامت دیوار پیرامونی (cm)<input id="arch-wall" type="number" min="15" max="40" value="20" class="form-control"></label>
+        <p class="pm-hint">پلان را مستقیماً از رایانه یا گوشی داخل همین پروژه انتخاب کن؛ نیازی به بارگذاری در گفت‌وگو نیست. فرمت‌های DWG و DXF برای نقشه CAD، و PDF و تصویر برای مرجع و کنترل چشمی پذیرفته می‌شوند. فایل‌ها خصوصی و وابسته به همین پروژه ذخیره می‌شوند. فایل DXF متنی می‌تواند در مرورگر برای استخراج اولیه خطوط و محدوده پلان خوانده شود؛ DWG برای استخراج هندسه دقیق به مبدل/پردازشگر سازگار نیاز دارد.</p>
+        <div class="field-group"><label for="etabs-plan-upload">انتخاب پلان (DWG / DXF / PDF / PNG / JPG)</label><input id="etabs-plan-upload" type="file" accept=".dwg,.dxf,.pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg,application/acad,application/x-acad,application/autocad_dwg" multiple></div>
+        <div class="control-card" id="etabs-automation-settings" style="margin:14px 0;background:var(--surface-2)">
+          <h4>تنظیمات خودکارسازی «پلان ← مدل سه‌بعدی»</h4>
+          <p class="pm-hint">با فعال بودن این گزینه‌ها، بعد از انتخاب فایل، همان هندسه پلان در همین صفحه نمایش داده می‌شود و مدل سه‌بعدی سازه از خطوط، حلقه‌ها و لایه‌های همان فایل ساخته می‌شود. برای استخراج هندسه، فایل AutoCAD را با فرمت DXF ذخیره کن؛ فایل باینری DWG در مرورگر مستقیم خوانده نمی‌شود.</p>
+          <div class="pm-actions" style="align-items:center;gap:10px;flex-wrap:wrap">
+            <label><input type="checkbox" id="etabs-auto-plan-show" checked> نمایش خودکار پلان پس از آپلود</label>
+            <label><input type="checkbox" id="etabs-auto-3d-build" checked> ساخت خودکار مدل سه‌بعدی</label>
+            <label><input type="checkbox" id="etabs-auto-scroll" checked> رفتن خودکار به پیش‌نمایش</label>
+            <label><input type="checkbox" id="etabs-repeat-typical" checked> تکرار پلان تیپ در طبقات بدون نقشه</label>
+            <label><input type="checkbox" id="etabs-align-plans" checked> هم‌ترازی خودکار پلان‌ها</label>
           </div>
-          <div class="pm-actions" style="gap:8px;flex-wrap:wrap;margin:10px 0">
-            <button type="button" class="btn-primary" id="arch-generate">ترسیم / به‌روزرسانی پلان</button>
-            <button type="button" class="btn-ghost" id="arch-export-dxf">خروجی DXF قابل بازشدن در AutoCAD</button>
+          <div class="pm-actions" style="align-items:center;gap:10px;flex-wrap:wrap">
+            <label>عرض تیر (m) <input id="etabs-3d-beam-width" type="number" min="0.15" max="1.2" step="0.05" value="0.3" style="width:80px"></label>
+            <label>عمق تیر (m) <input id="etabs-3d-beam-depth" type="number" min="0.15" max="1.2" step="0.05" value="0.4" style="width:80px"></label>
+            <label>ضخامت دیوار (m) <input id="etabs-3d-wall-thickness" type="number" min="0.08" max="0.8" step="0.02" value="0.2" style="width:80px"></label>
+            <label>ضخامت سقف (m) <input id="etabs-3d-slab-thickness" type="number" min="0.08" max="0.6" step="0.02" value="0.18" style="width:80px"></label>
+            <button type="button" class="btn-primary" id="etabs-rebuild-3d">بازسازی مدل سه‌بعدی از پلان</button>
           </div>
-          <div id="arch-plan-preview" style="background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:8px;overflow:auto;min-height:180px"></div>
-          <p class="pm-hint" id="arch-plan-status">برای شروع، مشخصات را تنظیم و «ترسیم پلان» را انتخاب کن. برای دریافت DWG، فایل DXF را در پل ویندوزی با AutoCAD به DWG تبدیل کن.</p>
-        </div><div class="field-group"><label for="etabs-plan-upload">انتخاب پلان (DWG / DXF / PDF / PNG / JPG)</label><input id="etabs-plan-upload" type="file" accept=".dwg,.dxf,.pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg,application/acad,application/x-acad,application/autocad_dwg" multiple></div>
-        <p class="pm-hint">برای فایل DWG: ابتدا آن را در پل ویندوزی با دکمه «تبدیل DWG به DXF برای مدل‌سازی» تبدیل کن و سپس فایل DXF خروجی را اینجا بارگذاری کن. هر طبقه را جداگانه وارد کن. لایه‌های معماری مثل دیوار، در، پنجره و پله را با اعضای سازه‌ای اشتباه نگیر؛ ستون، تیر و دیوار برشی فقط پس از تعیین و تأیید مهندس دسته‌بندی شوند. واحد ترسیم باید با فایل CAD منطبق باشد.</p><label>واحد مختصات فایل‌های DXF <select id="etabs-plan-units" class="form-control"><option value="m">متر</option><option value="mm">میلی‌متر</option><option value="cm">سانتی‌متر</option><option value="inch">اینچ</option></select></label><div class="pm-actions" style="gap:10px;flex-wrap:wrap"><label>نوع نقشه هنگام بارگذاری <select id="etabs-plan-role" class="form-control"><option value="floor">پلان طبقه</option><option value="roof">پلان بام / روف</option><option value="site">پلان سایت (مرجع)</option></select></label><label>شماره طبقه <input id="etabs-plan-floor" type="number" min="1" max="30" value="1" style="width:82px"></label></div>
-        <div class="pm-actions"><button type="button" class="btn-primary" id="etabs-plan-upload-btn">ذخیره پلان در پرونده پروژه</button></div>
+        </div>
+        <p class="pm-hint">برای مدل‌سازی سریع، DXF هر طبقه را جداگانه بارگذاری کن؛ هندسه و لایهها بلافاصله استخراج و نقش لایهها بهطور خودکار پیشنهاد میشود. فایل DWG را میشود مستقیم در برنامه کمکی ETABS 20 انتخاب کرد تا با مبدل نصبشده به DXF تبدیل و وارد مدل شود. واحد ترسیم و نقش لایهها پیش از ساخت EDB باید تأیید شوند.</p><label>واحد مختصات فایل‌های DXF <select id="etabs-plan-units" class="form-control"><option value="m">متر</option><option value="mm">میلی‌متر</option><option value="cm">سانتی متر</option><option value="inch">اینچ</option></select></label><div class="pm-actions" style="gap:10px;flex-wrap:wrap"><label>نوع نقشه هنگام بارگذاری <select id="etabs-plan-role" class="form-control"><option value="floor">پلان طبقه</option><option value="roof">پلان بام / روف</option><option value="site">پلان سایت (مرجع)</option></select></label><label>شماره طبقه <input id="etabs-plan-floor" type="number" min="1" max="30" value="1" style="width:82px"></label><label><input type="checkbox" id="etabs-auto-model" checked>DXFهای دارای هندسه خودکار وارد مدل سهبعدی شوند</label></div>
+        <div class="pm-actions"><button type="button" class="btn-primary" id="etabs-plan-upload-btn">ذخیره پلان در پرونده پروژه</button><button type="button" class="btn-ghost" id="etabs-automap-layers">تشخیص خودکار نقش لایهها</button></div>
         <p id="etabs-plan-upload-status" class="pm-hint" aria-live="polite"></p>
-        <div id="etabs-plan-files"></div>\n
+        <div id="etabs-plan-files"></div>
+        <div id="etabs-plan-preview" style="margin-top:12px"></div>
       </div>
       <div class="control-card" style="margin-top:14px;background:var(--surface-2)">
         <h4>مدل سه‌بعدی سازه در محیط چک‌لیست</h4>
@@ -1253,7 +1257,7 @@ header.site-banner img{background:#193656!important}
       <p class="pm-hint">پیش‌نمایش وب برای کنترل هندسه و لایه‌هاست. ساخت EDB واقعی از DXF در برنامه کمکی ویندوز انجام می‌شود: تیرها از خطوط لایه تیر، ستون‌ها از حلقه‌های بسته لایه ستون، دیوارها از خطوط لایه دیوار/برشی و دال‌ها از حلقه‌های بسته لایه سقف ساخته می‌شوند. این خروجی پیش‌نویس هندسی است؛ بازشوها، پله، بارگذاری، دیافراگم، ترکیب‌بار و تحلیل خودکار هنوز تکمیل نشده‌اند و کنترل مهندس محاسب الزامی است.</p>
       <div class="control-card" style="margin-top:14px">
         <h3>برنامه کمکی ویندوز | ETABS 20</h3>
-        <p class="pm-hint">نسخه به‌روزشده پل ویندوزی، هندسه DXF و نقش لایه‌های دسته‌بندی‌شده را از بسته JSON می‌خواند و در ETABS 20 تیرها، ستون‌های قابل استخراج از حلقه‌های بسته، دیوارها/دیوارهای برشی و دال‌های قابل استخراج از حلقه‌های بسته را می‌سازد. بازشو، پله، بارگذاری، ترکیب‌بار و تحلیل خودکار هنوز فعال نیست.</p>
+        <p class="pm-hint">نسخه به‌روزشده پل ویندوزی، بسته JSON را می‌خواند و اگر بخش <b>structuralModel</b> در آن باشد، دقیقاً همان مدل سه‌بعدی این صفحه را در ETABS 20 می‌سازد: همان مختصات، تراز طبقات، ستون‌های حلقه‌ای، تیرها، دیوارها/دیوارهای برشی، دال‌ها، پله‌ها و پنت‌هاوس با همان مقاطع. اگر این بخش موجود نباشد، روش قدیمی خواندن مستقیم DXF به کار می‌رود. بازشو، بارگذاری، ترکیب‌بار و تحلیل خودکار هنوز فعال نیست و کنترل مهندس محاسب الزامی است.</p>
         <p><a href="https://github.com/K2518/K/tree/main/etabs20-bridge" target="_blank" rel="noopener">مشاهده فایل‌های برنامه کمکی ETABS 20</a> · <a href="https://github.com/K2518/K/blob/main/etabs20-bridge/README.md" target="_blank" rel="noopener">راهنمای نصب و اجرا</a></p>
       </div>
     </div>
@@ -6636,7 +6640,7 @@ header.site-banner img{background:#193656!important}
   function intlRenderCatalog(){const p=intlProfile();const c=state.regulatoryCatalog.find(x=>x.code===p.country);document.getElementById('intl-catalog-list').innerHTML=c&&c.standards.length?c.standards.map(x=>'<div class="intl-standard-row"><div><strong>'+intlEsc(x.name)+'</strong><small>'+(x.edition?'ویرایش: '+intlEsc(x.edition):'ویرایش باید توسط مدیر/مهندس بررسی شود')+' · '+(x.status==='verified'?'ویرایش/ابلاغ بررسی‌شده؛ نه تأیید محاسبات':'نیازمند بررسی')+(x.verificationNote?' · '+intlEsc(x.verificationNote):'')+'</small></div><span>📘</span></div>').join(''):'<p class="meta">هنوز استانداردی ثبت نشده است.</p>';intlRenderHomeControls();intlRenderHomeCatalog();}
   function intlApplyLanguage(){const p=intlProfile(),d=INTL_UI[p.language]||INTL_UI.en;document.documentElement.lang=p.language;document.documentElement.dir=['fa','ar'].includes(p.language)?'rtl':'ltr';document.body.style.direction=['fa','ar'].includes(p.language)?'rtl':'ltr';const navLabels={fa:['داشبورد اصلی','مدیریت پروژه','پایش فنی و چک‌لیست','گزارش‌های روزانه','منابع و آیین‌نامه‌ها'],en:['Main dashboard','Project management','Technical checklist','Daily reports','Sources & codes'],zh:['主仪表板','项目管理','技术检查清单','每日报告','资源与规范'],ja:['メインダッシュボード','プロジェクト管理','技術チェックリスト','日報','資料・基準'],de:['Hauptübersicht','Projektverwaltung','Technische Checkliste','Tagesberichte','Quellen & Normen'],fr:['Tableau de bord','Gestion de projet','Liste de contrôle technique','Rapports quotidiens','Sources et normes'],ar:['لوحة التحكم الرئيسية','إدارة المشاريع','قائمة التحقق الفنية','التقارير اليومية','المصادر والأكواد'],tr:['Ana panel','Proje yönetimi','Teknik kontrol listesi','Günlük raporlar','Kaynaklar ve standartlar'],nl:['Hoofddashboard','Projectbeheer','Technische checklist','Dagrapporten','Bronnen en normen'],es:['Panel principal','Gestión de proyectos','Lista técnica','Informes diarios','Fuentes y normas']};document.querySelectorAll('.app-sidebar .sidebar-links:first-of-type a').forEach((a,i)=>{const label=(navLabels[p.language]||navLabels.en)[i];if(label){const ico=a.querySelector('.side-ico');a.textContent='';if(ico)a.appendChild(ico);a.appendChild(document.createTextNode(label));}});const map={ 'intl-title':'title','intl-subtitle':'subtitle','lbl-country':'country','lbl-language':'language','lbl-standard':'standard','lbl-edition':'edition','lbl-discipline':'discipline','lbl-source':'source','intl-save':'save','intl-add-country':'addCountry','intl-add-standard':'addStandard','intl-catalog-title':'catalog','intl-back':'back','intl-disclaimer':'disclaimer'};Object.keys(map).forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=d[map[id]];});const home={fa:['کشور و آیین‌نامه‌های مهندسی','کشور پروژه را انتخاب کن تا استانداردهای ساختمانی و سازه‌ای آن را ببینی.','انتخاب کشور','زبان رابط','فهرست آیین‌نامه‌ها و استانداردها','مدیریت آیین‌نامه‌ها ←','نسخه و اصلاحیه قابل اجرا باید از مرجع رسمی کشور مربوطه کنترل شود. این فهرست اولیه است و به‌تنهایی تأییدکننده انطباق پروژه نیست.'],en:['Countries & engineering codes','Choose a project country to view its building and structural standards.','Country','Interface language','Codes and standards list','Manage standards →','Verify applicable editions and amendments with the relevant official authority. This starter list does not certify project compliance.'],zh:['国家与工程规范','选择项目国家以查看其建筑和结构标准。','国家','界面语言','规范与标准列表','管理规范 →','请向相关官方机构核实适用版本和修订内容。此初始列表不代表项目合规认证。'],ja:['国別の建築・構造基準','国を選択して建築・構造基準を表示します。','国','表示言語','基準・規格一覧','基準を管理 →','適用版と改訂は公式機関で確認してください。この一覧は適合性を証明するものではありません。'],de:['Länder und technische Normen','Wählen Sie das Projektland, um Bau- und Tragwerksnormen anzuzeigen.','Land','Oberflächensprache','Normenliste','Normen verwalten →','Gültige Ausgaben und Änderungen bei der zuständigen Behörde prüfen. Diese Startliste bestätigt keine Projektkonformität.'],fr:['Pays et normes de construction','Choisissez le pays du projet pour afficher les normes du bâtiment et des structures.','Pays','Langue de l’interface','Liste des codes et normes','Gérer les normes →','Vérifiez les éditions et amendements auprès de l’autorité officielle. Cette liste initiale ne certifie pas la conformité.'],ar:['الدول والأكواد الهندسية','اختر دولة المشروع لعرض معايير البناء والهياكل الخاصة بها.','الدولة','لغة الواجهة','قائمة الأكواد والمعايير','إدارة المعايير ←','تحقق من الإصدارات والتعديلات لدى الجهة الرسمية. هذه القائمة الأولية لا تثبت مطابقة المشروع.'],tr:['Ülkeler ve mühendislik standartları','Yapı ve taşıyıcı sistem standartlarını görmek için ülkeyi seçin.','Ülke','Arayüz dili','Yönetmelik ve standart listesi','Standartları yönet →','Geçerli baskı ve değişiklikleri resmî kurumdan doğrulayın. Bu başlangıç listesi uygunluğu belgelemez.'],nl:['Landen en bouwnormen','Kies het projectland om bouw- en constructienormen te bekijken.','Land','Interfacetaal','Lijst met codes en normen','Normen beheren →','Controleer geldige edities en wijzigingen bij de officiële instantie. Deze startlijst bevestigt geen naleving.'],es:['Países y normas de ingeniería','Seleccione el país del proyecto para ver sus normas de edificación y estructuras.','País','Idioma de interfaz','Lista de códigos y normas','Gestionar normas →','Verifique las ediciones y modificaciones con la autoridad oficial. Esta lista inicial no certifica el cumplimiento.']}[p.language]||['Countries & engineering codes','Choose a project country to view its building and structural standards.','Country','Interface language','Codes and standards list','Manage standards →','Verify applicable editions and amendments with the relevant official authority.'];['intl-home-title','intl-home-subtitle','intl-home-country-label','intl-home-language-label','intl-home-list-title','intl-home-manage','intl-home-note'].forEach((id,i)=>{const el=document.getElementById(id);if(el)el.textContent=home[i];});if(typeof intlRenderHomeControls==='function')intlRenderHomeControls();}
   function intlInit(){intlCatalog();intlProfile();intlRenderCountries();intlRenderLanguages();intlRenderStandards();intlRenderCatalog();intlApplyLanguage();}
-  document.getElementById('intl-country').addEventListener('change',e=>{const p=intlProfile();p.country=e.target.value;const c=state.regulatoryCatalog.find(x=>x.code===p.country);p.language=c.lang||'en';p.standard=(c.standards[0]||{}).id||'custom';p.edition='';p.source='';intlRenderLanguages();intlRenderStandards();intlRenderCatalog();intlApplyLanguage();if(typeof complianceRender==='function')complianceRender();saveState();});
+  document.getElementById('intl-country').addEventListener('change',e=>{const p=intlProfile();p.country=e.target.value;const c=state.regulatoryCatalog.find(x=>x.code===p.country);p.language=c.lang||'en';p.standard=(c.standards[0]||{}).id||'custom';p.edition='';p.source='';intlRenderLanguages();intlRenderStandards();intlRenderCatalog();intlApplyLanguage();});
   document.getElementById('intl-language').addEventListener('change',e=>{intlProfile().language=e.target.value;intlApplyLanguage();saveState();});
   document.getElementById('intl-standard').addEventListener('change',e=>{const p=intlProfile();p.standard=e.target.value;const c=state.regulatoryCatalog.find(x=>x.code===p.country);const st=(c.standards||[]).find(x=>x.id===p.standard);p.edition=st?.edition||'';p.source=st?.source||'';document.getElementById('intl-edition').value=p.edition;document.getElementById('intl-source').value=p.source;});
   document.getElementById('intl-save').addEventListener('click',()=>{const p=intlProfile();p.country=document.getElementById('intl-country').value;p.language=document.getElementById('intl-language').value;p.standard=document.getElementById('intl-standard').value;p.edition=document.getElementById('intl-edition').value.trim();p.discipline=document.getElementById('intl-discipline').value;p.source=document.getElementById('intl-source').value.trim();if(p.source&&!/^https?:\/\//i.test(p.source)){alert('لینک منبع باید با https:// یا http:// شروع شود.');return;}const c=state.regulatoryCatalog.find(x=>x.code===p.country);const st=c?.standards.find(x=>x.id===p.standard);if(st)Object.assign(st,{edition:p.edition,discipline:p.discipline,source:p.source});saveState();intlApplyLanguage();const d=INTL_UI[p.language]||INTL_UI.en;document.getElementById('intl-status').textContent=d.saved+' · '+c.name+' · '+(st?.name||'آیین‌نامه سفارشی');intlRenderCatalog();});
@@ -6733,20 +6737,10 @@ header.site-banner img{background:#193656!important}
       if(s!==null&&allow!==null&&Math.abs(s)>allow)add('error','کنترل مقدماتی نشست','|نشست| '+Math.abs(s)+' mm > حد مجاز '+allow+' mm','نشست محاسبه‌شده از حد مجاز ثبت‌شده بیشتر است.','مدل نشست، نوع نشست، مدت زمان و حد مجاز مصوب پروژه را بازبینی کنید.');
           }
     const code=state.compliance.standards?.[key]||{}, country=(state.regulatoryProfile||{}).country||'IR';
-    const catalog=(state.regulatoryCatalog||[]).find(c=>c.code===country), standards=(catalog?.standards||[]);
-    const mappedIds=COMPLIANCE_CODE_MAP[country]?.[key]||[];
-    const applicableCodes=mappedIds.map(id=>standards.find(x=>x.id===id)).filter(Boolean);
-    const standard=standards.find(x=>x.id===code.standard)||applicableCodes[0]||null;
-    const effectiveEdition=code.edition||standard?.edition||''; const effectiveSource=code.source||standard?.source||''; const refReady=!!(standard&&String(effectiveEdition).trim()&&String(effectiveSource).startsWith('https://'));
+    const catalog=(state.regulatoryCatalog||[]).find(c=>c.code===country), standard=(catalog?.standards||[]).find(x=>x.id===code.standard);
+    const effectiveEdition=code.edition||standard?.edition||''; const effectiveSource=code.source||standard?.source||''; const refReady=!!(standard&&String(effectiveEdition).trim()&&/^https?:\/\//i.test(String(effectiveSource)));
     const hasErrors=findings.some(x=>x.level==='error');
-    let scopeRefs=[];
-    if(country==='IR') scopeRefs=COMPLIANCE_SCOPE_REFERENCES[key]||[];
-    else if(applicableCodes.length){
-      const scopeByModule={concrete:'مصالح، طراحی و جزئیات اعضای بتن‌آرمه',steel:'مصالح، پایداری، طراحی و اتصالات فولادی',loads:'بارهای مرده، زنده، باد، برف و زلزله',geotech:'شناسایی زمین، پی، نشست و سازه نگهبان',execution:'کنترل کیفیت، اجرا، بازرسی و ایمنی'};
-      scopeRefs=applicableCodes.map(x=>x.name+' — دامنه کاربرد: '+(scopeByModule[key]||'کنترل‌های مرتبط'));
-    } else scopeRefs=['برای این حوزه، مرجع مشخصی در کاتالوگ کشور ثبت نشده است.'];
-    const allRefsReady=applicableCodes.length>0&&applicableCodes.every(x=>!!(x.edition&&String(x.source||'').startsWith('https://')));
-    return {findings,missing,refReady:refReady||allRefsReady,scopeRefs,applicableCodes,standardName:standard?.name||'آیین‌نامه سفارشی/ثبت‌نشده',verificationNote:standard?.verificationNote||'',edition:code.edition||standard?.edition||'',source:code.source||standard?.source||'',status:hasErrors?'conflict':'review_required'};
+    return {findings,missing,refReady,scopeRefs:COMPLIANCE_SCOPE_REFERENCES[key]||[],standardName:standard?.name||'آیین‌نامه سفارشی/ثبت‌نشده',verificationNote:standard?.verificationNote||'',edition:code.edition||standard?.edition||'',source:code.source||standard?.source||'',status:hasErrors?'conflict':'review_required'};
   }
   function complianceRefText(moduleKey){
     const p=state.regulatoryProfile||{}, country=p.country||'—';
@@ -6792,8 +6786,7 @@ header.site-banner img{background:#193656!important}
     const status=evaluation.status==='conflict'?'مغایرت در داده‌ها / ظرفیت گزارش‌شده':(evaluation.missing.length?'نیازمند تکمیل اطلاعات':'نیازمند بررسی بندها و محاسبات آیین‌نامه‌ای');
     const missingHtml=evaluation.missing.length?'<h4>اطلاعات ثبت‌نشده</h4><ul>'+evaluation.missing.map(x=>'<li>'+intlEsc(x)+'</li>').join('')+'</ul>':'<p>فیلدهای اطلاعاتی این فرم تکمیل شده‌اند.</p>';
     const findingsHtml=evaluation.findings.length?'<h4>موارد شناسایی‌شده</h4>'+evaluation.findings.map(x=>'<div class="compliance-finding"><b>'+intlEsc(x.title)+'</b><p>مقدار: '+intlEsc(x.actual)+'</p><p>'+intlEsc(x.reason)+'</p><p>اقدام پیشنهادی: '+intlEsc(x.action)+'</p><small>نوع: کنترل مقدماتی داده/ظرفیت؛ شماره بند آیین‌نامه از این نتیجه استنباط نشده است.</small></div>').join(''):'<p>در کنترل‌های مقدماتیِ قابل محاسبه با داده‌های فعلی، تناقض عددی آشکاری شناسایی نشد.</p>';
-    const activeCodesHtml=(evaluation.applicableCodes||[]).length?'<p><b>مراجع فعال این حوزه بر اساس کشور انتخاب‌شده:</b></p><ul>'+evaluation.applicableCodes.map(x=>'<li>'+intlEsc(x.name)+' · '+intlEsc(x.edition||'ویرایش نیازمند بررسی')+' · '+(x.status==='verified'?'وضعیت کاتالوگ: بررسی‌شده':'وضعیت کاتالوگ: نیازمند راستی‌آزمایی')+'</li>').join('')+'</ul>':'<p><b>مراجع فعال:</b> برای این حوزه هنوز مرجع متناسب با کشور در کاتالوگ ثبت نشده است.</p>';
-    results.innerHTML='<div class="compliance-result"><strong>'+mod.title+'</strong><span class="compliance-status">'+status+'</span><p><b>مرجع انتخابی:</b> '+intlEsc(evaluation.standardName)+' · '+intlEsc(evaluation.edition||'ویرایش نامشخص')+'</p>'+activeCodesHtml+'<p><b>فصل‌ها و دامنه‌های مرتبط:</b></p><ul>'+evaluation.scopeRefs.map(x=>'<li>'+intlEsc(x)+'</li>').join('')+'</ul>'+missingHtml+findingsHtml+'<hr><p><b>وضعیت استناد آیین‌نامه‌ای:</b> '+(evaluation.refReady?'ویرایش و لینک منبع ثبت شده‌اند؛ اصالت و جاری‌بودن آن‌ها هنوز باید با مرجع رسمی کنترل شود.':'ویرایش دقیق و/یا لینک رسمی این حوزه ثبت نشده است.')+'</p>'+(evaluation.verificationNote?'<p><b>یادداشت منبع:</b> '+intlEsc(evaluation.verificationNote)+'</p>':'')+'<p><b>شماره بند و متن دقیق:</b> هنوز به قاعده مستندِ قابل‌ردیابی برای همین کشور و ویرایش متصل نشده؛ بنابراین عمداً شماره بند یا متن ساختگی درج نمی‌شود.</p><p><b>نتیجه:</b> '+(evaluation.findings.length?'یک یا چند ناسازگاری مقدماتی در داده‌ها/ظرفیت‌های واردشده وجود دارد.':'عدم کشف تناقض مقدماتی، به معنی انطباق آیین‌نامه‌ای نیست.')+'</p></div>';
+    results.innerHTML='<div class="compliance-result"><strong>'+mod.title+'</strong><span class="compliance-status">'+status+'</span><p><b>مرجع انتخابی:</b> '+intlEsc(evaluation.standardName)+' · '+intlEsc(evaluation.edition||'ویرایش نامشخص')+'</p><p><b>فصل‌ها و دامنه‌های مرتبط بررسی‌شده:</b></p><ul>'+evaluation.scopeRefs.map(x=>'<li>'+intlEsc(x)+'</li>').join('')+'</ul>'+missingHtml+findingsHtml+'<hr><p><b>وضعیت استناد آیین‌نامه‌ای:</b> '+(evaluation.refReady?'ویرایش و لینک منبع ثبت شده‌اند؛ اصالت و جاری‌بودن آن‌ها هنوز باید با مرجع رسمی کنترل شود.':'ویرایش دقیق و/یا لینک رسمی این حوزه ثبت نشده است.')+'</p>'+(evaluation.verificationNote?'<p><b>یادداشت منبع:</b> '+intlEsc(evaluation.verificationNote)+'</p>':'')+'<p><b>شماره بند و متن دقیق:</b> هنوز به قاعده مستندِ قابل‌ردیابی برای همین کشور و ویرایش متصل نشده؛ بنابراین عمداً شماره بند یا متن ساختگی درج نمی‌شود.</p><p><b>نتیجه:</b> '+(evaluation.findings.length?'یک یا چند ناسازگاری مقدماتی در داده‌ها/ظرفیت‌های واردشده وجود دارد.':'عدم کشف تناقض مقدماتی، به معنی انطباق آیین‌نامه‌ای نیست.')+'</p></div>';
     if(last && last.updatedAt) results.innerHTML+='<p class="meta">آخرین ثبت: '+new Date(last.updatedAt).toLocaleString('fa-IR')+'</p>';
   }
   function complianceCollect(){
@@ -6841,6 +6834,7 @@ header.site-banner img{background:#193656!important}
     if(!state.etabsModel || typeof state.etabsModel!=='object') state.etabsModel={codes:{},inputs:{},planFiles:[],updatedAt:null};
     if(!state.etabsModel.codes)state.etabsModel.codes={};
     if(!state.etabsModel.inputs)state.etabsModel.inputs={};
+    if(typeof etabsEnsureSettings==='function')etabsEnsureSettings();
   }
   function etabsCodeOptions(discipline,country){
     const standards=(state.regulatoryCatalog||[]).find(c=>c.code===country)?.standards||[];
@@ -6850,6 +6844,7 @@ header.site-banner img{background:#193656!important}
   }
   function etabsRender(){
     etabsProfileInit();
+    if(typeof etabsApplySettingsToDom==='function')etabsApplySettingsToDom();
     const profile=intlProfile(),country=profile.country||'IR';
     const countryMeta=(state.regulatoryCatalog||[]).find(c=>c.code===country)||{};
     const summary=document.getElementById('etabs-code-summary');
@@ -6875,6 +6870,7 @@ header.site-banner img{background:#193656!important}
     etabsRenderReadiness();
   }
   function etabsRenderModelPreview(){
+    if(typeof etabsRenderRealModelPreview==='function'&&etabsRenderRealModelPreview())return;
     const host=document.getElementById('etabs-model-preview');if(!host)return;
     const m=state.etabsModel?.modelDraft||{};const activePaths=Array.isArray(state.etabsModel?.activePlanPaths)?state.etabsModel.activePlanPaths:[];const activeFiles=(state.etabsModel?.planFiles||[]).filter(f=>activePaths.includes(f.path)&&f.role!=='site');const hasActivePlans=activeFiles.length>0;
     const stories=Math.max(1,Math.min(30,Number(m.stories||state.etabsModel?.inputs?.stories||5)));
@@ -6910,6 +6906,15 @@ header.site-banner img{background:#193656!important}
     etabsProfileInit();
     document.querySelectorAll('[data-etabs-code]').forEach(el=>{const d=el.dataset.etabsCode,edition=document.querySelector('[data-etabs-edition="'+d+'"]'),source=document.querySelector('[data-etabs-source="'+d+'"]');state.etabsModel.codes[d]={id:el.value,edition:edition?.value.trim()||'',source:source?.value.trim()||''};});
     document.querySelectorAll('[data-etabs-field]').forEach(el=>{state.etabsModel.inputs[el.dataset.etabsField]=el.value.trim();});
+    const draft=state.etabsModel.modelDraft||{};
+    const stories=Math.max(1,Math.min(60,Number(state.etabsModel.inputs.stories)||0));
+    const totalHeight=Number(state.etabsModel.inputs.height)||0;
+    if(stories) draft.stories=stories;
+    if(stories&&totalHeight>0) draft.typicalStoryHeight=Math.round((totalHeight/stories)*100)/100;
+    draft.totalHeight=totalHeight||Number(draft.totalHeight)||0;
+    draft.planBased=true;
+    draft.membersNotice='تعداد طبقات و ارتفاع طبقه از اطلاعات اختصاصی ثبتشده در پروژه خوانده میشود؛ اعضا از پلان بارگذاریشده استخراج میشوند.';
+    state.etabsModel.modelDraft=draft;
     state.etabsModel.updatedAt=new Date().toISOString();
   }
   function etabsBuildPackage(){
@@ -6917,13 +6922,46 @@ header.site-banner img{background:#193656!important}
     const profile=intlProfile(),country=(state.regulatoryCatalog||[]).find(c=>c.code===profile.country)||{};
     const codes={};
     Object.entries(state.etabsModel.codes).forEach(([d,c])=>{const meta=(country.standards||[]).find(x=>x.id===c.id)||{};codes[d]={...c,name:meta.name||c.id,verificationStatus:c.edition&&c.source?'منبع و ویرایش ثبت شده؛ اعتبارسنجی رسمی لازم است':'نیازمند تکمیل و تأیید ویرایش/منبع'};});
-    return {schema:'javdan-etabs-input-package-v1',project:{name:state.project||'',client:state.client||'',country:profile.country,language:profile.language,governingStandard:profile.standard,governingEdition:profile.edition,governingSource:profile.source},codes,inputs:state.etabsModel.inputs,modelDraft:state.etabsModel.modelDraft||null,planFiles:state.etabsModel.planFiles||[],activePlanPaths:state.etabsModel.activePlanPaths||[],planGeometries:state.etabsModel.planGeometries||{},planLayerRoles:state.etabsModel.planLayerRoles||{},planUnits:state.etabsModel.planUnits||'m',createdAt:new Date().toISOString(),limitations:['این بسته فایل EDB نیست و مستقیماً جایگزین مدل ETABS نمی‌شود.','پارامترهای خطر لرزه‌ای، باد، برف، خاک و بارهای اختصاصی باید از مرجع رسمی و مدارک پروژه تأیید شوند.','ترکیب‌بارها و تنظیمات خودکار باید با نسخه ETABS و کد انتخابی تطبیق داده شوند.','مدل نهایی باید توسط مهندس محاسب کنترل و تأیید شود.']};
+    const activePaths=Array.isArray(state.etabsModel.activePlanPaths)?state.etabsModel.activePlanPaths:[];
+    const effectiveRoles={};activePaths.forEach(path=>{effectiveRoles[path]=etabsEffectiveLayerRoles(path);});
+    return {schema:'javdan-etabs-input-package-v1',project:{name:state.project||'',client:state.client||'',country:profile.country,language:profile.language,governingStandard:profile.standard,governingEdition:profile.edition,governingSource:profile.source},codes,inputs:state.etabsModel.inputs,modelDraft:state.etabsModel.modelDraft||null,planFiles:state.etabsModel.planFiles||[],activePlanPaths:activePaths,planGeometries:state.etabsModel.planGeometries||{},planLayerRoles:state.etabsModel.planLayerRoles||{},planEffectiveLayerRoles:effectiveRoles,autoModeling:{enabled:document.getElementById('etabs-auto-model')?.checked!==false,version:'javdan-dxf-dwg-fastpath-1',cadFormats:['DXF','DWG']},planUnits:state.etabsModel.planUnits||'m',structuralModel:etabsBuildStructuralModelExport(),createdAt:new Date().toISOString(),limitations:['این بسته فایل EDB نیست و مستقیماً جایگزین مدل ETABS نمی‌شود.','پارامترهای خطر لرزه‌ای، باد، برف، خاک و بارهای اختصاصی باید از مرجع رسمی و مدارک پروژه تأیید شوند.','ترکیب‌بارها و تنظیمات خودکار باید با نسخه ETABS و کد انتخابی تطبیق داده شوند.','فایل DWG توسط برنامه کمکی و با مبدل نصبشده محلی به DXF تبدیل میشود؛ مرورگر نمیتواند DWG باینری را مستقیم بخواند.','مدل نهایی باید توسط مهندس محاسب کنترل و تأیید شود.']};
   }
   function etabsRenderReadiness(){
     const host=document.getElementById('etabs-readiness');if(!host)return;
     const vals=state.etabsModel?.inputs||{},missing=ETABS_PROFILE_FIELDS.filter(([k])=>String(vals[k]??'').trim()==='');
     const codes=state.etabsModel?.codes||{},codeMissing=Object.entries(codes).filter(([,v])=>!v.id||!v.edition||!v.source);
     host.innerHTML='<p><b>اطلاعات اختصاصی ثبت‌نشده:</b> '+missing.length.toLocaleString('fa-IR')+' مورد از '+ETABS_PROFILE_FIELDS.length.toLocaleString('fa-IR')+'</p><ul>'+missing.map(([k,l])=>'<li>'+intlEsc(l)+'</li>').join('')+'</ul><p><b>کدهای نیازمند تکمیل ویرایش یا منبع:</b> '+codeMissing.length.toLocaleString('fa-IR')+' حوزه از ۴ حوزه</p><p class="pm-hint">وضعیت فعلی: '+(missing.length||codeMissing.length?'اطلاعات برای مدل نهایی کامل نیست؛ موارد بالا را تکمیل کنید.':'اطلاعات فرم تکمیل شده؛ صحت و کفایت فنی و انطباق رسمی همچنان باید کنترل شود.')+'</p>';
+  }
+  function etabsAutoRole(layer){
+    const s=String(layer||'').toLowerCase();
+    if(etabsNonStructuralLayer(layer)) return 'ignore';
+    if(/shear|برشی/.test(s)) return 'shearwall';
+    if(/(^|[^a-z])(col|cols|column|columns)([^a-z]|$)|col[-_ ]?\d|\bc\d+\b|ستون/.test(s)) return 'column';
+    if(/(^|[^a-z])(beam|beams|girder|girders|joist|joists)([^a-z]|$)|beam[-_ ]?\d|\bb\d+\b|تیر/.test(s)) return 'beam';
+    if(/(^|[^a-z])(slab|slabs|floor|deck)([^a-z]|$)|سقف|دال/.test(s)) return 'slab';
+    if(/stair|step|riser|tread|پله|راه.?پله/.test(s)) return 'stair';
+    if(/opening|door|window|بازشو|در|پنجره/.test(s)) return 'opening';
+    if(/penthouse|pent[-_ ]?house|pent|پنت.?هاوس|پنت/.test(s)) return 'penthouse';
+    if(/(^|[^a-z])(wall|walls|partition|masonry|curtain)([^a-z]|$)|دیوار|تیغه|جداره/.test(s)) return 'wall';
+    return 'ignore';
+  }
+  function etabsInferPlanMeta(name,fallbackRole,fallbackFloor){
+    const norm=String(name||'').replace(/[۰-۹]/g,d=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).toLowerCase();
+    let role=fallbackRole||'floor',floor=Math.max(1,Math.min(30,Number(fallbackFloor)||1));
+    if(/roof|بام|روف|پشت.?بام|penthouse|پنت.?هاوس/.test(norm)) role='roof';
+    else if(/site|سایت|پلاک|site.?plan/.test(norm)) role='site';
+    const match=norm.match(/(?:طبقه|فلو?ر|story|storey|floor|level|لول)\D{0,4}(\d{1,2})/)||norm.match(/(?:^|[\s_-])[sf](\d{1,2})(?:$|[\s_.-])/);
+    if(match) floor=Math.max(1,Math.min(30,Number(match[1])));
+    return {role:role,floor:floor};
+  }
+  function etabsNonStructuralLayer(layer){
+    const s=String(layer||'').toLowerCase();
+    return /rabar|rebar|reinforc|میلگرد|آرماتور|text|dimension|(^|[^a-z])dim([^a-z]|$)|axis|axes|hatch|marker|section|detail|annotation|grid/i.test(s);
+  }
+  function etabsEffectiveLayerRoles(path){
+    const g=state.etabsModel?.planGeometries?.[path],manual=state.etabsModel?.planLayerRoles?.[path]||{},out={};
+    Object.keys(g?.layerCounts||{}).forEach(layer=>{const chosen=manual[layer];out[layer]=etabsNonStructuralLayer(layer)?'ignore':((chosen&&chosen!=='auto')?chosen:etabsAutoRole(layer));});
+    return out;
   }
   function etabsParseDxfText(source){
     const raw=String(source||'').replace(/\r\n?/g,'\n').split('\n'),pairs=[];
@@ -6938,11 +6976,12 @@ header.site-banner img{background:#193656!important}
       if(c===10||c===20||c===30||c===11||c===21||c===31||c===40||c===41||c===42||c===43||c===50||c===51||c===70||c===71||c===72||c===73||c===74||c===210||c===220||c===230) (record.values[c]??=[]).push(Number(v));
       if(c===1)record.values.text=v;
     }flush();
-    const blocks=new Map(sections.BLOCKS.map(b=>[b.name,b.entities])),segments=[],stairSegments=[],stairLayers={},penthouseSegments=[],penthouseLayers={},entityCounts={},layerCounts={};
+    const blocks=new Map(sections.BLOCKS.map(b=>[b.name,b.entities])),segments=[],loops=[],stairSegments=[],stairLayers={},penthouseSegments=[],penthouseLayers={},entityCounts={},layerCounts={};
     const num=(e,c,i=0,d=0)=>Number(e.values[c]?.[i]??d),pairPoint=(e,c=10)=>[num(e,c),num(e,c+10)];
     const add=(a,b,layer,type)=>{if(a&&b&&a.every(Number.isFinite)&&b.every(Number.isFinite)&&Math.hypot(a[0]-b[0],a[1]-b[1])>1e-9){const item={a,b,layer:layer||'0',type};segments.push(item);layerCounts[layer||'0']=(layerCounts[layer||'0']||0)+1;if(/stair|stairs|step|riser|tread|پله|راه.?پله|پلکان/i.test(layer||'')){stairSegments.push(item);stairLayers[layer||'0']=(stairLayers[layer||'0']||0)+1;}if(/penthouse|pent[-_ ]?house|pent|پنت.?هاوس|پنت/i.test(layer||'')){penthouseSegments.push(item);penthouseLayers[layer||'0']=(penthouseLayers[layer||'0']||0)+1;}}};
     const arc=(cx,cy,r,a0,a1,layer,type='ARC')=>{let span=a1-a0;while(span<=0)span+=Math.PI*2;const n=Math.max(8,Math.min(180,Math.ceil(span/(Math.PI/24))));let prev=[cx+r*Math.cos(a0),cy+r*Math.sin(a0)];for(let i=1;i<=n;i++){const t=a0+span*i/n,p=[cx+r*Math.cos(t),cy+r*Math.sin(t)];add(prev,p,layer,type);prev=p;}};
-    const bulgePolyline=(pts,closed,layer)=>{if(pts.length<2)return;const n=pts.length,limit=closed?n:n-1;for(let i=0;i<limit;i++){const p=pts[i],q=pts[(i+1)%n],bulge=Number(p[2]||0);if(Math.abs(bulge)<1e-9){add(p,q,layer,'POLYLINE');continue;}const dx=q[0]-p[0],dy=q[1]-p[1],chord=Math.hypot(dx,dy),theta=4*Math.atan(bulge),radius=chord/(2*Math.sin(Math.abs(theta)/2)),mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2,offset=chord/(2*Math.tan(theta/2)),cx=mx-dy/chord*offset,cy=my+dx/chord*offset,a0=Math.atan2(p[1]-cy,p[0]-cx);arc(cx,cy,radius,a0,a0+theta,layer,'BULGE');}};
+    const addLoop=(points,layer,type)=>{if(!Array.isArray(points)||points.length<3)return;const poly=points.map(p=>[Number(p[0]),Number(p[1])]).filter(p=>p.every(Number.isFinite));if(poly.length<3)return;let area=0;for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length];area+=a[0]*b[1]-b[0]*a[1];}area=Math.abs(area)/2;if(area>1e-9)loops.push({layer:layer||'0',points:poly,area:area,type:type||'POLYLINE'});};
+    const bulgePolyline=(pts,closed,layer)=>{if(pts.length<2)return;const n=pts.length,limit=closed?n:n-1;for(let i=0;i<limit;i++){const p=pts[i],q=pts[(i+1)%n],bulge=Number(p[2]||0);if(Math.abs(bulge)<1e-9){add(p,q,layer,'POLYLINE');continue;}const dx=q[0]-p[0],dy=q[1]-p[1],chord=Math.hypot(dx,dy),theta=4*Math.atan(bulge),radius=chord/(2*Math.sin(Math.abs(theta)/2)),mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2,offset=chord/(2*Math.tan(theta/2)),cx=mx-dy/chord*offset,cy=my+dx/chord*offset,a0=Math.atan2(p[1]-cy,p[0]-cx);arc(cx,cy,radius,a0,a0+theta,layer,'BULGE');}if(closed)addLoop(pts,layer,'POLYLINE');};
     const getVerts=e=>{const out=[];let cur=null;for(const [c,v] of e.pairs){if(c===10){if(cur)out.push(cur);cur=[Number(v),0,0];}else if(c===20&&cur)cur[1]=Number(v);else if(c===42&&cur)cur[2]=Number(v);}if(cur)out.push(cur);return out;};
     const transform=(p,t)=>{const x=p[0]*t.sx,y=p[1]*t.sy,a=t.rot*Math.PI/180;return [t.x+x*Math.cos(a)-y*Math.sin(a),t.y+x*Math.sin(a)+y*Math.cos(a)];};
     const walk=(entities,t={x:0,y:0,sx:1,sy:1,rot:0},depth=0,stack=[])=>{
@@ -6951,113 +6990,43 @@ header.site-banner img{background:#193656!important}
         if(type==='LINE'){add(transform(pairPoint(e,10),t),transform(pairPoint(e,11),t),layer,type);}
         else if(type==='LWPOLYLINE'){const pts=getVerts(e).map(p=>{const q=transform(p,t);return [q[0],q[1],p[2]];});bulgePolyline(pts,(num(e,70)&1)===1,layer);}
         else if(type==='POLYLINE'){const pts=[];for(let j=idx+1;j<entities.length&&entities[j].type==='VERTEX';j++){const v=entities[j];pts.push([num(v,10),num(v,20),num(v,42)]);idx=j;}const tr=pts.map(p=>{const q=transform(p,t);return [q[0],q[1],p[2]];});bulgePolyline(tr,(num(e,70)&1)===1,layer);}
-        else if(type==='CIRCLE'||type==='ARC'){const c=transform(pairPoint(e,10),t),r=num(e,40)*Math.max(Math.abs(t.sx),Math.abs(t.sy)),a0=type==='ARC'?num(e,50)*Math.PI/180:0,a1=type==='ARC'?num(e,51)*Math.PI/180:Math.PI*2;arc(c[0],c[1],r,a0,a1,layer,type);}
+        else if(type==='CIRCLE'||type==='ARC'){const c=transform(pairPoint(e,10),t),r=num(e,40)*Math.max(Math.abs(t.sx),Math.abs(t.sy)),a0=type==='ARC'?num(e,50)*Math.PI/180:0,a1=type==='ARC'?num(e,51)*Math.PI/180:Math.PI*2;arc(c[0],c[1],r,a0,a1,layer,type);if(type==='CIRCLE'){const ring=[];for(let k=0;k<32;k++){const a=Math.PI*2*k/32;ring.push([c[0]+r*Math.cos(a),c[1]+r*Math.sin(a)]);}addLoop(ring,layer,type);}}
         else if(type==='ELLIPSE'){const c=pairPoint(e,10),major=pairPoint(e,11),ratio=num(e,40,0,1),start=num(e,41),end=num(e,42,0,Math.PI*2);let span=end-start;if(span<=0)span+=Math.PI*2;const n=Math.max(12,Math.min(180,Math.ceil(span/(Math.PI/36))));let prev=null;for(let k=0;k<=n;k++){const a=start+span*k/n,minor=[-major[1]*ratio,major[0]*ratio],p=[c[0]+major[0]*Math.cos(a)+minor[0]*Math.sin(a),c[1]+major[1]*Math.cos(a)+minor[1]*Math.sin(a)],q=transform(p,t);if(prev)add(prev,q,layer,type);prev=q;}}
         else if(type==='SPLINE'){const xs=e.pairs.filter(p=>p[0]===10).map(p=>Number(p[1])),ys=e.pairs.filter(p=>p[0]===20).map(p=>Number(p[1]));for(let j=1;j<Math.min(xs.length,ys.length);j++)add(transform([xs[j-1],ys[j-1]],t),transform([xs[j],ys[j]],t),layer,type);}
         else if(type==='INSERT'){const name=e.pairs.find(p=>p[0]===2)?.[1],base=blocks.get(name);if(base&&!stack.includes(name)){const ip=transform(pairPoint(e,10),t),rot=num(e,50),sx=num(e,41,0,1)*t.sx,sy=num(e,42,0,1)*t.sy;walk(base,{x:ip[0],y:ip[1],sx,sy,rot:rot+t.rot},depth+1,stack.concat(name));}}
-        else if(type==='SOLID'||type==='TRACE'||type==='3DFACE'){const pts=[];for(let k=0;k<4;k++){const x=e.pairs.find(p=>p[0]===10+k)?.[1],y=e.pairs.find(p=>p[0]===20+k)?.[1];if(x!==undefined&&y!==undefined)pts.push(transform([Number(x),Number(y)],t));}for(let k=1;k<pts.length;k++)add(pts[k-1],pts[k],layer,type);if(pts.length>2)add(pts[pts.length-1],pts[0],layer,type);}
+        else if(type==='SOLID'||type==='TRACE'||type==='3DFACE'){const pts=[];for(let k=0;k<4;k++){const x=e.pairs.find(p=>p[0]===10+k)?.[1],y=e.pairs.find(p=>p[0]===20+k)?.[1];if(x!==undefined&&y!==undefined)pts.push(transform([Number(x),Number(y)],t));}for(let k=1;k<pts.length;k++)add(pts[k-1],pts[k],layer,type);if(pts.length>2)add(pts[pts.length-1],pts[0],layer,type);addLoop(pts,layer,type);}
       }
     };
     walk(sections.ENTITIES);
     const xs=segments.flatMap(s=>[s.a[0],s.b[0]]),ys=segments.flatMap(s=>[s.a[1],s.b[1]]);
-    const maxSegments=50000,kept=segments.slice(0,maxSegments),bounds=kept.length?{minX:Math.min(...kept.flatMap(s=>[s.a[0],s.b[0]])),maxX:Math.max(...kept.flatMap(s=>[s.a[0],s.b[0]])),minY:Math.min(...kept.flatMap(s=>[s.a[1],s.b[1]])),maxY:Math.max(...kept.flatMap(s=>[s.a[1],s.b[1]]))}:null;
-    return {segments:kept.map(s=>[s.a,s.b]),segmentLayers:kept.map(s=>s.layer),stairSegments:stairSegments.slice(0,maxSegments).map(s=>({a:s.a,b:s.b,layer:s.layer,type:s.type})),stairLayers,stairCount:stairSegments.length, penthouseSegments:penthouseSegments.slice(0,maxSegments).map(s=>({a:s.a,b:s.b,layer:s.layer,type:s.type})),penthouseLayers,penthouseCount:penthouseSegments.length,bounds,count:kept.length,totalSegments:segments.length,truncated:segments.length>maxSegments,entityCounts,layerCounts,blockCount:blocks.size,sourceFormat:'DXF',parserVersion:'2.2-penthouse-layer-detection'};
-  }
-  function javdanBuildArchitecturePlan(){
-    const val=(id,fallback)=>{const n=Number(document.getElementById(id)?.value);return Number.isFinite(n)?n:fallback;};
-    const W=Math.max(5,Math.min(40,val('arch-width',11))),H=Math.max(5,Math.min(50,val('arch-depth',16))),beds=Math.max(1,Math.min(4,val('arch-bedrooms',2))),wall=Math.max(.15,Math.min(.4,val('arch-wall',20)/100));
-    const x0=0,y0=0,x1=W,y1=H,mid=W*.5,service=H*.28,bedH=H*.34,rooms=[];
-    const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-    const parts=[];
-    const line=(x1,y1,x2,y2,sw=2)=>parts.push('<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="#111827" stroke-width="'+sw+'" fill="none"/>');
-    const text=(x,y,t,size=.28)=>parts.push('<text x="'+x+'" y="'+y+'" font-size="'+size+'" text-anchor="middle" fill="#111827">'+esc(t)+'</text>');
-    const rect=(x,y,w,h,sw=1.5)=>parts.push('<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="none" stroke="#111827" stroke-width="'+sw+'"/>');
-    // perimeter walls as paired lines
-    const t=wall;rect(t/2,t/2,W-t,H-t,3);rect(t*1.5,t*1.5,W-3*t,H-3*t,1.4);
-    // living / dining zone and private zone
-    line(mid, t, mid, H*.72, 1.8);line(t,H*.72,W-t,H*.72,1.8);
-    line(t,H*.34,mid,H*.34,1.6);
-    // bedroom subdivisions
-    const bedWidth=(W*.5-t*2)/beds;
-    for(let i=1;i<beds;i++)line(mid+i*bedWidth,H*.34,mid+i*bedWidth,H*.72,1.5);
-    // service/kitchen partition and bath blocks
-    line(mid,H*.22,W-t,H*.22,1.5);
-    line(W*.72,H*.22,W*.72,H*.34,1.5);
-    // door openings shown as gaps with swing arcs
-    const door=(x,y,r=.8)=>parts.push('<path d="M '+x+' '+y+' A '+r+' '+r+' 0 0 1 '+(x+r)+' '+(y-r)+'" fill="none" stroke="#64748b" stroke-width="1"/><line x1="'+x+'" y1="'+y+'" x2="'+(x+r)+'" y2="'+y+'" stroke="#64748b" stroke-width="1"/>');
-    door(mid,H*.72,.85);door(mid,H*.34,.8);door(W*.72,H*.22,.7);
-    // windows
-    const win=(x1,y1,x2,y2)=>{line(x1,y1,x2,y2,4);line(x1,y1+.08,x2,y2+.08,1);};
-    win(W*.18,t/2,W*.42,t/2);win(W*.62,t/2,W*.86,t/2);win(t/2,H*.43,t/2,H*.61);win(W-t/2,H*.43,W-t/2,H*.61);
-    text(W*.25,H*.18,'پذیرایی و نشیمن',.34);text(W*.75,H*.12,'آشپزخانه',.30);text(W*.25,H*.53,'اتاق خواب ۱',.28);
-    for(let i=0;i<beds;i++)text(mid+(i+.5)*bedWidth,H*.53,'اتاق خواب '+(i+2),.23);
-    text(W*.60,H*.29,'حمام',.22);text(W*.84,H*.29,'سرویس',.22);text(W*.5,H*.86,'ورودی / راهرو',.27);
-    // schematic furniture
-    rect(W*.08,H*.07,W*.28,H*.07,1);rect(W*.10,H*.16,W*.08,H*.05,1);rect(W*.26,H*.16,W*.08,H*.05,1);
-    rect(W*.58,H*.06,W*.28,H*.07,1);rect(W*.61,H*.08,W*.06,H*.03,1);
-    for(let i=0;i<beds;i++){const bx=mid+i*bedWidth+bedWidth*.15;rect(bx,H*.40,bedWidth*.68,H*.17,1);line(bx,H*.44,bx+bedWidth*.68,H*.44,1);}
-    // dimension strings
-    line(0,-.8,W,-.8,.7);line(0,-.65,0,-.95,.7);line(W,-.65,W,-.95,.7);text(W/2,-1,' '+W.toFixed(2)+' m ',.32);
-    line(-.8,0,-.8,H,.7);line(-.95,0,-.65,0,.7);line(-.95,H,-.65,H,.7);
-    parts.push('<text x="-1.05" y="'+(H/2)+'" font-size=".32" transform="rotate(-90 -1.05 '+(H/2)+')" text-anchor="middle" fill="#111827">'+H.toFixed(2)+' m</text>');
-    const viewW=W+2.4,viewH=H+2.1,svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1.5 -1.25 '+viewW+' '+viewH+'" style="width:100%;min-width:340px;max-height:620px" role="img" aria-label="پلان معماری شماتیک"><g transform="translate(0 '+H+') scale(1 -1)">'+parts.filter(p=>!p.startsWith('<text')).join('')+'</g><g>'+parts.filter(p=>p.startsWith('<text')).map(p=>p.replace(/y="([^"]+)"/,(m,v)=>'y="'+(H-Number(v))+'"')).join('')+'</g></svg>';
-    const host=document.getElementById('arch-plan-preview');if(host)host.innerHTML=svg;
-    const status=document.getElementById('arch-plan-status');if(status)status.textContent='پلان پارامتریک شماتیک ساخته شد: '+W+' × '+H+' متر، '+beds+' اتاق خواب. جانمایی‌ها نمونه اولیه‌اند و هنوز بر اساس ضوابط، نورگیری، سازه یا نیازهای کارفرما طراحی نشده‌اند.';
-    return {W,H,beds,wall};
-  }
-  function javdanExportArchitectureDxf(){
-    const p=javdanBuildArchitecturePlan();const W=p.W,H=p.H,t=p.wall;
-    const ent=[];const ln=(x1,y1,x2,y2,layer='A-WALL')=>ent.push('0\nLINE\n8\n'+layer+'\n10\n'+x1+'\n20\n'+y1+'\n30\n0\n11\n'+x2+'\n21\n'+y2+'\n31\n0\n');
-    const txt=(x,y,str)=>ent.push('0\nTEXT\n8\nA-TEXT\n10\n'+x+'\n20\n'+y+'\n30\n0\n40\n0.25\n1\n'+str+'\n');
-    // double-line perimeter
-    [[t/2,t/2,W-t/2,t/2],[t/2,H-t/2,W-t/2,H-t/2],[t/2,t/2,t/2,H-t/2],[W-t/2,t/2,W-t/2,H-t/2],[t*1.5,t*1.5,W-t*1.5,t*1.5],[t*1.5,H-t*1.5,W-t*1.5,H-t*1.5],[t*1.5,t*1.5,t*1.5,H-t*1.5],[W-t*1.5,t*1.5,W-t*1.5,H-t*1.5]].forEach(a=>ln(...a));
-    ln(W/2,t,W/2,H*.72);ln(t,H*.72,W-t,H*.72);ln(t,H*.34,W/2,H*.34);
-    const bw=(W*.5-t*2)/p.beds;for(let i=1;i<p.beds;i++)ln(W/2+i*bw,H*.34,W/2+i*bw,H*.72);
-    ln(W/2,H*.22,W-t,H*.22);ln(W*.72,H*.22,W*.72,H*.34);
-    txt(W*.25,H*.18,'LIVING');txt(W*.75,H*.12,'KITCHEN');txt(W*.25,H*.53,'BEDROOM 1');
-    for(let i=0;i<p.beds;i++)txt(W/2+(i+.5)*bw,H*.53,'BEDROOM '+(i+2));
-    txt(W*.60,H*.29,'BATH');txt(W*.84,H*.29,'WC');txt(W/2,H*.86,'ENTRY HALL');
-    ln(0,-.8,W,-.8,'A-DIMS');ln(0,-.95,0,-.65,'A-DIMS');ln(W,-.95,W,-.65,'A-DIMS');txt(W/2,-1,'WIDTH '+W.toFixed(2)+'m');
-    ln(-.8,0,-.8,H,'A-DIMS');txt(-1,H/2,'DEPTH '+H.toFixed(2)+'m');
-    const dxf='0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n9\n$INSUNITS\n70\n6\n0\nENDSEC\n0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nLAYER\n70\n4\n0\nLAYER\n2\nA-WALL\n70\n0\n62\n7\n6\nCONTINUOUS\n0\nLAYER\n2\nA-DOOR\n70\n0\n62\n3\n6\nCONTINUOUS\n0\nLAYER\n2\nA-WINDOW\n70\n0\n62\n4\n6\nCONTINUOUS\n0\nLAYER\n2\nA-TEXT\n70\n0\n62\n7\n6\nCONTINUOUS\n0\nENDTAB\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n'+ent.join('')+'0\nENDSEC\n0\nEOF\n';
-    const blob=new Blob([dxf],{type:'application/dxf'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='JAVDAN-Architectural-Plan.dxf';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
-    const st=document.getElementById('arch-plan-status');if(st)st.textContent='فایل DXF دانلود شد. آن را در AutoCAD باز کن و برای دریافت DWG از پل ویندوزی جاودان، گزینه تبدیل DXF به DWG را اجرا کن.';
+    const maxSegments=50000,structuralPriority=layer=>{const role=etabsAutoRole(layer);return ['beam','column','wall','shearwall','slab','stair','penthouse'].includes(role)?0:1;},prioritized=segments.slice().sort((a,b)=>structuralPriority(a.layer)-structuralPriority(b.layer)),kept=prioritized.slice(0,maxSegments),bounds=kept.length?{minX:Math.min(...kept.flatMap(s=>[s.a[0],s.b[0]])),maxX:Math.max(...kept.flatMap(s=>[s.a[0],s.b[0]])),minY:Math.min(...kept.flatMap(s=>[s.a[1],s.b[1]])),maxY:Math.max(...kept.flatMap(s=>[s.a[1],s.b[1]]))}:null;
+    return {segments:kept.map(s=>[s.a,s.b]),segmentLayers:kept.map(s=>s.layer),loops:loops.slice(0,8000).map(l=>({layer:l.layer,points:l.points.slice(0,400),area:l.area,type:l.type})),loopCount:loops.length,stairSegments:stairSegments.slice(0,maxSegments).map(s=>({a:s.a,b:s.b,layer:s.layer,type:s.type})),stairLayers,stairCount:stairSegments.length, penthouseSegments:penthouseSegments.slice(0,maxSegments).map(s=>({a:s.a,b:s.b,layer:s.layer,type:s.type})),penthouseLayers,penthouseCount:penthouseSegments.length,bounds,count:kept.length,totalSegments:segments.length,truncated:segments.length>maxSegments,entityCounts,layerCounts,blockCount:blocks.size,sourceFormat:'DXF',parserVersion:'2.3-loops-structural-model'};
   }
   function etabsRenderPlanPreview(){
-    const archHost=document.getElementById('arch-plan-preview');
-    if(archHost&&!archHost.dataset.bound){archHost.dataset.bound='1';document.getElementById('arch-generate')?.addEventListener('click',javdanBuildArchitecturePlan);document.getElementById('arch-export-dxf')?.addEventListener('click',javdanExportArchitectureDxf);['arch-width','arch-depth','arch-bedrooms','arch-wall'].forEach(id=>document.getElementById(id)?.addEventListener('change',javdanBuildArchitecturePlan));javdanBuildArchitecturePlan();}
+    if(typeof etabsRenderPlanPreviewV2==='function'&&etabsRenderPlanPreviewV2())return;
     const host=document.getElementById('etabs-plan-preview');if(!host)return;
-    const files=state.etabsModel?.planFiles||[];
-    const selectedFile=files.find(f=>f.path===state.etabsModel?.selectedPlanPath)||files.find(f=>(state.etabsModel?.activePlanPaths||[]).includes(f.path)&&f.role!=='site');
-    const g=(selectedFile&&state.etabsModel?.planGeometries?.[selectedFile.path])||state.etabsModel?.planGeometry;
-    if(!g||!Array.isArray(g.segments)||!g.segments.length||!g.bounds){host.innerHTML='<p class="pm-hint">برای نمایش نقشه دوبعدی، یک فایل DXF را بارگذاری و انتخاب کن. فرمت‌های DWG/PDF/تصویر تا اتصال مبدل اختصاصی فقط ذخیره می‌شوند.</p>';return;}
-    const b=g.bounds,w=Math.max(1,b.maxX-b.minX),h=Math.max(1,b.maxY-b.minY),pad=Math.max(w,h)*.035,viewW=w+2*pad,viewH=h+2*pad;
-    const palette=['#202a35','#d14b42','#2676b9','#27936f','#b27a19','#8054a6','#168b9a','#bd5b8b','#697b37','#687b91','#d06d2c','#3d5ca8'];
-    const layerNames=Object.keys(g.layerCounts||{}).sort((a,b)=>String(a).localeCompare(String(b),'en'));
-    const layerColor={};
-    layerNames.forEach((name,i)=>{const n=name.toLowerCase();layerColor[name]=/axis|grid|محور/.test(n)?'#b68b35':/dim|dimension|اندازه/.test(n)?'#2994a6':/text|label|نوشته/.test(n)?'#626f7d':/column|ستون/.test(n)?'#c34f43':/beam|تیر/.test(n)?'#2676b9':/wall|دیوار/.test(n)?'#27936f':/rebar|steel|آرماتور/.test(n)?'#9a65a8':palette[i%palette.length];});
-    const grouped=new Map();
-    g.segments.forEach((seg,i)=>{const layer=String(g.segmentLayers?.[i]||'0');if(!grouped.has(layer))grouped.set(layer,[]);grouped.get(layer).push(seg);});
-    const lineMarkup=[...grouped.entries()].map(([layer,segs])=>'<g data-cad-layer="'+intlEsc(layer)+'" fill="none" stroke="'+(layerColor[layer]||'#344454')+'" stroke-width="'+(Math.max(w,h)/1800)+'" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke">'+segs.map(seg=>'<path d="M'+(seg[0][0]-b.minX+pad)+' '+(b.maxY-seg[0][1]+pad)+'L'+(seg[1][0]-b.minX+pad)+' '+(b.maxY-seg[1][1]+pad)+'"/>').join('')+'</g>').join('');
-    const r=selectedFile?.modelRegion||{},regionOverlay=r.enabled&&Number(r.maxX)>Number(r.minX)&&Number(r.maxY)>Number(r.minY)?'<rect x="'+(Number(r.minX)-b.minX+pad)+'" y="'+(b.maxY-Number(r.maxY)+pad)+'" width="'+(Number(r.maxX)-Number(r.minX))+'" height="'+(Number(r.maxY)-Number(r.minY))+'" fill="#16a34a" fill-opacity=".06" stroke="#16a34a" stroke-width="'+(Math.max(w,h)/900)+'" stroke-dasharray="'+(Math.max(w,h)/60)+'"/>':'';
-    const layerHtml=layerNames.slice(0,40).map(name=>'<span style="display:inline-flex;align-items:center;gap:5px;border:1px solid var(--border);border-radius:6px;padding:3px 7px;font-size:11px"><i style="display:inline-block;width:16px;height:3px;background:'+(layerColor[name]||'#344454')+'"></i>'+intlEsc(name)+' · '+Number(g.layerCounts[name]||0).toLocaleString('fa-IR')+'</span>').join('');
-    host.innerHTML='<div class="control-card" style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h4 style="margin:0">نمایش دوبعدی نقشه به‌صورت خطی (CAD)</h4><span class="pm-hint">'+intlEsc(selectedFile?.name||g.sourceName||'DXF')+'</span></div><p class="pm-hint">پس‌زمینه سفید، خطوط تفکیک‌شده بر اساس لایه و بدون پرکردن یکپارچه. '+Number(g.count||0).toLocaleString('fa-IR')+' قطعه خط · ابعاد محدوده '+w.toFixed(2)+' × '+h.toFixed(2)+' واحد ترسیم</p><div style="background:#fff;border:1px solid #cbd5e1;border-radius:8px;overflow:auto;max-height:680px"><svg viewBox="0 0 '+viewW+' '+viewH+'" role="img" aria-label="نقشه دوبعدی CAD با خطوط تفکیک‌شده" style="display:block;width:100%;height:auto;min-width:520px;max-height:660px;background:#fff"><g>'+lineMarkup+'</g>'+regionOverlay+'</svg></div><div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:10px">'+layerHtml+'</div><p class="pm-hint">توجه: این نمایشگر فعلاً هندسه خطی استخراج‌شده از DXF را نشان می‌دهد؛ متن‌ها، هاشورها، بلوک‌های پیچیده، نوع خط و رنگ اصلی ذخیره‌شده در فایل هنوز به‌طور کامل بازسازی نمی‌شوند. برای ظاهر کاملاً یکسان با AutoCAD باید نمایشگر CAD تخصصی متصل شود.</p></div>';
+    const g=state.etabsModel?.planGeometry;
+    if(!g||!Array.isArray(g.segments)||!g.segments.length){host.innerHTML='<p class="pm-hint">پس از بارگذاری DXF، هندسه‌های قابل‌خواندن در این قسمت نمایش داده می‌شوند. DWG باینری تا زمان اتصال مبدل سازگار فقط ذخیره می‌شود و هنوز تحلیل هندسی نشده است.</p>';return;}
+    const b=g.bounds,w=Math.max(1,b.maxX-b.minX),h=Math.max(1,b.maxY-b.minY),pad=Math.max(w,h)*.04,viewW=w+2*pad,viewH=h+2*pad;
+    const colors=['#159b82','#d49b35','#4686c7','#9b6ac8','#d16c55','#668b78'];
+    const lines=g.segments.map((seg,i)=>'<line x1="'+(seg[0][0]-b.minX+pad)+'" y1="'+(b.maxY-seg[0][1]+pad)+'" x2="'+(seg[1][0]-b.minX+pad)+'" y2="'+(b.maxY-seg[1][1]+pad)+'" stroke="'+colors[Math.max(0,Object.keys(g.layerCounts||{}).sort().indexOf((g.segmentLayers||[])[i]))%colors.length]+'" stroke-width="'+(Math.max(w,h)/700)+'" vector-effect="non-scaling-stroke"/>').join('');
+    const layers=Object.entries(g.layerCounts||{}).sort((a,b)=>b[1]-a[1]).slice(0,30);
+    const layerHtml=layers.length?'<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0">'+layers.map((x,i)=>'<span class="pm-chip" style="border-color:'+colors[i%colors.length]+'">'+intlEsc(x[0])+' · '+Number(x[1]).toLocaleString('fa-IR')+'</span>').join('')+'</div>':'';
+    const types=Object.entries(g.entityCounts||{}).sort((a,b)=>b[1]-a[1]).map(x=>intlEsc(x[0])+': '+Number(x[1]).toLocaleString('fa-IR')).join('، ');
+    host.innerHTML='<div class="control-card"><h4>پیش‌نمایش هندسه استخراج‌شده از DXF</h4><p class="pm-hint">فایل: '+intlEsc(g.sourceName||'DXF')+' · '+Number(g.count||0).toLocaleString('fa-IR')+' پاره‌خط استخراج‌شده از '+Number(g.totalSegments||g.count||0).toLocaleString('fa-IR')+' قطعه · محدوده '+w.toFixed(2)+' × '+h.toFixed(2)+' واحد ترسیم</p><svg viewBox="0 0 '+viewW+' '+viewH+'" role="img" aria-label="پیش‌نمایش دوبعدی هندسه DXF" style="width:100%;max-height:520px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px"><g fill="none">'+lines+'</g></svg><h5>لایه‌های استخراج‌شده</h5>'+layerHtml+'<p class="pm-hint">نوع عوارض شناسایی‌شده: '+(types||'ثبت نشده')+'</p><p class="pm-hint">'+(g.stairCount?'راه‌پله: '+Number(g.stairCount).toLocaleString('fa-IR')+' خط از لایه‌های '+Object.keys(g.stairLayers||{}).map(intlEsc).join('، ')+' شناسایی شد.':'راه‌پله خودکار شناسایی نشد؛ نام لایه مربوط به پله باید شامل STAIR، STEP، RISER، TREAD یا «پله» باشد.')+'</p>'+(g.truncated?'<p class="pm-hint" style="color:var(--error)">به دلیل محدودیت ایمنی، نمایش به ۵۰٬۰۰۰ قطعه اول محدود شده است؛ فایل کامل در فضای خصوصی پروژه حفظ شده است.</p>':'')+'<p class="pm-hint">این خروجی هندسه دوبعدی قابل‌خواندن DXF است، نه تشخیص قطعی دیوار، ستون، تیر یا مدل تحلیلی. لایه‌ها، واحد ترسیم، مقیاس، طبقات و نگاشت اعضای سازه‌ای باید کنترل و تأیید شوند. برخی عوارض پیشرفته، داده‌های Proxy و محتوای خارجی ممکن است نیازمند مبدل تخصصی باشند.</p></div>';
   }
   function etabsRenderPlanFiles(){
     const host=document.getElementById('etabs-plan-files');if(!host)return;
     const files=state.etabsModel?.planFiles||[];
     const roles=[['auto','تشخیص خودکار'],['beam','تیر'],['column','ستون'],['wall','دیوار معماری'],['shearwall','دیوار برشی'],['slab','سقف / دال'],['stair','پلکان'],['opening','بازشو'],['penthouse','پنت‌هاوس'],['ignore','نادیده گرفتن']];
-    const autoRole=layer=>/shear|برشی/i.test(layer)?'shearwall':/column|col[-_ ]?\d|ستون/i.test(layer)?'column':/beam|girder|تیر/i.test(layer)?'beam':/slab|floor|deck|سقف|دال/i.test(layer)?'slab':/wall|partition|masonry|دیوار|تیغه|جداره/i.test(layer)?'wall':/stair|step|riser|tread|پله|راه.?پله/i.test(layer)?'stair':/opening|door|window|بازشو|در|پنجره/i.test(layer)?'opening':/penthouse|pent|پنت/i.test(layer)?'penthouse':'ignore';
+    const autoRole=etabsAutoRole;
     const layerEditor=f=>{const g=state.etabsModel?.planGeometries?.[f.path];if(!g?.layerCounts)return '';const map=state.etabsModel.planLayerRoles?.[f.path]||{};return '<details style="margin-top:8px"><summary>دسته‌بندی لایه‌های نقشه ('+Object.keys(g.layerCounts).length+')</summary><div style="display:grid;grid-template-columns:minmax(120px,1fr) minmax(150px,1fr);gap:6px;margin-top:8px">'+Object.keys(g.layerCounts).sort().map(layer=>'<label>'+intlEsc(layer)+' ('+Number(g.layerCounts[layer]).toLocaleString('fa-IR')+')</label><select data-plan-layer="'+intlEsc(f.path)+'" data-layer-name="'+intlEsc(layer)+'">'+roles.map(([v,l])=>'<option value="'+v+'" '+((map[layer]||autoRole(layer))===v?'selected':'')+'>'+l+'</option>').join('')+'</select>').join('')+'</div><small>تشخیص خودکار صرفاً بر اساس نام لایه است؛ هر لایه را کنترل کن.</small></details>';};
-    const regionEditor=f=>{const g=state.etabsModel?.planGeometries?.[f.path],b=g?.bounds,r=f.modelRegion||{};if(!b)return '';const value=k=>Number.isFinite(Number(r[k]))?Number(r[k]):Number(b[k]||0);const ds=Number(f.drawingScale||1);return '<details style="margin-top:8px"><summary>تعیین محدوده واقعی پلان برای مدل‌سازی</summary><p class="pm-hint">اگر فایل چند پلان، نما یا جزئیات کنار هم دارد، این محدوده را فقط دور پلان موردنظر تنظیم کن. مختصات بر حسب واحد خام DXF است؛ واحد این فایل را جداگانه کنترل کن.</p><label>ضریب مقیاس ترسیم (مثلاً ۱۰۰ برای نقشه ۱:۱۰۰)<select data-drawing-scale="'+intlEsc(f.path)+'">'+[[1,'۱:۱ (بدون بزرگ‌نمایی)'],[10,'۱:۱۰'],[20,'۱:۲۰'],[50,'۱:۵۰'],[100,'۱:۱۰۰'],[200,'۱:۲۰۰']].map(([v,l])=>'<option value="'+v+'" '+(ds===v?'selected':'')+'>'+l+'</option>').join('')+'</select></label><label style="display:block"><input type="checkbox" data-region-enabled="'+intlEsc(f.path)+'" '+(r.enabled?'checked':'')+'> فقط محدوده زیر وارد مدل ETABS شود</label><div style="display:grid;grid-template-columns:repeat(2,minmax(120px,1fr));gap:8px;margin-top:8px">'+[['minX','X حداقل'],['maxX','X حداکثر'],['minY','Y حداقل'],['maxY','Y حداکثر']].map(([k,l])=>'<label>'+l+'<input type="number" step="any" data-region-path="'+intlEsc(f.path)+'" data-region-key="'+k+'" value="'+value(k)+'" style="width:100%"></label>').join('')+'</div><small>کل محدوده فایل: X '+Number(b.minX).toFixed(2)+' تا '+Number(b.maxX).toFixed(2)+'؛ Y '+Number(b.minY).toFixed(2)+' تا '+Number(b.maxY).toFixed(2)+'. محدوده را طوری وارد کن که فقط یک پلان سازه‌ای کامل داخل آن بماند. ضریب مقیاس را از اندازه‌گذاری واقعی کنترل کن.</small></details>';};
-    host.innerHTML=files.length?'<h4>نقشه‌های ثبت‌شده در این پروژه</h4><div class="pm-hint">نقشه‌ها را به طبقات نسبت بده و لایه‌های هر DXF را دسته‌بندی کن. برای مدل‌سازی ETABS، فقط لایه‌هایی که نقش مشخص دارند وارد بسته خروجی می‌شوند.</div><ul>'+files.map((f,i)=>'<li style="margin:10px 0;padding:10px;border:1px solid var(--border);border-radius:10px">'+((state.etabsModel?.activePlanPaths||[]).includes(f.path)?'<b>★ در مدل سه‌بعدی فعال</b><br>':'')+intlEsc(f.name)+' · '+(Number(f.size||0)/1048576).toFixed(2)+' MB · '+intlEsc(f.uploadedAt||'')+' <label>نوع <select data-plan-role="'+i+'"><option value="floor" '+((f.role||'floor')==='floor'?'selected':'')+'>طبقه</option><option value="roof" '+(f.role==='roof'?'selected':'')+'>روف</option><option value="site" '+(f.role==='site'?'selected':'')+'>سایت</option></select></label> <label>طبقه <input data-plan-floor="'+i+'" type="number" min="1" max="30" value="'+Math.max(1,Number(f.floor||1))+'" style="width:62px"></label> <button type="button" class="btn-ghost" data-plan-open="'+i+'">نمایش / دریافت</button> '+(String(f.extension||'').toLowerCase()==='dxf'?'<button type="button" class="btn-primary" data-plan-model="'+i+'">'+((state.etabsModel?.activePlanPaths||[]).includes(f.path)?'حذف از مدل':'افزودن به مدل')+'</button>':'<span class="pm-hint">استخراج هندسه این فرمت هنوز فعال نیست</span>')+' '+(cloudIsAdmin?'<button type="button" class="btn-ghost" data-plan-delete="'+i+'" style="color:var(--error)">حذف نقشه</button>':'')+layerEditor(f)+regionEditor(f)+'</li>').join('')+'</ul>':'<p class="pm-hint">هنوز فایلی برای این پروژه بارگذاری نشده است.</p>';
+    host.innerHTML=files.length?'<h4>نقشه‌های ثبت‌شده در این پروژه</h4><div class="pm-hint">نقشه‌ها را به طبقات نسبت بده و لایه‌های هر DXF را دسته‌بندی کن. برای مدل‌سازی ETABS، فقط لایه‌هایی که نقش مشخص دارند وارد بسته خروجی می‌شوند.</div><ul>'+files.map((f,i)=>'<li style="margin:10px 0;padding:10px;border:1px solid var(--border);border-radius:10px">'+((state.etabsModel?.activePlanPaths||[]).includes(f.path)?'<b>★ در مدل سه‌بعدی فعال</b><br>':'')+intlEsc(f.name)+' · '+(Number(f.size||0)/1048576).toFixed(2)+' MB · '+intlEsc(f.uploadedAt||'')+' <label>نوع <select data-plan-role="'+i+'"><option value="floor" '+((f.role||'floor')==='floor'?'selected':'')+'>طبقه</option><option value="roof" '+(f.role==='roof'?'selected':'')+'>روف</option><option value="site" '+(f.role==='site'?'selected':'')+'>سایت</option></select></label> <label>طبقه <input data-plan-floor="'+i+'" type="number" min="1" max="30" value="'+Math.max(1,Number(f.floor||1))+'" style="width:62px"></label> <button type="button" class="btn-ghost" data-plan-open="'+i+'">نمایش / دریافت</button> '+(String(f.extension||'').toLowerCase()==='dxf'?'<button type="button" class="btn-primary" data-plan-model="'+i+'">'+((state.etabsModel?.activePlanPaths||[]).includes(f.path)?'حذف از مدل':'افزودن به مدل')+'</button>':String(f.extension||'').toLowerCase()==='dwg'?'<span class="pm-hint">در Bridge ویندوزی قابل تبدیل به DXF و ورود به مدل است</span>':'<span class="pm-hint">استخراج هندسه این فرمت هنوز فعال نیست</span>')+' '+(cloudIsAdmin?'<button type="button" class="btn-ghost" data-plan-delete="'+i+'" style="color:var(--error)">حذف نقشه</button>':'')+layerEditor(f)+'</li>').join('')+'</ul>':'<p class="pm-hint">هنوز فایلی برای این پروژه بارگذاری نشده است.</p>';
     const units=document.getElementById('etabs-plan-units');if(units){units.value=state.etabsModel.planUnits||'m';units.onchange=()=>{state.etabsModel.planUnits=units.value;saveState();};}
-    host.querySelectorAll('[data-plan-layer]').forEach(el=>el.addEventListener('change',()=>{const path=el.dataset.planLayer,layer=el.dataset.layerName;if(!state.etabsModel.planLayerRoles)state.etabsModel.planLayerRoles={};if(!state.etabsModel.planLayerRoles[path])state.etabsModel.planLayerRoles[path]={};state.etabsModel.planLayerRoles[path][layer]=el.value;saveState();etabsRenderModelPreview();etabsRenderPlanPreview();}));
-    host.querySelectorAll('[data-plan-role]').forEach(el=>el.addEventListener('change',()=>{const f=files[Number(el.dataset.planRole)];if(f){f.role=el.value;saveState();etabsRenderModelPreview();etabsRenderPlanPreview();}}));
-    host.querySelectorAll('[data-plan-floor]').forEach(el=>el.addEventListener('change',()=>{const f=files[Number(el.dataset.planFloor)];if(f){f.floor=Math.max(1,Math.min(30,Number(el.value)||1));el.value=String(f.floor);saveState();etabsRenderModelPreview();etabsRenderPlanPreview();}}));
-    host.querySelectorAll('[data-drawing-scale]').forEach(el=>el.addEventListener('change',()=>{const f=files.find(x=>x.path===el.dataset.drawingScale);if(f){f.drawingScale=Math.max(1,Math.min(200,Number(el.value)||1));saveState();etabsRenderPlanPreview();}}));
-    host.querySelectorAll('[data-region-enabled]').forEach(el=>el.addEventListener('change',()=>{const f=files.find(x=>x.path===el.dataset.regionEnabled);if(f){if(!f.modelRegion)f.modelRegion={};f.modelRegion.enabled=el.checked;saveState();etabsRenderPlanPreview();}}));
-    host.querySelectorAll('[data-region-path]').forEach(el=>el.addEventListener('change',()=>{const f=files.find(x=>x.path===el.dataset.regionPath);if(f){if(!f.modelRegion)f.modelRegion={};const n=Number(el.value);if(!Number.isFinite(n)){alert('مختصات محدوده باید عددی باشد.');return;}f.modelRegion[el.dataset.regionKey]=n;saveState();etabsRenderPlanPreview();}}));
+    const autoBtn=document.getElementById('etabs-automap-layers');if(autoBtn&&!autoBtn.dataset.bound){autoBtn.dataset.bound='1';autoBtn.addEventListener('click',()=>{let total=0;const active=new Set(state.etabsModel?.activePlanPaths||[]);files.filter(f=>active.has(f.path)).forEach(f=>{const g=state.etabsModel.planGeometries?.[f.path];if(!g?.layerCounts)return;state.etabsModel.planLayerRoles[f.path]=etabsEffectiveLayerRoles(f.path);total+=Object.keys(g.layerCounts).length;});saveState();etabsRenderPlanFiles();etabsPlanStatus(total?'نقش '+total.toLocaleString('fa-IR')+' لایه بهطور خودکار پیشنهاد شد؛ پیش از ساخت EDB آنها را تأیید کن.':'هیچ پلان فعالی با لایه قابل تشخیص وجود ندارد.');});}
+    host.querySelectorAll('[data-plan-layer]').forEach(el=>el.addEventListener('change',()=>{const path=el.dataset.planLayer,layer=el.dataset.layerName;if(!state.etabsModel.planLayerRoles)state.etabsModel.planLayerRoles={};if(!state.etabsModel.planLayerRoles[path])state.etabsModel.planLayerRoles[path]={};state.etabsModel.planLayerRoles[path][layer]=el.value;saveState();}));
+    host.querySelectorAll('[data-plan-role]').forEach(el=>el.addEventListener('change',()=>{const f=files[Number(el.dataset.planRole)];if(f){f.role=el.value;saveState();}}));
+    host.querySelectorAll('[data-plan-floor]').forEach(el=>el.addEventListener('change',()=>{const f=files[Number(el.dataset.planFloor)];if(f){f.floor=Math.max(1,Math.min(30,Number(el.value)||1));el.value=String(f.floor);saveState();}}));
     host.querySelectorAll('[data-plan-open]').forEach(btn=>btn.addEventListener('click',async()=>{const f=files[Number(btn.dataset.planOpen)];if(!f||!cloudClient){alert('برای دریافت فایل، اتصال ابری پروژه لازم است.');return;}const {data,error}=await cloudClient.storage.from('project-plans').createSignedUrl(f.path,300);if(error){alert('دریافت فایل ناموفق بود: '+error.message);return;}window.open(data.signedUrl,'_blank','noopener');}));
     host.querySelectorAll('[data-plan-model]').forEach(btn=>btn.addEventListener('click',async()=>{const f=files[Number(btn.dataset.planModel)];if(!f||!cloudClient)return;btn.disabled=true;try{if(!Array.isArray(state.etabsModel.activePlanPaths))state.etabsModel.activePlanPaths=[];if(state.etabsModel.activePlanPaths.includes(f.path)){state.etabsModel.activePlanPaths=state.etabsModel.activePlanPaths.filter(x=>x!==f.path);etabsPlanStatus('نقشه از مجموعه مدل‌سازی غیرفعال شد: '+f.name);}else{let parsed=state.etabsModel.planGeometries?.[f.path];if(!parsed){etabsPlanStatus('در حال استخراج هندسه DXF: '+f.name);const {data,error}=await cloudClient.storage.from('project-plans').createSignedUrl(f.path,300);if(error)throw error;const response=await fetch(data.signedUrl);if(!response.ok)throw new Error('دریافت فایل ناموفق بود ('+response.status+')');parsed=etabsParseDxfText(await response.text());if(!parsed.count)throw new Error('هندسه قابل‌خواندن در این DXF پیدا نشد.');if(!state.etabsModel.planGeometries)state.etabsModel.planGeometries={};state.etabsModel.planGeometries[f.path]=parsed;}f.role=f.role||'floor';f.floor=Math.max(1,Math.min(30,Number(f.floor)||1));state.etabsModel.activePlanPaths.push(f.path);state.etabsModel.planGeometry={...parsed,sourceName:f.name,extractedAt:new Date().toISOString(),status:'dxf-geometry-preview'};state.etabsModel.selectedPlanPath=f.path;state.etabsModel.selectedPlanName=f.name;etabsPlanStatus('نقشه «'+f.name+'» با '+parsed.count.toLocaleString('fa-IR')+' قطعه به مدل سه‌بعدی اضافه شد.');}saveState();etabsRenderPlanFiles();etabsRenderModelPreview();}catch(e){etabsPlanStatus('افزودن نقشه به مدل ناموفق بود: '+(e.message||String(e)),true);}finally{btn.disabled=false;}}));
     host.querySelectorAll('[data-plan-delete]').forEach(btn=>btn.addEventListener('click',async()=>{if(!cloudIsAdmin){alert('حذف نقشه فقط برای مدیر مجاز است.');return;}const f=files[Number(btn.dataset.planDelete)];if(!f||!cloudClient)return;if(!confirm('نقشه «'+f.name+'» از فضای ذخیره‌سازی و فهرست پروژه حذف شود؟ این کار قابل بازگشت نیست.'))return;btn.disabled=true;try{const {error}=await cloudClient.storage.from('project-plans').remove([f.path]);if(error)throw error;state.etabsModel.planFiles=files.filter((_,i)=>i!==Number(btn.dataset.planDelete));state.etabsModel.activePlanPaths=(state.etabsModel.activePlanPaths||[]).filter(path=>path!==f.path);if(state.etabsModel.planGeometries)delete state.etabsModel.planGeometries[f.path];if(state.etabsModel.planLayerRoles)delete state.etabsModel.planLayerRoles[f.path];if(state.etabsModel.selectedPlanPath===f.path){state.etabsModel.selectedPlanPath='';state.etabsModel.selectedPlanName='';state.etabsModel.planGeometry=null;}saveState();etabsRenderPlanFiles();etabsRenderModelPreview();etabsPlanStatus('نقشه «'+f.name+'» توسط مدیر حذف شد.');}catch(e){etabsPlanStatus('حذف نقشه انجام نشد: '+(e.message||String(e)),true);btn.disabled=false;}}));
@@ -7084,46 +7053,446 @@ header.site-banner img{background:#193656!important}
       for(let i=0;i<chosen.length;i++){
         const file=chosen[i],ext=(file.name.split('.').pop()||'').toLowerCase();
         etabsPlanStatus('در حال بررسی و بارگذاری '+(i+1)+' از '+chosen.length+': '+file.name+' …');
-        let extractionInfo=null,parsedGeometry=null;
+        let parsed=null,extractionInfo=null;
         if(ext==='dxf'){
           try{
-            parsedGeometry=etabsParseDxfText(await file.text());
-            if(parsedGeometry.count){extractionInfo={segmentCount:parsedGeometry.count,entityCounts:parsedGeometry.entityCounts,layerCounts:parsedGeometry.layerCounts,parserVersion:parsedGeometry.parserVersion,bounds:parsedGeometry.bounds};}
-            else {parsedGeometry=null;extractionInfo={segmentCount:0,warning:'No supported geometric entities were found'};}
-          }catch(parseError){console.warn('DXF geometry extraction failed',parseError);parsedGeometry=null;extractionInfo={segmentCount:0,warning:parseError.message||String(parseError)};}
+            parsed=etabsParseDxfText(await file.text());
+            if(parsed.count) extractionInfo={segmentCount:parsed.count,entityCounts:parsed.entityCounts,layerCounts:parsed.layerCounts,parserVersion:parsed.parserVersion};
+            else extractionInfo={segmentCount:0,warning:'No supported geometric entities were found'};
+          }catch(parseError){console.warn('DXF geometry extraction failed',parseError);extractionInfo={segmentCount:0,warning:parseError.message||String(parseError)};}
+        }else if(ext==='dwg'){
+          extractionInfo={segmentCount:0,status:'requires-local-conversion',warning:'DWG should be converted to DXF by the Windows ETABS bridge before geometry extraction.'};
         }
         const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-100);
         const path=cloudUser.id+'/'+cloudProjectId+'/'+Date.now()+'-'+i+'-'+safe;
         const {error}=await cloudClient.storage.from('project-plans').upload(path,file,{upsert:false,contentType:file.type||'application/octet-stream',cacheControl:'3600'});
         if(error)throw new Error('ذخیره فایل «'+file.name+'» انجام نشد. '+(error.message||error.error||'خطای فضای ذخیره‌سازی')+' | مطمئن شو bucket خصوصی project-plans ساخته شده است.');
-        const planRecord={name:file.name,size:file.size,type:file.type||'application/octet-stream',extension:ext,path,role:document.getElementById('etabs-plan-role')?.value||'floor',floor:Math.max(1,Math.min(30,Number(document.getElementById('etabs-plan-floor')?.value)||1)),uploadedAt:new Date().toISOString(),status:ext==='dxf'?(extractionInfo?.segmentCount?'dxf-geometry-preview':'dxf-uploaded-no-geometry'):(ext==='dwg'?'uploaded-not-parsed':'reference-file'),extraction:extractionInfo};
-        uploaded.push(planRecord);
-        if(parsedGeometry){
-          parsedGeometry.sourceName=file.name;parsedGeometry.extractedAt=new Date().toISOString();parsedGeometry.status='dxf-geometry-preview';
+        const meta=etabsInferPlanMeta(file.name,document.getElementById('etabs-plan-role')?.value||'floor',document.getElementById('etabs-plan-floor')?.value||1);
+        const fileMeta={name:file.name,size:file.size,type:file.type||'application/octet-stream',extension:ext,path,role:meta.role,floor:meta.floor,uploadedAt:new Date().toISOString(),status:ext==='dxf'?(parsed?.count?'dxf-geometry-preview':'dxf-uploaded-no-geometry'):(ext==='dwg'?'dwg-needs-local-conversion':'reference-file'),extraction:extractionInfo};
+        uploaded.push(fileMeta);
+        if(parsed?.count){
+          const geometry={...parsed,sourceName:file.name,sourcePath:path,extractedAt:new Date().toISOString(),status:'dxf-geometry-preview'};
           if(!state.etabsModel.planGeometries)state.etabsModel.planGeometries={};
-          state.etabsModel.planGeometries[path]=parsedGeometry;state.etabsModel.planGeometry=parsedGeometry;
+          state.etabsModel.planGeometries[path]=geometry;
+          if(!state.etabsModel.planLayerRoles)state.etabsModel.planLayerRoles={};
+          state.etabsModel.planLayerRoles[path]=etabsEffectiveLayerRoles(path);
+          state.etabsModel.planGeometry={...geometry,status:'dxf-geometry-preview'};
           state.etabsModel.selectedPlanPath=path;state.etabsModel.selectedPlanName=file.name;
-          if(!Array.isArray(state.etabsModel.activePlanPaths))state.etabsModel.activePlanPaths=[];
-          if(!state.etabsModel.activePlanPaths.includes(path))state.etabsModel.activePlanPaths.push(path);
-          state.etabsModel.planUnits=document.getElementById('etabs-plan-units')?.value||state.etabsModel.planUnits||'m';
+          if(document.getElementById('etabs-auto-model')?.checked!==false){
+            if(!Array.isArray(state.etabsModel.activePlanPaths))state.etabsModel.activePlanPaths=[];
+            if(!state.etabsModel.activePlanPaths.includes(path))state.etabsModel.activePlanPaths.push(path);
+          }
         }
       }
-      state.etabsModel.planFiles.push(...uploaded);saveState();etabsRenderPlanFiles();etabsRenderModelPreview();etabsRenderPlanPreview();
+      state.etabsModel.planFiles.push(...uploaded);saveState();etabsRenderPlanFiles();
       const hasDxf=uploaded.some(f=>f.extension==='dxf'&&Number(f.extraction?.segmentCount)>0);
       const emptyDxf=uploaded.some(f=>f.extension==='dxf'&&!Number(f.extraction?.segmentCount));
-      etabsPlanStatus('بارگذاری موفق: '+uploaded.length+' فایل در پرونده خصوصی پروژه ذخیره شد.'+(hasDxf?' هندسه‌های قابل‌خواندن DXF استخراج شد.':'')+(emptyDxf?' از حداقل یکی از فایل‌های DXF هندسه پشتیبانی‌شده استخراج نشد؛ ممکن است فایل نسخه باینری/نامعتبر یا متکی به عوارض پشتیبانی‌نشده باشد.':'')+' فایل‌های DWG/PDF/تصویر فقط ذخیره شده‌اند و هنوز هندسه آن‌ها استخراج نشده است. DXF نیز ممکن است شامل اجزای پشتیبانی‌نشده یا داده‌های proxy باشد؛ قبل از مدل‌سازی باید لایه‌ها و اجزای سازه‌ای بازبینی شوند.');
+      const autoCount=uploaded.filter(f=>f.status==='dxf-geometry-preview'&&(state.etabsModel.activePlanPaths||[]).includes(f.path)).length;
+      etabsPlanStatus('بارگذاری موفق: '+uploaded.length+' فایل در پرونده خصوصی پروژه ذخیره شد.'+(hasDxf?' هندسه‌های قابل‌خواندن DXF استخراج و نقش لایهها پیشنهاد شد.':'')+(emptyDxf?' از حداقل یکی از فایل‌های DXF هندسه پشتیبانی‌شده استخراج نشد؛ ممکن است فایل نسخه باینری/نامعتبر یا متکی به عوارض پشتیبانی‌نشده باشد.':'')+(autoCount?' '+autoCount.toLocaleString('fa-IR')+' پلان خودکار وارد مدل سهبعدی شد.':'')+' فایل‌های DWG در برنامه کمکی ETABS 20 به DXF تبدیل و وارد مدل میشود؛ PDF و تصویر فقط مرجعاند. DXF ممکن است شامل اجزای پشتیبانی نشده یا دادههای proxy باشد؛ قبل از مدلسازی باید لایهها و اجزای سازها بازبینی شوند.');
       input.value='';
     }catch(e){console.error('JAVDAN plan upload failed',e);etabsPlanStatus('بارگذاری ناموفق بود: '+(e.message||String(e)),true);}
     finally{if(btn)btn.disabled=false;}
   }
+  const ETABS_SETTING_MAP = {
+    'etabs-auto-plan-show':['autoShowPlan','bool',true],
+    'etabs-auto-3d-build':['autoBuild3D','bool',true],
+    'etabs-auto-scroll':['autoScroll','bool',true],
+    'etabs-repeat-typical':['repeatTypical','bool',true],
+    'etabs-align-plans':['alignPlans','bool',true],
+    'etabs-3d-beam-width':['beamWidth','number',0.3],
+    'etabs-3d-beam-depth':['beamDepth','number',0.4],
+    'etabs-3d-wall-thickness':['wallThickness','number',0.2],
+    'etabs-3d-slab-thickness':['slabThickness','number',0.18]
+  };
+  function etabsEnsureSettings(){
+    if(!state.etabsModel||typeof state.etabsModel!=='object')state.etabsModel={codes:{},inputs:{},planFiles:[]};
+    if(!state.etabsModel.settings||typeof state.etabsModel.settings!=='object')state.etabsModel.settings={};
+    Object.keys(ETABS_SETTING_MAP).forEach(id=>{const [key,type,def]=ETABS_SETTING_MAP[id];if(state.etabsModel.settings[key]===undefined)state.etabsModel.settings[key]=def;});
+  }
+  function etabsBoolSetting(id,fallback){
+    const el=document.getElementById(id);
+    if(el)return !!el.checked;
+    const meta=ETABS_SETTING_MAP[id],s=state.etabsModel?.settings||{};
+    if(!meta)return fallback;
+    const v=s[meta[0]];
+    return v===undefined?fallback:!!v;
+  }
+  function etabsNumberSetting(id,fallback,min,max){
+    const el=document.getElementById(id);
+    const meta=ETABS_SETTING_MAP[id],s=state.etabsModel?.settings||{};
+    let v=el?Number(el.value):Number(meta?s[meta[0]]:NaN);
+    if(!Number.isFinite(v)||v<=0)v=Number(meta?s[meta[0]]:NaN);
+    if(!Number.isFinite(v)||v<=0)v=fallback;
+    return Math.max(min,Math.min(max,v));
+  }
+  function etabsApplySettingsToDom(){
+    etabsEnsureSettings();
+    const s=state.etabsModel.settings;
+    Object.keys(ETABS_SETTING_MAP).forEach(id=>{
+      const el=document.getElementById(id),meta=ETABS_SETTING_MAP[id];
+      if(!el)return;
+      if(meta[1]==='bool')el.checked=!!s[meta[0]];
+      else if(document.activeElement!==el)el.value=s[meta[0]];
+    });
+  }
+  function etabsBindAutomationSettings(){
+    Object.keys(ETABS_SETTING_MAP).forEach(id=>{
+      const el=document.getElementById(id);
+      if(!el||el.dataset.etabsSettingBound)return;
+      el.dataset.etabsSettingBound='1';
+      const sync=()=>{
+        etabsEnsureSettings();
+        const meta=ETABS_SETTING_MAP[id];
+        state.etabsModel.settings[meta[0]]=meta[1]==='bool'?!!el.checked:(Number(el.value)||meta[2]);
+        saveState();
+        etabsRenderPlanPreview();
+        etabsRenderModelPreview();
+      };
+      el.addEventListener('change',sync);
+      if(el.type==='number')el.addEventListener('input',sync);
+    });
+    const units=document.getElementById('etabs-plan-units');
+    if(units&&!units.dataset.etabsSettingBound){units.dataset.etabsSettingBound='1';units.addEventListener('change',()=>{etabsRenderPlanPreview();etabsRenderModelPreview();});}
+    const rebuild=document.getElementById('etabs-rebuild-3d');
+    if(rebuild&&!rebuild.dataset.etabsSettingBound){rebuild.dataset.etabsSettingBound='1';rebuild.addEventListener('click',etabsRebuild3D);}
+  }
+  function etabsScrollPreview(id){
+    if(!etabsBoolSetting('etabs-auto-scroll',true))return;
+    setTimeout(()=>{const el=document.getElementById(id);if(el)el.scrollIntoView({behavior:'smooth',block:'center'});},180);
+  }
+  function etabsRebuild3D(){
+    etabsCapture();
+    saveState();
+    etabsRenderPlanPreview();
+    const model=etabsBuildStructuralModel();
+    etabsRenderModelPreview();
+    etabsPlanStatus(model?'مدل سه‌بعدی از هندسه همان پلان بازسازی شد: '+Number(model.columns.length).toLocaleString('fa-IR')+' ستون، '+Number(model.beams.length).toLocaleString('fa-IR')+' تیر، '+Number(model.slabs.length).toLocaleString('fa-IR')+' دال و '+Number(model.walls.length).toLocaleString('fa-IR')+' دیوار. صحت اعضا باید توسط مهندس کنترل شود.':(state.etabsModel?.activePlanPaths||[]).length?'برای مدل‌سازی، حداقل یک پلان DXF فعال با هندسه قابل‌خواندن لازم است.':'هیچ پلان فعالی وجود ندارد؛ ابتدا DXF را بارگذاری و به مدل اضافه کن.' ,!model);
+    etabsScrollPreview('etabs-model-preview');
+  }
+  function etabsUnitFactor(unit){return unit==='mm'?0.001:unit==='cm'?0.01:unit==='inch'?0.0254:1;}
+  function etabsSuggestPlanUnits(geometry){
+    const b=geometry?.bounds;if(!b)return null;
+    const raw=Math.max(b.maxX-b.minX,b.maxY-b.minY);if(!Number.isFinite(raw)||raw<=0)return null;
+    const current=state.etabsModel?.planUnits||'m';
+    const currentMeters=raw*etabsUnitFactor(current);
+    if(currentMeters>=5&&currentMeters<=300)return null;
+    const candidates=[['m',1],['cm',0.01],['mm',0.001],['inch',0.0254]].map(([unit,factor])=>({unit,meters:raw*factor})).filter(x=>x.meters>=5&&x.meters<=300).sort((a,b)=>Math.abs(a.meters-25)-Math.abs(b.meters-25));
+    return candidates[0]?.unit||null;
+  }
+  function etabsLoopSignedArea(points){let area=0;for(let i=0;i<points.length;i++){const a=points[i],b=points[(i+1)%points.length];area+=a[0]*b[1]-b[0]*a[1];}return area/2;}
+  function etabsDeriveLoopsFromSegments(geometry,layers){
+    const out=[],segs=[],wanted=layers instanceof Set?layers:new Set(layers||[]);
+    if(!wanted.size)return out;
+    (geometry.segments||[]).forEach((s,i)=>{const layer=String(geometry.segmentLayers?.[i]||'0');if(wanted.has(layer))segs.push({a:s[0],b:s[1],layer});});
+    if(!segs.length)return out;
+    const key=p=>Math.round(Number(p[0])*1e4)+','+Math.round(Number(p[1])*1e4),map=new Map(),used=new Set();
+    segs.forEach((s,i)=>{[s.a,s.b].forEach(p=>{const k=key(p);if(!map.has(k))map.set(k,[]);map.get(k).push(i);});});
+    for(let i=0;i<segs.length&&out.length<3000;i++){
+      if(used.has(i))continue;
+      const start=segs[i].a,pts=[start];let cur=segs[i].b,closed=false;used.add(i);
+      for(let step=0;step<400;step++){
+        if(key(cur)===key(start)&&pts.length>=3){closed=true;break;}
+        const candidates=(map.get(key(cur))||[]).filter(j=>!used.has(j));
+        if(!candidates.length)break;
+        const j=candidates[0],seg=segs[j];used.add(j);
+        const next=key(seg.a)===key(cur)?seg.b:seg.a;
+        pts.push(cur);cur=next;
+      }
+      if(closed&&pts.length>=3){const area=Math.abs(etabsLoopSignedArea(pts));if(area>1e-9)out.push({layer:segs[i].layer,points:pts,area:area,type:'DERIVED'});}
+    }
+    return out;
+  }
+  function etabsGeometryLoops(geometry,roleMap){
+    const loops=Array.isArray(geometry.loops)?geometry.loops.slice():[];
+    const present=new Set(loops.map(l=>l.layer));
+    const wanted=new Set(Object.keys(roleMap||{}).filter(l=>['column','slab','penthouse'].includes(roleMap[l])&&!present.has(l)));
+    if(wanted.size){
+      const signature=Object.keys(roleMap||{}).sort().map(l=>l+':'+roleMap[l]).join('|');
+      if(geometry.derivedLoopSignature!==signature){
+        const allWanted=new Set(Object.keys(roleMap||{}).filter(l=>['column','slab','penthouse'].includes(roleMap[l])));
+        geometry.derivedLoops=etabsDeriveLoopsFromSegments(geometry,allWanted);
+        geometry.derivedLoopSignature=signature;
+      }
+      (geometry.derivedLoops||[]).forEach(l=>{if(!present.has(l.layer))loops.push(l);});
+    }
+    return loops;
+  }
+  function etabsBuildStructuralModel(){
+    etabsProfileInit();etabsEnsureSettings();
+    const activePaths=Array.isArray(state.etabsModel.activePlanPaths)?state.etabsModel.activePlanPaths:[];
+    const files=(state.etabsModel.planFiles||[]).filter(f=>activePaths.includes(f.path)&&f.role!=='site');
+    if(!files.length)return null;
+    const stories=Math.max(1,Math.min(60,Number(state.etabsModel.modelDraft?.stories||state.etabsModel.inputs?.stories||5)));
+    const h=Math.max(2,Math.min(6,Number(state.etabsModel.modelDraft?.typicalStoryHeight||3.2)));
+    const unit=etabsUnitFactor(state.etabsModel.planUnits||'m');
+    const align=etabsBoolSetting('etabs-align-plans',true);
+    const repeat=etabsBoolSetting('etabs-repeat-typical',true);
+    const beamWidth=etabsNumberSetting('etabs-3d-beam-width',0.3,0.15,1.2);
+    const beamDepth=etabsNumberSetting('etabs-3d-beam-depth',0.4,0.15,1.2);
+    const wallThickness=etabsNumberSetting('etabs-3d-wall-thickness',0.2,0.08,0.8);
+    const slabThickness=etabsNumberSetting('etabs-3d-slab-thickness',0.18,0.08,0.6);
+    const pentHeight=Math.max(2,Math.min(6,Number(document.getElementById('etabs-penthouse-height')?.value||3)));
+    const info=[];
+    files.forEach(file=>{
+      const g=state.etabsModel.planGeometries?.[file.path]||(file.path===state.etabsModel.selectedPlanPath?state.etabsModel.planGeometry:null);
+      if(!g||(!Array.isArray(g.segments)&&!Array.isArray(g.loops)))return;
+      let b=g.bounds;
+      if(!b&&Array.isArray(g.segments)&&g.segments.length){let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;g.segments.forEach(s=>{minX=Math.min(minX,s[0][0],s[1][0]);maxX=Math.max(maxX,s[0][0],s[1][0]);minY=Math.min(minY,s[0][1],s[1][1]);maxY=Math.max(maxY,s[0][1],s[1][1]);});b={minX,maxX,minY,maxY};}
+      if(!b||!Number.isFinite(b.minX))return;
+      info.push({file,geometry:g,b,w:Math.max(0.001,(b.maxX-b.minX)*unit),d:Math.max(0.001,(b.maxY-b.minY)*unit),roleMap:etabsEffectiveLayerRoles(file.path)});
+    });
+    if(!info.length)return null;
+    let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
+    info.forEach(x=>{minX=Math.min(minX,x.b.minX*unit);maxX=Math.max(maxX,x.b.maxX*unit);minY=Math.min(minY,x.b.minY*unit);maxY=Math.max(maxY,x.b.maxY*unit);});
+    const modelW=align?Math.max(...info.map(x=>x.w)):Math.max(0.001,maxX-minX);
+    const modelH=align?Math.max(...info.map(x=>x.d)):Math.max(0.001,maxY-minY);
+    const mapPoint=(plan,p)=>align?[(p[0]-plan.b.minX)*unit+(modelW-plan.w)/2,(p[1]-plan.b.minY)*unit+(modelH-plan.d)/2]:[p[0]*unit-minX,p[1]*unit-minY];
+    const byLevel=new Map();
+    info.forEach(x=>{if(x.file.role==='roof')return;const n=Math.max(0,Math.min(stories-1,Number(x.file.floor||1)-1));if(!byLevel.has(n))byLevel.set(n,[]);byLevel.get(n).push(x);});
+    const available=[...byLevel.keys()].sort((a,b)=>a-b);
+    const base=(available.length?byLevel.get(available[0]):[])[0]||null;
+    const pickFor=n=>{
+      const direct=byLevel.get(n)||[];
+      if(!repeat)return direct;
+      let best=null;available.forEach(l=>{if(l<=n)best=l;});
+      return best===null?[]:byLevel.get(best);
+    };
+    const levels=[];
+    for(let n=0;n<stories;n++){
+      let list=pickFor(n);
+      if(!list.length&&repeat&&base)list=[base];
+      levels.push({index:n,z0:n*h,z1:(n+1)*h,plans:list,isRoof:false});
+    }
+    const roof=info.find(x=>x.file.role==='roof');
+    if(roof)levels.push({index:stories,z0:stories*h,z1:stories*h,plans:[roof],isRoof:true});
+    else if(repeat&&base)levels.push({index:stories,z0:stories*h,z1:stories*h,plans:[base],isRoof:true});
+    const columns=[],beams=[],walls=[],slabs=[],stairs=[],penthouse=[],rawLines=[];
+    let totalSegments=0;
+    levels.forEach(level=>{
+      level.plans.forEach(plan=>{
+        const rm=plan.roleMap||{},loops=etabsGeometryLoops(plan.geometry,rm);
+        loops.forEach(loop=>{
+          const role=rm[loop.layer]||etabsAutoRole(loop.layer),pts=loop.points.map(p=>mapPoint(plan,p));
+          if(pts.length<3)return;
+          const area=Math.abs(etabsLoopSignedArea(pts));
+          if(area<0.02)return;
+          if(role==='slab')slabs.push({points:pts,z:level.z0,layer:loop.layer,level:level.index});
+          else if(role==='column'&&!level.isRoof)columns.push({points:pts,z0:level.z0,z1:level.z1,layer:loop.layer,level:level.index});
+          else if(role==='penthouse')penthouse.push({points:pts,z0:level.z0,z1:level.z0+pentHeight,layer:loop.layer,level:level.index,isLoop:true});
+        });
+        const segs=plan.geometry.segments||[],layers=plan.geometry.segmentLayers||[];
+        for(let i=0;i<segs.length;i++){
+          const seg=segs[i],layer=String(layers[i]||'0'),role=rm[layer]||etabsAutoRole(layer),a=mapPoint(plan,seg[0]),b=mapPoint(plan,seg[1]);
+          if(!a.every(Number.isFinite)||!b.every(Number.isFinite))continue;
+          totalSegments++;
+          if(role==='beam')beams.push({a,b,z:level.z0,layer,level:level.index});
+          else if((role==='wall'||role==='shearwall')&&!level.isRoof)walls.push({a,b,z0:level.z0,z1:level.z1,layer,role,level:level.index});
+          else if(role==='stair')stairs.push({a,b,z:level.z0,layer,level:level.index});
+          else if(role==='penthouse')penthouse.push({a,b,z0:level.z0,z1:level.z0+pentHeight,layer,level:level.index});
+          else rawLines.push({a,b,z:level.z0+0.02,layer,role,level:level.index});
+        }
+      });
+    });
+    const maxZ=Math.max(stories*h,...levels.map(l=>l.z1))+(penthouse.length?pentHeight:0);
+    return {stories,h,unit,align,width:modelW,height:modelH,maxZ,hasRoof:levels.some(l=>l.isRoof),planCount:info.length,levels,columns,beams,walls,slabs,stairs,penthouse,rawLines,totalSegments,beamWidth,beamDepth,wallThickness,slabThickness,pentHeight,bounds:{minX:0,maxX:modelW,minY:0,maxY:modelH}};
+  }
+  function etabsBuildStructuralModelExport(){
+    const model=etabsBuildStructuralModel();
+    if(!model)return null;
+    const r=n=>Math.round(Number(n)*1000)/1000,pts=a=>(a||[]).map(p=>[r(p[0]),r(p[1])]);
+    return {
+      version:'javdan-structural-model-v1',
+      source:'browser-3d-preview',
+      units:'m',
+      stories:model.stories,
+      storyHeight:r(model.h),
+      width:r(model.width),
+      height:r(model.height),
+      maxZ:r(model.maxZ),
+      sections:{beamWidth:r(model.beamWidth),beamDepth:r(model.beamDepth),wallThickness:r(model.wallThickness),slabThickness:r(model.slabThickness)},
+      columns:(model.columns||[]).map(c=>({level:c.level,layer:c.layer,z0:r(c.z0),z1:r(c.z1),points:pts(c.points)})),
+      beams:(model.beams||[]).map(b=>({level:b.level,layer:b.layer,z:r(b.z),a:pts([b.a])[0],b:pts([b.b])[0]})),
+      walls:(model.walls||[]).map(w=>({level:w.level,layer:w.layer,role:w.role,z0:r(w.z0),z1:r(w.z1),a:pts([w.a])[0],b:pts([w.b])[0]})),
+      slabs:(model.slabs||[]).map(s=>({level:s.level,layer:s.layer,z:r(s.z),points:pts(s.points)})),
+      stairs:(model.stairs||[]).map(s=>({level:s.level,layer:s.layer,z:r(s.z),a:pts([s.a])[0],b:pts([s.b])[0]})),
+      penthouse:(model.penthouse||[]).map(p=>p.isLoop?{level:p.level,layer:p.layer,z0:r(p.z0),z1:r(p.z1),points:pts(p.points)}:{level:p.level,layer:p.layer,z0:r(p.z0),z1:r(p.z1),a:pts([p.a])[0],b:pts([p.b])[0]})
+    };
+  }
+  function etabsRenderPlanPreviewV2(){
+    const host=document.getElementById('etabs-plan-preview');if(!host)return false;
+    const g=state.etabsModel?.planGeometry;
+    if(!g||!Array.isArray(g.segments)||!g.segments.length)return false;
+    const b=g.bounds;if(!b)return false;
+    const unit=etabsUnitFactor(state.etabsModel?.planUnits||'m'),w=Math.max(1e-6,b.maxX-b.minX),h=Math.max(1e-6,b.maxY-b.minY),pad=Math.max(w,h)*.045,viewW=w+2*pad,viewH=h+2*pad;
+    const path=state.etabsModel?.selectedPlanPath||'',rm=etabsEffectiveLayerRoles(path);
+    const roleOf=layer=>rm[layer]||etabsAutoRole(layer);
+    const sx=p=>p[0]-b.minX+pad,sy=p=>b.maxY-p[1]+pad;
+    const roleFill={column:'#d6b45c',slab:'#7fb3d5',wall:'#8bbfc9',shearwall:'#d09a8f',penthouse:'#e0bb78',stair:'#86c9b9'};
+    const loops=Array.isArray(g.loops)?g.loops:[];
+    const loopHtml=loops.map(loop=>{const role=roleOf(loop.layer),fill=roleFill[role];if(!fill||!Array.isArray(loop.points)||loop.points.length<3)return '';return '<polygon points="'+loop.points.map(p=>sx(p)+','+sy(p)).join(' ')+'" fill="'+fill+'" fill-opacity=".23" stroke="'+fill+'" stroke-width="1.2" vector-effect="non-scaling-stroke"/>';}).join('');
+    const colorFor=role=>role==='column'?'#b8892d':role==='beam'?'#477fae':role==='wall'?'#4c91a9':role==='shearwall'?'#a65343':role==='slab'?'#5e9bc5':role==='stair'?'#2b9b86':'#8c75b8';
+    const lines=g.segments.map((seg,i)=>{const layer=String(g.segmentLayers?.[i]||'0'),role=roleOf(layer);return '<line x1="'+sx(seg[0])+'" y1="'+sy(seg[0])+'" x2="'+sx(seg[1])+'" y2="'+sy(seg[1])+'" stroke="'+colorFor(role)+'" stroke-width="'+(role==='column'||role==='beam'?1.9:1.15)+'" vector-effect="non-scaling-stroke" opacity=".9"/>';}).join('');
+    const layers=Object.entries(g.layerCounts||{}).sort((a,b)=>b[1]-a[1]).slice(0,30);
+    const chips=layers.length?'<div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0">'+layers.map(x=>'<span class="pm-chip" style="border-color:'+colorFor(roleOf(x[0]))+'">'+intlEsc(x[0])+' · '+Number(x[1]).toLocaleString('fa-IR')+'</span>').join('')+'</div>':'';
+    const columns=loops.filter(l=>roleOf(l.layer)==='column').length,slabs=loops.filter(l=>roleOf(l.layer)==='slab').length,walls=(g.segments||[]).filter((_,i)=>['wall','shearwall'].includes(roleOf(String(g.segmentLayers?.[i]||'0')))).length;
+    host.innerHTML='<div class="control-card"><h4>پلان واقعی استخراج‌شده از فایل AutoCAD</h4><p class="pm-hint">فایل: '+intlEsc(g.sourceName||'DXF')+' · '+Number(g.count||0).toLocaleString('fa-IR')+' پاره‌خط · ابعاد واقعی '+(w*unit).toFixed(2)+' × '+(h*unit).toFixed(2)+' متر · '+Number(loops.length).toLocaleString('fa-IR')+' حلقه بسته · '+Number(columns).toLocaleString('fa-IR')+' ستون، '+Number(slabs).toLocaleString('fa-IR')+' دال و '+Number(walls).toLocaleString('fa-IR')+' دیوار قابل‌استخراج</p><svg viewBox="0 0 '+viewW+' '+viewH+'" role="img" aria-label="پیش‌نمایش دوبعدی پلان AutoCAD" style="width:100%;max-height:540px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px"><g fill="none">'+loopHtml+lines+'</g></svg>'+chips+'<p class="pm-hint">این پیش‌نمایش، هندسه همان فایل DXF را با مختصات و نسبت واقعی نشان می‌دهد. رنگ‌ها بر اساس نقش لایه‌ها هستند؛ نقش ستون، تیر، دیوار و دال را از بخش «دسته‌بندی لایه‌های نقشه» کنترل کن. اگر پلان فقط خط دارد و حلقه بسته ستون/دال ندارد، مدل سه‌بعدی از همان خطوط تیر و دیوار ساخته می‌شود و ستون‌های دارای حلقه بسته جداگانه اکسترود می‌شوند.</p></div>';
+    return true;
+  }
+  function etabsRenderRealModelPreview(){
+    const host=document.getElementById('etabs-model-preview');if(!host)return false;
+    const model=etabsBuildStructuralModel();if(!model)return false;
+    const get=id=>document.getElementById(id)?.checked!==false;
+    const floorSel=document.getElementById('etabs-3d-floor');
+    if(floorSel){
+      const current=floorSel.value;
+      floorSel.innerHTML='<option value="all">همه طبقات</option>'+Array.from({length:model.stories},(_,i)=>'<option value="'+(i+1)+'">طبقه '+(i+1)+'</option>').join('')+(model.hasRoof?'<option value="roof">بام</option>':'');
+      floorSel.value=current==='all'||current==='roof'||(Number(current)>=1&&Number(current)<=model.stories)?current:'all';
+    }
+    const floor=floorSel?.value||'all',selected=floor==='all'?null:floor==='roof'?model.stories:Number(floor)-1;
+    const yaw=(Number(document.getElementById('etabs-3d-rotate')?.value||35))*Math.PI/180,zoom=Number(document.getElementById('etabs-3d-zoom')?.value||100)/100;
+    const cos=Math.cos(yaw),sin=Math.sin(yaw);
+    const projectRaw=(x,y,z)=>{const xr=x*cos-y*sin,yr=x*sin+y*cos;return [xr*.866,yr*.5-z];};
+    const depthAt=(x,y,z)=>{const xr=x*cos-y*sin,yr=x*sin+y*cos;return xr+yr+z*.8;};
+    let uMin=Infinity,uMax=-Infinity,vMin=Infinity,vMax=-Infinity;
+    [model.bounds.minX,model.bounds.maxX].forEach(x=>[model.bounds.minY,model.bounds.maxY].forEach(y=>[0,model.maxZ].forEach(z=>{const q=projectRaw(x,y,z);uMin=Math.min(uMin,q[0]);uMax=Math.max(uMax,q[0]);vMin=Math.min(vMin,q[1]);vMax=Math.max(vMax,q[1]);})));
+    const fit=Math.min(700/Math.max(1,uMax-uMin),390/Math.max(1,vMax-vMin))*zoom,centerU=(uMin+uMax)/2,centerV=(vMin+vMax)/2;
+    const project=(x,y,z)=>{const q=projectRaw(x,y,z);return [390+(q[0]-centerU)*fit,235+(q[1]-centerV)*fit];};
+    const fmt=n=>String(Math.round(n*10)/10);
+    const ptsStr=pts=>pts.map(p=>{const q=project(p[0],p[1],p[2]);return fmt(q[0])+','+fmt(q[1]);}).join(' ');
+    const prims=[];
+    const addPoly=(pts,fill,stroke,opacity,width)=>{if(!pts||pts.length<3)return;const d=pts.reduce((s,p)=>s+depthAt(p[0],p[1],p[2]),0)/pts.length;prims.push({kind:'poly',d,pts,fill,stroke,opacity,width:width||1});};
+    const addLine=(a,b,color,width,opacity)=>{const d=(depthAt(a[0],a[1],a[2])+depthAt(b[0],b[1],b[2]))/2;prims.push({kind:'line',d,a,b,color,opacity:opacity===undefined?1:opacity,width:width||2});};
+    const match=o=>selected===null||o.level===selected;
+    const roleColor={column:'#c69a42',beam:'#477fae',wall:'#70a5bb',shearwall:'#b87969',stair:'#2b9b86',slab:'#6fa7cf',penthouse:'#d5a84b'};
+    if(get('etabs-3d-slabs'))model.slabs.filter(match).slice(0,1500).forEach(s=>{
+      addPoly(s.points.map(p=>[p[0],p[1],s.z]),'#6fa7cf','#4c8cb8',.16,1.5);
+      addPoly(s.points.map(p=>[p[0],p[1],s.z-model.slabThickness]),'#4c8cb8','#3f7aa3',.08,1.1);
+    });
+    if(get('etabs-3d-columns'))model.columns.filter(match).forEach(c=>{
+      for(let i=0;i<c.points.length;i++){const p=c.points[i],q=c.points[(i+1)%c.points.length],shade=i%2?'#b98a33':'#d8ae5a';addPoly([[p[0],p[1],c.z0],[q[0],q[1],c.z0],[q[0],q[1],c.z1],[p[0],p[1],c.z1]],shade,'#9a7226',.55,1);}
+      addPoly(c.points.map(p=>[p[0],p[1],c.z1]),'#e7c06a','#9a7226',.9,1.2);
+    });
+    if(get('etabs-3d-walls'))model.walls.filter(match).forEach(w=>{
+      const dx=w.b[0]-w.a[0],dy=w.b[1]-w.a[1],len=Math.hypot(dx,dy);if(len<1e-6)return;
+      const t=model.wallThickness/2,nx=-dy/len*t,ny=dx/len*t;
+      const p1=[w.a[0]+nx,w.a[1]+ny],p2=[w.b[0]+nx,w.b[1]+ny],p3=[w.b[0]-nx,w.b[1]-ny],p4=[w.a[0]-nx,w.a[1]-ny];
+      const color=w.role==='shearwall'?'#b87969':'#70a5bb';
+      addPoly([[p1[0],p1[1],w.z0],[p2[0],p2[1],w.z0],[p2[0],p2[1],w.z1],[p1[0],p1[1],w.z1]],color,'#4c91a9',.3,1.2);
+      addPoly([[p3[0],p3[1],w.z0],[p4[0],p4[1],w.z0],[p4[0],p4[1],w.z1],[p3[0],p3[1],w.z1]],color,'#4c91a9',.22,1.2);
+    });
+    if(get('etabs-3d-beams'))model.beams.filter(match).slice(0,6000).forEach(b=>{
+      const dx=b.b[0]-b.a[0],dy=b.b[1]-b.a[1],len=Math.hypot(dx,dy);if(len<1e-6)return;
+      const t=model.beamWidth/2,nx=-dy/len*t,ny=dx/len*t,z=b.z,zb=z-model.beamDepth;
+      const p1=[b.a[0]+nx,b.a[1]+ny],p2=[b.b[0]+nx,b.b[1]+ny],p3=[b.b[0]-nx,b.b[1]-ny],p4=[b.a[0]-nx,b.a[1]-ny];
+      addPoly([[p1[0],p1[1],z],[p2[0],p2[1],z],[p3[0],p3[1],z],[p4[0],p4[1],z]],'#7fb3d5','#477fae',.32,1.1);
+      addPoly([[p1[0],p1[1],z],[p2[0],p2[1],z],[p2[0],p2[1],zb],[p1[0],p1[1],zb]],'#5e9bc5','#477fae',.22,1);
+      addPoly([[p4[0],p4[1],z],[p3[0],p3[1],z],[p3[0],p3[1],zb],[p4[0],p4[1],zb]],'#4c8cb8','#477fae',.18,1);
+    });
+    if(get('etabs-3d-stairs'))model.stairs.filter(match).forEach(s=>addLine([s.a[0],s.a[1],s.z],[s.b[0],s.b[1],s.z],roleColor.stair,3.2));
+    if(get('etabs-3d-penthouse'))model.penthouse.filter(match).forEach(p=>{
+      if(p.isLoop&&p.points){for(let i=0;i<p.points.length;i++){const a=p.points[i],b=p.points[(i+1)%p.points.length];addLine([a[0],a[1],p.z0],[a[0],a[1],p.z1],roleColor.penthouse,2.4);}addPoly(p.points.map(q=>[q[0],q[1],p.z1]),'#d5a84b','#c69a42',.2,1.3);}
+      else if(p.a&&p.b){addLine([p.a[0],p.a[1],p.z0],[p.a[0],p.a[1],p.z1],roleColor.penthouse,2.4);addLine([p.b[0],p.b[1],p.z0],[p.b[0],p.b[1],p.z1],roleColor.penthouse,2.4);addLine([p.a[0],p.a[1],p.z1],[p.b[0],p.b[1],p.z1],roleColor.penthouse,2.4);}
+    });
+    if(get('etabs-3d-plan-geometry')){
+      const limit=selected===null?18000:26000;
+      model.rawLines.filter(match).slice(0,limit).forEach(l=>addLine([l.a[0],l.a[1],l.z],[l.b[0],l.b[1],l.z],roleColor[l.role]||'#8c75b8',l.role==='beam'?1.7:1.05,.78));
+    }
+    prims.sort((a,b)=>a.d-b.d);
+    let out='<svg viewBox="0 0 780 470" role="img" aria-label="مدل سه‌بعدی ساخته‌شده از پلان AutoCAD" style="width:100%;max-height:540px;background:var(--surface);border:1px solid var(--border);border-radius:14px;touch-action:pan-y"><path d="M20 438H760" stroke="currentColor" opacity=".1"/>';
+    prims.forEach(p=>{
+      if(p.kind==='poly')out+='<polygon points="'+ptsStr(p.pts)+'" fill="'+p.fill+'" fill-opacity="'+p.opacity+'" stroke="'+p.stroke+'" stroke-width="'+p.width+'"/>';
+      else{const a=project(p.a[0],p.a[1],p.a[2]),b=project(p.b[0],p.b[1],p.b[2]);out+='<line x1="'+fmt(a[0])+'" y1="'+fmt(a[1])+'" x2="'+fmt(b[0])+'" y2="'+fmt(b[1])+'" stroke="'+p.color+'" stroke-width="'+p.width+'" opacity="'+p.opacity+'" stroke-linecap="round"/>';}
+    });
+    out+='</svg>';host.innerHTML=out;
+    const summary=document.getElementById('etabs-3d-summary');
+    if(summary){
+      const c=n=>Number(n||0).toLocaleString('fa-IR');
+      summary.textContent='مدل سه‌بعدی از هندسه واقعی '+c(model.planCount)+' پلان · '+c(model.stories)+' طبقه · ابعاد '+(model.width).toFixed(2)+' × '+(model.height).toFixed(2)+' متر · ارتفاع '+(model.maxZ).toFixed(2)+' متر · '+c(model.columns.length)+' ستون، '+c(model.beams.length)+' تیر، '+c(model.walls.length)+' دیوار/برشی و '+c(model.slabs.length)+' دال. '+(model.width>300||model.height>300?'ابعاد مدل بزرگ‌تر از ۳۰۰ متر است؛ واحد ترسیم را کنترل کن. ':'')+(model.columns.length?'':'حلقه بسته ستون شناسایی نشد؛ نام یا نقش لایه ستون را کنترل کن. ')+(model.slabs.length?'':'حلقه بسته دال شناسایی نشد؛ لایه سقف/دال را دسته‌بندی کن. ')+'ابعاد و ترازها باید پیش از استفاده در ETABS تأیید شوند.';
+    }
+    const zoomValue=document.getElementById('etabs-3d-zoom-value');if(zoomValue)zoomValue.textContent=Math.round(zoom*100).toLocaleString('fa-IR')+'٪';
+    etabsBindModelControls();
+    return true;
+  }
+  function etabsBindModelControls(){
+    ['etabs-3d-floor','etabs-3d-rotate','etabs-3d-zoom','etabs-3d-slabs','etabs-3d-beams','etabs-3d-columns','etabs-3d-braces','etabs-3d-walls','etabs-3d-stairs','etabs-3d-penthouse','etabs-penthouse-height','etabs-penthouse-layer','etabs-3d-plan-geometry'].forEach(id=>{
+      const el=document.getElementById(id);if(el&&!el.dataset.bound){el.dataset.bound='1';el.addEventListener('input',etabsRenderModelPreview);el.addEventListener('change',etabsRenderModelPreview);}
+    });
+    [['etabs-3d-zoom-in',10],['etabs-3d-zoom-out',-10]].forEach(([id,delta])=>{const b=document.getElementById(id);if(b&&!b.dataset.bound){b.dataset.bound='1';b.addEventListener('click',()=>{const z=document.getElementById('etabs-3d-zoom');if(z){z.value=String(Math.max(40,Math.min(220,Number(z.value||100)+delta)));etabsRenderModelPreview();}});}});
+    const reset=document.getElementById('etabs-3d-zoom-reset');if(reset&&!reset.dataset.bound){reset.dataset.bound='1';reset.addEventListener('click',()=>{const z=document.getElementById('etabs-3d-zoom');if(z){z.value='100';etabsRenderModelPreview();}});}
+    const host=document.getElementById('etabs-model-preview'),svg=host?.querySelector('svg');
+    if(svg&&!svg.dataset.wheelBound){svg.dataset.wheelBound='1';svg.addEventListener('wheel',e=>{e.preventDefault();const z=document.getElementById('etabs-3d-zoom');if(z){z.value=String(Math.max(40,Math.min(220,Number(z.value||100)+(e.deltaY<0?10:-10))));etabsRenderModelPreview();}},{passive:false});}
+  }
+  async function etabsUploadPlansV2(){
+    const input=document.getElementById('etabs-plan-upload'),btn=document.getElementById('etabs-plan-upload-btn'),chosen=Array.from(input?.files||[]);
+    if(!chosen.length){etabsPlanStatus('ابتدا فایل پلان را انتخاب کن.',true);return;}
+    etabsCapture();
+    if(btn)btn.disabled=true;
+    const uploaded=[],canCloud=!!(cloudClient&&cloudUser&&cloudProjectId),autoModel=document.getElementById('etabs-auto-model')?.checked!==false,autoShow=etabsBoolSetting('etabs-auto-plan-show',true),autoBuild=etabsBoolSetting('etabs-auto-3d-build',true);let unitNote='';
+    try{
+      etabsProfileInit();if(!Array.isArray(state.etabsModel.planFiles))state.etabsModel.planFiles=[];
+      for(let i=0;i<chosen.length;i++){
+        const file=chosen[i],ext=(file.name.split('.').pop()||'').toLowerCase();
+        if(!/\.(dwg|dxf|pdf|png|jpe?g)$/i.test(file.name)){etabsPlanStatus('فرمت پشتیبانی‌نشده: '+file.name,true);continue;}
+        if(file.size>30*1024*1024){etabsPlanStatus('حجم فایل باید حداکثر ۳۰ مگابایت باشد: '+file.name,true);continue;}
+        etabsPlanStatus('در حال پردازش '+(i+1)+' از '+chosen.length+': '+file.name+' …');
+        let parsed=null,extractionInfo=null;
+        if(ext==='dxf'){
+          try{parsed=etabsParseDxfText(await file.text());extractionInfo=parsed.count?{segmentCount:parsed.count,loopCount:parsed.loopCount||0,entityCounts:parsed.entityCounts,layerCounts:parsed.layerCounts,parserVersion:parsed.parserVersion}:{segmentCount:0,loopCount:parsed.loopCount||0,warning:'No supported geometric entities were found'};}
+          catch(parseError){console.warn('DXF geometry extraction failed',parseError);extractionInfo={segmentCount:0,loopCount:0,warning:parseError.message||String(parseError)};}
+        }else if(ext==='dwg'){extractionInfo={segmentCount:0,loopCount:0,status:'requires-local-conversion',warning:'DWG is binary and must be saved as DXF for browser extraction.'};}
+        if(parsed?.count){const suggested=etabsSuggestPlanUnits(parsed);if(suggested&&suggested!==(state.etabsModel.planUnits||'m')){state.etabsModel.planUnits=suggested;unitNote=' واحد ترسیم بر اساس ابعاد فایل به «'+suggested+'» تغییر کرد؛ آن را کنترل کن.';}}
+        const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-100);
+        let path='local-'+Date.now()+'-'+i+'-'+safe,savedToCloud=false;
+        if(canCloud){
+          try{
+            const cloudPath=cloudUser.id+'/'+cloudProjectId+'/'+Date.now()+'-'+i+'-'+safe;
+            const {error}=await cloudClient.storage.from('project-plans').upload(cloudPath,file,{upsert:false,contentType:file.type||'application/octet-stream',cacheControl:'3600'});
+            if(error)throw error;
+            path=cloudPath;savedToCloud=true;
+          }catch(uploadError){console.warn('Plan cloud upload failed; keeping locally',uploadError);extractionInfo={...(extractionInfo||{}),cloudWarning:uploadError.message||String(uploadError)};}
+        }
+        const meta=etabsInferPlanMeta(file.name,document.getElementById('etabs-plan-role')?.value||'floor',document.getElementById('etabs-plan-floor')?.value||1);
+        const fileMeta={name:file.name,size:file.size,type:file.type||'application/octet-stream',extension:ext,path,role:meta.role,floor:meta.floor,uploadedAt:new Date().toISOString(),local:!savedToCloud,status:ext==='dxf'?(parsed?.count?'dxf-geometry-preview':'dxf-uploaded-no-geometry'):(ext==='dwg'?'dwg-needs-local-conversion':'reference-file'),extraction:extractionInfo};
+        uploaded.push(fileMeta);
+        if(parsed?.count){
+          const geometry={...parsed,sourceName:file.name,sourcePath:path,extractedAt:new Date().toISOString(),status:'dxf-geometry-preview'};
+          if(!state.etabsModel.planGeometries)state.etabsModel.planGeometries={};
+          state.etabsModel.planGeometries[path]=geometry;
+          if(!state.etabsModel.planLayerRoles)state.etabsModel.planLayerRoles={};
+          state.etabsModel.planLayerRoles[path]=etabsEffectiveLayerRoles(path);
+          state.etabsModel.planGeometry={...geometry};
+          state.etabsModel.selectedPlanPath=path;state.etabsModel.selectedPlanName=file.name;
+          if(autoModel){if(!Array.isArray(state.etabsModel.activePlanPaths))state.etabsModel.activePlanPaths=[];if(!state.etabsModel.activePlanPaths.includes(path))state.etabsModel.activePlanPaths.push(path);}
+        }
+      }
+      state.etabsModel.planFiles.push(...uploaded);saveState();
+      etabsRenderPlanFiles();
+      if(autoShow)etabsRenderPlanPreview();
+      if(autoBuild)etabsRenderModelPreview();
+      const dxf=uploaded.filter(f=>f.extension==='dxf'),parsedDxf=dxf.filter(f=>Number(f.extraction?.segmentCount)>0),dwg=uploaded.filter(f=>f.extension==='dwg'),autoCount=uploaded.filter(f=>f.status==='dxf-geometry-preview'&&(state.etabsModel.activePlanPaths||[]).includes(f.path)).length;
+      let msg='پردازش '+Number(uploaded.length).toLocaleString('fa-IR')+' فایل انجام شد.'+unitNote;
+      if(parsedDxf.length)msg+=' هندسه '+Number(parsedDxf.length).toLocaleString('fa-IR')+' پلان DXF استخراج شد'+(autoCount?' و '+Number(autoCount).toLocaleString('fa-IR')+' پلان به مدل سه‌بعدی اضافه شد.':'.');
+      else if(dxf.length)msg+=' از فایل‌های DXF هندسه پشتیبانی‌شده‌ای پیدا نشد؛ فایل را با فرمت DXF متنی ذخیره کن.';
+      if(dwg.length)msg+=' فایل DWG باینری است و در مرورگر خوانده نمی‌شود؛ در AutoCAD با Save As → DXF ذخیره کن یا از Bridge ویندوزی استفاده کن.';
+      if(!canCloud)msg+=' فایل فقط در حافظه همین مرورگر/پروژه محلی پردازش شد؛ برای ذخیره در پرونده ابری وارد حساب کاربری شو.';
+      msg+=' نقش لایه‌ها و ابعاد واقعی را کنترل و تأیید کن.';
+      etabsPlanStatus(msg,false);
+      if(autoShow&&!autoBuild)etabsScrollPreview('etabs-plan-preview');
+      else if(autoBuild)etabsScrollPreview('etabs-model-preview');
+      input.value='';
+    }catch(e){console.error('JAVDAN plan upload failed',e);etabsPlanStatus('پردازش/بارگذاری ناموفق بود: '+(e.message||String(e)),true);}
+    finally{if(btn)btn.disabled=false;}
+  }
   function etabsInit(){
     etabsProfileInit();
+    etabsApplySettingsToDom();
+    etabsBindAutomationSettings();
     const planInput=document.getElementById('etabs-plan-upload');
     planInput?.addEventListener('change',()=>{
       const files=Array.from(planInput.files||[]);
       etabsPlanStatus(files.length?'انتخاب شد: '+files.map(f=>f.name+' ('+(f.size/1048576).toFixed(2)+' MB)').join('، ')+' — اکنون دکمه «ذخیره پلان در پرونده پروژه» را بزنید.':'فایلی انتخاب نشده است.');
     });
-    document.getElementById('etabs-plan-upload-btn')?.addEventListener('click',etabsUploadPlans);
+    document.getElementById('etabs-plan-upload-btn')?.addEventListener('click',etabsUploadPlansV2);
     etabsRenderPlanFiles();
     document.getElementById('etabs-save')?.addEventListener('click',()=>{etabsCapture();saveState();const el=document.getElementById('etabs-save-status');if(el)el.textContent='تنظیمات مدل برای همین پروژه ذخیره شد.';etabsRenderReadiness();});
     document.getElementById('etabs-export')?.addEventListener('click',()=>{const pkg=etabsBuildPackage(),blob=new Blob([JSON.stringify(pkg,null,2)],{type:'application/json;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='javdan-etabs-input-package.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);saveState();});
