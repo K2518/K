@@ -143,9 +143,9 @@ button:disabled{opacity:.5;cursor:not-allowed}.secondary{background:var(--soft);
   const ext=(file.name.split('.').pop()||'').toLowerCase();
   if(!['pdf','png','jpg','jpeg','tif','tiff'].includes(ext)){status('فقط PDF و تصاویر مجاز هستند.',true);return;}
   $('start').disabled=true;progress(0);
-  let filePath='';
+  let filePath='',insertedDocId=null;
   try{
-   const id=crypto.randomUUID();filePath=user.id+'/'+id+'/'+file.name.replace(/[^\p{L}\p{N}._-]/gu,'_');
+   const id=crypto.randomUUID();insertedDocId=id;filePath=user.id+'/'+id+'/'+file.name.replace(/[^\p{L}\p{N}._-]/gu,'_');
    status('در حال بارگذاری فایل اصلی در مخزن خصوصی…');
    const up=await sb.storage.from('regulatory-library').upload(filePath,file,{contentType:file.type||'application/octet-stream',upsert:false});
    if(up.error)throw up.error;
@@ -167,6 +167,7 @@ button:disabled{opacity:.5;cursor:not-allowed}.secondary{background:var(--soft);
    progress(100);status('استخراج انجام شد و '+pages.length+' صفحه به‌صورت پیش‌نویس ذخیره شد. سند را بازبینی و سپس منتشر کن.');
    $('file').value='';await refreshDocs();
   }catch(e){
+   if(insertedDocId){try{await sb.from('regulatory_documents').delete().eq('id',insertedDocId);}catch(_){}}
    if(filePath){try{await sb.storage.from('regulatory-library').remove([filePath]);}catch(_){}}
    status('عملیات ناموفق: '+(e.message||String(e)),true);progress(0);
   }finally{$('start').disabled=false;}
