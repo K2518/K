@@ -76,7 +76,12 @@ button:disabled{opacity:.5;cursor:not-allowed}.secondary{background:var(--soft);
    }});
  }
  async function extractPdf(file,lang){
-  const bytes=await file.arrayBuffer();\n  let pdf;\n  try{pdf=await pdfjsLib.getDocument({data:bytes}).promise;}\n  catch(firstError){\n   pdfjsLib.GlobalWorkerOptions.workerSrc='https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.worker.min.js';\n   try{pdf=await pdfjsLib.getDocument({data:bytes}).promise;}\n   catch(secondError){throw new Error('بارگذاری موتور PDF از دو منبع ناموفق بود. اتصال اینترنت یا دسترسی به CDN را بررسی کن. جزئیات: '+(secondError.message||firstError.message));}\n  }
+  const bytes=await file.arrayBuffer();
+  let pdf;
+  try{pdf=await pdfjsLib.getDocument({data:bytes}).promise;}
+  catch(firstError){\n   pdfjsLib.GlobalWorkerOptions.workerSrc='https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+   try{pdf=await pdfjsLib.getDocument({data:bytes}).promise;}
+   catch(secondError){throw new Error('بارگذاری موتور PDF از دو منبع ناموفق بود. اتصال اینترنت یا دسترسی به CDN را بررسی کن. جزئیات: '+(secondError.message||firstError.message));}\n  }
   if(pdf.numPages>500)throw new Error('تعداد صفحات بیش از حد مجاز نسخه فعلی است (حداکثر ۵۰۰ صفحه).');
   const pages=[];let worker=null;
   try{
