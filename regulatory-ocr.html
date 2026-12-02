@@ -71,9 +71,21 @@ button:disabled{opacity:.5;cursor:not-allowed}.secondary{background:var(--soft);
    const result=await worker.recognize(canvas);return (result.data.text||'').trim();
  }
  async function makeWorker(lang){
-   return await Tesseract.createWorker(lang,1,{logger:m=>{
-    if(m.status==='recognizing text')status('در حال OCR صفحه جاری… '+Math.round((m.progress||0)*100)+'٪');
-   }});
+   status('در حال بارگیری موتور OCR و بسته زبان '+lang+'…');
+   try{
+    return await Tesseract.createWorker(lang,1,{
+     workerPath:'https://cdn.jsdelivr.net/npm/tesseract.js@5.0.4/dist/worker.min.js',
+     corePath:'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.0.0/tesseract-core.wasm.js',
+     langPath:'https://tessdata.projectnaptha.com/4.0.0',
+     gzip:true,
+     logger:m=>{
+      if(m.status==='recognizing text')status('در حال OCR صفحه جاری… '+Math.round((m.progress||0)*100)+'٪');
+      else if(m.status)status('آماده‌سازی OCR: '+m.status+' '+(m.progress!=null?Math.round(m.progress*100)+'٪':''));
+     }
+    });
+   }catch(e){
+    throw new Error('بارگیری موتور یا داده زبان OCR ناموفق بود. دسترسی مرورگر به cdn.jsdelivr.net و tessdata.projectnaptha.com را بررسی کن. جزئیات: '+(e.message||String(e)));
+   }
  }
  async function extractPdf(file,lang){
   const bytes=await file.arrayBuffer();
@@ -150,21 +162,21 @@ button:disabled{opacity:.5;cursor:not-allowed}.secondary{background:var(--soft);
   const ext=(file.name.split('.').pop()||'').toLowerCase();
   if(!['pdf','png','jpg','jpeg','tif','tiff'].includes(ext)){status('فقط PDF و تصاویر مجاز هستند.',true);return;}
   $('start').disabled=true;progress(0);
-  let filePath='',insertedDocId=null;
+  let filePath='',insertedDocId=null,stage='آماده‌سازی';
   try{
    const id=crypto.randomUUID();insertedDocId=id;filePath=user.id+'/'+id+'/'+file.name.replace(/[^\p{L}\p{N}._-]/gu,'_');
-   status('در حال بارگذاری فایل اصلی در مخزن خصوصی…');
+   stage='بارگذاری فایل در فضای ابری';status('در حال بارگذاری فایل اصلی در مخزن خصوصی…');
    const up=await sb.storage.from('regulatory-library').upload(filePath,file,{contentType:file.type||'application/octet-stream',upsert:false});
    if(up.error)throw up.error;
-   const lang=$('language').value;
+   stage='استخراج متن و OCR';const lang=$('language').value;
    const pages=ext==='pdf'?await extractPdf(file,lang):await extractImage(file,lang);
    const fullText=pages.map(p=>'[صفحه '+p.page+'] '+p.text).join('\n\n');
    if(fullText.replace(/\s/g,'').length<20)throw new Error('متن قابل‌خواندن استخراج نشد؛ کیفیت تصویر، زبان OCR و وضوح اسکن را بررسی کن.');
-   progress(92);status('در حال ذخیره متن استخراج‌شده و مشخصات سند…');
+   stage='ثبت مشخصات سند در پایگاه داده';progress(92);status('در حال ذخیره متن استخراج‌شده و مشخصات سند…');
    const row={id,title,country_code:$('country').value,standard_id:standard,edition:$('edition').value.trim(),language_code:lang,source_url:$('source').value.trim()||null,file_path:filePath,page_count:pages.length,status:'draft',ocr_engine:'Tesseract.js 5 + PDF.js text extraction',ocr_completed_at:new Date().toISOString(),created_by:user.id};
    const ins=await sb.from('regulatory_documents').insert(row);
    if(ins.error)throw ins.error;
-   for(let offset=0;offset<pages.length;offset+=40){
+   stage='ذخیره متن صفحات OCR';for(let offset=0;offset<pages.length;offset+=40){
     const batch=pages.slice(offset,offset+40).map(p=>({document_id:id,page_number:p.page,extracted_text:p.text||'',extraction_method:p.method||'Tesseract OCR'}));
     const saved=await sb.from('regulatory_document_pages').insert(batch);
     if(saved.error)throw saved.error;
@@ -176,7 +188,7 @@ button:disabled{opacity:.5;cursor:not-allowed}.secondary{background:var(--soft);
   }catch(e){
    if(insertedDocId){try{await sb.from('regulatory_documents').delete().eq('id',insertedDocId);}catch(_){}}
    if(filePath){try{await sb.storage.from('regulatory-library').remove([filePath]);}catch(_){}}
-   status('عملیات ناموفق: '+(e.message||String(e)),true);progress(0);
+   status('عملیات ناموفق در مرحله «'+stage+'»: '+(e.message||String(e))+'\\nاگر خطا Failed to fetch است، معمولاً ارتباط مرورگر با سرویس مقصد یا CDN برقرار نشده است.',true);progress(0);
   }finally{$('start').disabled=false;}
  };
  $('refresh').onclick=refreshDocs;
