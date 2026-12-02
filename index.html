@@ -6051,24 +6051,51 @@ header.site-banner img{background:#193656!important}
       const findEvidenceItem=(items,path)=>{for(let index=0;index<(items||[]).length;index++){const item=items[index];if(typeof item==='string'&&/کاور|خاموت|آرماتور/.test(item))return 'chk-'+hashId(path+'/'+index+'/'+item);if(item&&Array.isArray(item.items)){const found=findEvidenceItem(item.items,path+'/'+index);if(found)return found;}}return null;};
       let demoEvidenceKey=null;for(const phase of demoPhases){demoEvidenceKey=findEvidenceItem(phase.items,phase.id);if(demoEvidenceKey)break;}
       if(demoEvidenceKey)demoState.evidence[demoEvidenceKey]={description:'مستند ساختگی پروژه آزمایشی؛ عکس و گزارش واقعی بارگذاری نشده است.',report:'نمونه برای نمایش فرم مستندات و گردش کار؛ نیازمند جایگزینی با مدرک واقعی.',fileName:'DEMO-NOT-A-REAL-ATTACHMENT.txt',url:''};
+      const demoButton=document.getElementById('cloud-demo-project');
+      let demoStage='آماده‌سازی ذخیره‌سازی';
+      demoButton.disabled=true;
+      demoButton.dataset.originalText=demoButton.textContent;
+      demoButton.textContent='در حال ساخت پروژه…';
       try{
+        if(!cloudClient||!cloudUser||!cloudUser.id)throw new Error('نشست کاربری یا اتصال پایگاه داده آماده نیست؛ یک‌بار خارج شوید و دوباره وارد شوید.');
+        if(!cloudIsAdmin){
+          const {data:profile,error:profileError}=await cloudClient.from('profiles').select('is_active,role').eq('user_id',cloudUser.id).maybeSingle();
+          if(profileError)throw new Error('بررسی سطح دسترسی ناموفق بود: '+profileError.message);
+          if(!profile||!profile.is_active)throw new Error('حساب کاربری هنوز توسط مدیر فعال نشده است.');
+        }
         const existingDemo=projects.find(p=>p.name===demoName&&!p.is_approved);
         let demoRow;
+        const projectPayload={name:demoName,client_name:demoState.client,project_data:demoState,updated_at:new Date().toISOString()};
         if(existingDemo){
-          const {data:updated,error:updateError}=await cloudClient.from('projects').update({client_name:demoState.client,project_data:demoState,updated_at:new Date().toISOString()}).eq('id',existingDemo.id).select('id,name,client_name,project_data,created_at,is_approved').single();
+          demoStage='به‌روزرسانی پروژه آزمایشی در پایگاه داده';
+          const {data:updated,error:updateError}=await cloudClient.from('projects').update(projectPayload).eq('id',existingDemo.id).select('id,name,client_name,created_at,is_approved').single();
           if(updateError)throw updateError;
-          demoRow=updated;
-          const at=projects.findIndex(p=>p.id===updated.id);if(at>=0)projects[at]=updated;
+          demoRow={...updated,project_data:demoState};
+          const at=projects.findIndex(p=>p.id===updated.id);if(at>=0)projects[at]=demoRow;
         }else{
-          const {data:created,error:createError}=await cloudClient.from('projects').insert({name:demoName,client_name:demoState.client,created_by:cloudUser.id,project_data:demoState}).select('id,name,client_name,project_data,created_at,is_approved').single();
+          demoStage='ثبت پروژه آزمایشی در پایگاه داده';
+          const {data:created,error:createError}=await cloudClient.from('projects').insert({
+            name:demoName,client_name:demoState.client,created_by:cloudUser.id,
+            is_approved:false,project_data:demoState
+          }).select('id,name,client_name,created_at,is_approved').single();
           if(createError)throw createError;
-          demoRow=created;projects.push(created);
+          demoRow={...created,project_data:demoState};
+          projects.push(demoRow);
           const opt=document.createElement('option');opt.value=created.id;opt.textContent=created.name+' · خصوصی تا تأیید مدیر';sel.appendChild(opt);
         }
+        demoStage='بارگذاری اطلاعات پروژه در محیط برنامه';
         await loadCloudProject(demoRow);
-        setCloudStatus('✓ اطلاعات کامل پروژه آزمایشی ذخیره شد؛ پروژه تا زمان تأیید مدیر خصوصی می‌ماند.');
-        alert(existingDemo?'اطلاعات پروژه آزمایشی موجود به‌روزرسانی شد. همه بخش‌های چک‌لیست، کنترل فنی و مدل‌سازی نمونه‌گذاری شدند.':'پروژه آزمایشی کامل ساخته شد. همه بخش‌های چک‌لیست، کنترل فنی و مدل‌سازی نمونه‌گذاری شدند.');
-      }catch(err){console.error('Demo project creation failed',err);setCloudStatus('ساخت/به‌روزرسانی پروژه آزمایشی ناموفق بود: '+(err.message||'خطای نامشخص'),true);alert('ساخت/به‌روزرسانی پروژه آزمایشی ناموفق بود: '+(err.message||'خطای نامشخص'));}
+        setCloudStatus('✓ پروژه آزمایشی ذخیره شد؛ تا زمان تأیید مدیر خصوصی می‌ماند.');
+        alert(existingDemo?'اطلاعات پروژه آزمایشی به‌روزرسانی شد.':'پروژه آزمایشی کامل ساخته شد.');
+      }catch(err){
+        console.error('Demo project creation failed at '+demoStage,err);
+        const detail=[err&&err.message,err&&err.code?'کد: '+err.code:'',err&&err.details?'جزئیات: '+err.details:'',err&&err.hint?'راهنما: '+err.hint:''].filter(Boolean).join(' | ')||'خطای نامشخص';
+        setCloudStatus('عملیات پروژه آزمایشی در مرحله «'+demoStage+'» ناموفق بود: '+detail,true);
+        alert('ساخت پروژه آزمایشی ناموفق بود.\nمرحله: '+demoStage+'\n'+detail);
+      }finally{
+        demoButton.disabled=false;
+        demoButton.textContent=demoButton.dataset.originalText||'✦ ساخت پروژه آزمایشی کامل';
+      }
     };
     // Bind all cloud actions before loading the initially selected project.
     try{await loadCloudProject(projects[0]);}
