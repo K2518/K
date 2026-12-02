@@ -857,7 +857,7 @@ header.site-banner img{background:#193656!important}
   <a href="#technical-folder"><span class="side-ico">✓</span>پایش فنی و چک‌لیست</a>
   <a href="#daily-area"><span class="side-ico">▧</span>گزارش‌های روزانه</a>
   <a href="#update-panel"><span class="side-ico">⌘</span>منابع و آیین‌نامه‌ها</a>
-  <a href="#international-standards"><span class="side-ico">🌐</span>آیین‌نامه‌های بین‌المللی</a><a href="#compliance-center">کنترل انطباق آیین‌نامه‌ای</a><a href="#etabs-code-workspace"><span class="side-ico">▥</span>مدل‌سازی سازه و ETABS</a>
+  <a href="#international-standards"><span class="side-ico">🌐</span>آیین‌نامه‌های بین‌المللی</a><a href="regulatory-ocr.html" id="regulatory-ocr-admin-link" style="display:none"><span class="side-ico">▤</span>مرکز OCR آیین‌نامه‌ها</a><a href="#compliance-center">کنترل انطباق آیین‌نامه‌ای</a><a href="#etabs-code-workspace"><span class="side-ico">▥</span>مدل‌سازی سازه و ETABS</a>
  </nav>
  <div class="sidebar-caption">مدیریت و اسناد</div>
  <nav class="sidebar-links">
@@ -1180,6 +1180,13 @@ header.site-banner img{background:#193656!important}
       <p id="compliance-save-status" class="pm-hint" aria-live="polite"></p>
     </div>
     <div class="control-card" style="margin-top:16px"><h3>نتایج کنترل انطباق</h3><div id="compliance-results"></div></div>
+    <div class="control-card" style="margin-top:16px" id="regulatory-reference-search">
+      <h3>جست‌وجو در متن OCR آیین‌نامه‌های تأییدشده</h3>
+      <p class="pm-hint">جست‌وجو فقط در اسنادی انجام می‌شود که مدیر OCR آن‌ها را بازبینی و منتشر کرده است. نتیجه همراه شماره صفحه و نسخه مرجع نمایش داده می‌شود.</p>
+      <div class="intl-grid"><label class="compliance-field">عبارت یا شماره بند<input id="reg-ref-query" class="form-control" placeholder="مثلاً ۹-۱۵-۴ یا حداقل پوشش بتن"></label><label class="compliance-field">کشور<select id="reg-ref-country" class="form-control"><option value="IR">ایران</option><option value="US">آمریکا</option><option value="CN">چین</option><option value="JP">ژاپن</option><option value="DE">آلمان</option><option value="GB">بریتانیا</option><option value="FR">فرانسه</option><option value="CA">کانادا</option><option value="AU">استرالیا</option><option value="TR">ترکیه</option><option value="AE">امارات</option><option value="NL">هلند</option></select></label></div>
+      <div class="pm-actions"><button type="button" class="btn-primary" id="reg-ref-search">جست‌وجو در بندها</button></div>
+      <div id="reg-ref-results" aria-live="polite" class="pm-hint">برای جست‌وجو عبارت موردنظر را وارد کنید.</div>
+    </div>
     <p class="pm-hint">توجه: این ابزار جایگزین محاسبات مهندس محاسب، کنترل نقشه‌ها، آزمایش‌ها یا تأیید ناظر نیست. نتایج تا تأیید قواعد و اسناد رسمی، صرفاً پرونده بررسی فنی هستند.</p>
   </section>
 
@@ -6789,6 +6796,35 @@ header.site-banner img{background:#193656!important}
     results.innerHTML='<div class="compliance-result"><strong>'+mod.title+'</strong><span class="compliance-status">'+status+'</span><p><b>مرجع انتخابی:</b> '+intlEsc(evaluation.standardName)+' · '+intlEsc(evaluation.edition||'ویرایش نامشخص')+'</p><p><b>فصل‌ها و دامنه‌های مرتبط بررسی‌شده:</b></p><ul>'+evaluation.scopeRefs.map(x=>'<li>'+intlEsc(x)+'</li>').join('')+'</ul>'+missingHtml+findingsHtml+'<hr><p><b>وضعیت استناد آیین‌نامه‌ای:</b> '+(evaluation.refReady?'ویرایش و لینک منبع ثبت شده‌اند؛ اصالت و جاری‌بودن آن‌ها هنوز باید با مرجع رسمی کنترل شود.':'ویرایش دقیق و/یا لینک رسمی این حوزه ثبت نشده است.')+'</p>'+(evaluation.verificationNote?'<p><b>یادداشت منبع:</b> '+intlEsc(evaluation.verificationNote)+'</p>':'')+'<p><b>شماره بند و متن دقیق:</b> هنوز به قاعده مستندِ قابل‌ردیابی برای همین کشور و ویرایش متصل نشده؛ بنابراین عمداً شماره بند یا متن ساختگی درج نمی‌شود.</p><p><b>نتیجه:</b> '+(evaluation.findings.length?'یک یا چند ناسازگاری مقدماتی در داده‌ها/ظرفیت‌های واردشده وجود دارد.':'عدم کشف تناقض مقدماتی، به معنی انطباق آیین‌نامه‌ای نیست.')+'</p></div>';
     if(last && last.updatedAt) results.innerHTML+='<p class="meta">آخرین ثبت: '+new Date(last.updatedAt).toLocaleString('fa-IR')+'</p>';
   }
+
+  async function searchRegulatoryOcr(){
+    const term=(document.getElementById('reg-ref-query')?.value||'').trim();
+    const host=document.getElementById('reg-ref-results');
+    if(!host)return;
+    if(term.length<2){host.textContent='حداقل دو نویسه وارد کنید.';return;}
+    if(!cloudClient){host.textContent='اتصال ابری آماده نیست؛ دوباره تلاش کنید.';return;}
+    host.textContent='در حال جست‌وجو در متن اسناد منتشرشده…';
+    const country=document.getElementById('reg-ref-country')?.value||(state.regulatoryProfile||{}).country||'IR';
+    const {data,error}=await cloudClient.from('regulatory_documents')
+      .select('id,title,standard_id,edition,country_code,pages,full_text,source_url')
+      .eq('status','published').eq('country_code',country)
+      .ilike('full_text','%'+term.replace(/[%_]/g,'\\  function complianceCollect(){')+'%').limit(12);
+    if(error){host.textContent='جست‌وجو انجام نشد: '+error.message+' — بررسی کن مهاجرت regulatory-ocr-library.sql در Supabase اجرا شده باشد.';return;}
+    if(!data?.length){host.textContent='در اسناد منتشرشده این کشور نتیجه‌ای پیدا نشد. ممکن است سند هنوز بارگذاری/منتشر نشده باشد یا متن OCR عبارت را درست تشخیص نداده باشد.';return;}
+    const escHtml=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    host.innerHTML=data.map(doc=>{
+      const text=String(doc.full_text||''),idx=text.toLocaleLowerCase().indexOf(term.toLocaleLowerCase());
+      const start=Math.max(0,idx-260),end=Math.min(text.length,idx+term.length+520);
+      const excerpt=text.slice(start,end);
+      const before=text.slice(0,Math.max(0,idx));
+      const matches=[...before.matchAll(/\\[صفحه\\s+(\\d+)\\]/g)];
+      const page=matches.length?matches[matches.length-1][1]:'نامشخص';
+      return '<article class="compliance-result"><b>'+escHtml(doc.title)+'</b><p>'+escHtml(doc.standard_id)+' · '+escHtml(doc.edition||'ویرایش نامشخص')+' · صفحه '+page+'</p><p style="white-space:pre-wrap">'+escHtml(excerpt)+'</p><small>منبع OCR تأییدشده؛ متن استخراجی است و باید با نسخه رسمی صفحه تطبیق داده شود.</small>'+(doc.source_url?'<p><a href="'+escHtml(doc.source_url)+'" target="_blank" rel="noopener">مشاهده منبع رسمی</a></p>':'')+'</article>';
+    }).join('');
+  }
+  document.getElementById('reg-ref-search')?.addEventListener('click',searchRegulatoryOcr);
+  document.getElementById('reg-ref-query')?.addEventListener('keydown',e=>{if(e.key==='Enter')searchRegulatoryOcr();});
+
   function complianceCollect(){
     const sel=document.getElementById('compliance-module-select'), key=sel.value;
     complianceCapture(key);
@@ -7657,6 +7693,7 @@ header.site-banner img{background:#193656!important}
   const {data:p,error}=await sb.from('profiles').select('is_active,role,full_name,email').eq('user_id',user.id).maybeSingle();
   if(error||!p||!p.is_active){location.replace('auth.html');return;}
   const roleNames={super_admin:'مدیر ارشد سامانه',project_manager:'مدیر پروژه',user:'کاربر سامانه'};
+  const ocrAdminLink=document.getElementById('regulatory-ocr-admin-link');if(ocrAdminLink&&p.role==='super_admin')ocrAdminLink.style.display='flex';
   const roleEl=document.getElementById('hero-role');if(roleEl)roleEl.textContent=roleNames[p.role]||'عضو جاودان سازه';
   const greeting=document.getElementById('hero-greeting');if(greeting)greeting.textContent='خوش آمدید'+(p.full_name?'، '+p.full_name:'');
   const subtitle=document.getElementById('hero-subtitle');if(subtitle)subtitle.textContent='فضای کاری شما آماده است؛ پروژه‌ها، کنترل فنی و گزارش‌های اجرایی را از همین‌جا مدیریت کنید.';
