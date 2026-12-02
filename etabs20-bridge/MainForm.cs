@@ -47,7 +47,7 @@ namespace JavdanEtabs20Bridge
             root.RowStyles.Add(new RowStyle(SizeType.Absolute, 70));
             root.RowStyles.Add(new RowStyle(SizeType.Absolute, 142));
             root.RowStyles.Add(new RowStyle(SizeType.Absolute, 42));
-            root.RowStyles.Add(new RowStyle(SizeType.Absolute, 44));
+            root.RowStyles.Add(new RowStyle(SizeType.Absolute, 78));
             root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             Controls.Add(root);
 
@@ -86,11 +86,14 @@ namespace JavdanEtabs20Bridge
             openModel.Click += (s, e) => OpenNativeFile(modelPath.Text, "مدل ETABS");
             var convertCad = new Button { Text = "تبدیل DXF به DWG با AutoCAD", Width = 220, Height = 32 };
             convertCad.Click += (s, e) => ConvertDxfToDwg();
+            var convertToDxf = new Button { Text = "تبدیل DWG به DXF برای مدل‌سازی", Width = 240, Height = 32 };
+            convertToDxf.Click += (s, e) => ConvertDwgToDxf();
             actions.Controls.Add(load);
             actions.Controls.Add(build);
             actions.Controls.Add(openCad);
             actions.Controls.Add(openModel);
             actions.Controls.Add(convertCad);
+            actions.Controls.Add(convertToDxf);
             root.Controls.Add(actions, 0, 7);
 
             log.Multiline = true;
@@ -173,6 +176,56 @@ namespace JavdanEtabs20Bridge
             {
                 WriteLog("تبدیل DXF به DWG ناموفق بود: " + ex.Message);
                 MessageBox.Show(this, ex.Message, "تبدیل DWG", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            finally
+            {
+                if (document != null && Marshal.IsComObject(document)) Marshal.ReleaseComObject(document);
+                if (documents != null && Marshal.IsComObject(documents)) Marshal.ReleaseComObject(documents);
+                if (app != null && Marshal.IsComObject(app)) Marshal.ReleaseComObject(app);
+            }
+        }
+
+        private void ConvertDwgToDxf()
+        {
+            object app = null, documents = null, document = null;
+            try
+            {
+                if (string.IsNullOrWhiteSpace(cadPath.Text) || !File.Exists(cadPath.Text))
+                    throw new Exception("ابتدا فایل DWG معتبر را انتخاب کنید.");
+                if (!string.Equals(Path.GetExtension(cadPath.Text), ".dwg", StringComparison.OrdinalIgnoreCase))
+                    throw new Exception("این تبدیل برای فایل DWG است؛ اگر فایل DXF دارید، آن را مستقیماً در سایت بارگذاری کنید.");
+
+                string output;
+                using (var d = new SaveFileDialog { Filter = "AutoCAD 2013 DXF (*.dxf)|*.dxf", FileName = Path.GetFileNameWithoutExtension(cadPath.Text) + ".dxf", InitialDirectory = Path.GetDirectoryName(cadPath.Text) })
+                {
+                    if (d.ShowDialog(this) != DialogResult.OK) return;
+                    output = d.FileName;
+                }
+
+                Type acadType = Type.GetTypeFromProgID("AutoCAD.Application");
+                if (acadType == null)
+                    throw new Exception("AutoCAD در ویندوز نصب یا COM آن ثبت نشده است. ابتدا AutoCAD دسکتاپ را نصب و یک‌بار اجرا کنید.");
+
+                try { app = Marshal.GetActiveObject("AutoCAD.Application"); }
+                catch { app = Activator.CreateInstance(acadType); }
+
+                app.GetType().InvokeMember("Visible", System.Reflection.BindingFlags.SetProperty, null, app, new object[] { true });
+                documents = app.GetType().InvokeMember("Documents", System.Reflection.BindingFlags.GetProperty, null, app, null);
+                document = documents.GetType().InvokeMember("Open", System.Reflection.BindingFlags.InvokeMethod, null, documents, new object[] { cadPath.Text, false, Type.Missing });
+                // AutoCAD ActiveX AcSaveAsType.ac2013_dxf = 61.
+                document.GetType().InvokeMember("SaveAs", System.Reflection.BindingFlags.InvokeMethod, null, document, new object[] { output, 61, Type.Missing });
+
+                if (!File.Exists(output) || new FileInfo(output).Length < 1024)
+                    throw new Exception("AutoCAD فایل DXF معتبری تولید نکرد؛ خروجی پیدا نشد یا خالی است.");
+
+                WriteLog("تبدیل DWG به DXF با AutoCAD انجام شد: " + output);
+                WriteLog("DXF نسخه 2013 ذخیره شد؛ اکنون آن را در سایت جاودان در بخش نقشه‌های معماری/مدل‌سازی بارگذاری کنید.");
+                MessageBox.Show(this, "فایل DXF آماده شد:\\n" + output + "\\n\\nاکنون فایل DXF را در سایت جاودان بارگذاری کنید.", "JAVDAN SAZEH", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                WriteLog("تبدیل DWG به DXF ناموفق بود: " + ex.Message);
+                MessageBox.Show(this, ex.Message, "تبدیل DWG به DXF", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             finally
             {
