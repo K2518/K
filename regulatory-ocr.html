@@ -79,9 +79,11 @@ button:disabled{opacity:.5;cursor:not-allowed}.secondary{background:var(--soft);
   const bytes=await file.arrayBuffer();
   let pdf;
   try{pdf=await pdfjsLib.getDocument({data:bytes}).promise;}
-  catch(firstError){\n   pdfjsLib.GlobalWorkerOptions.workerSrc='https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+  catch(firstError){
+   pdfjsLib.GlobalWorkerOptions.workerSrc='https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
    try{pdf=await pdfjsLib.getDocument({data:bytes}).promise;}
-   catch(secondError){throw new Error('بارگذاری موتور PDF از دو منبع ناموفق بود. اتصال اینترنت یا دسترسی به CDN را بررسی کن. جزئیات: '+(secondError.message||firstError.message));}\n  }
+   catch(secondError){throw new Error('بارگذاری موتور PDF از دو منبع ناموفق بود. اتصال اینترنت یا دسترسی به CDN را بررسی کن. جزئیات: '+(secondError.message||firstError.message));}
+  }
   if(pdf.numPages>500)throw new Error('تعداد صفحات بیش از حد مجاز نسخه فعلی است (حداکثر ۵۰۰ صفحه).');
   const pages=[];let worker=null;
   try{
