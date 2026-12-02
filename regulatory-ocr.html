@@ -108,10 +108,18 @@ button:disabled{opacity:.5;cursor:not-allowed}.secondary{background:var(--soft);
   const {data,error}=await sb.from('regulatory_documents').select('id,title,country_code,standard_id,edition,page_count,status,created_at,ocr_completed_at').order('created_at',{ascending:false}).limit(100);
   if(error){$('docs').textContent='خطا: '+error.message;return;}
   if(!data?.length){$('docs').textContent='هنوز سندی ثبت نشده است.';return;}
-  $('docs').innerHTML=data.map(d=>'<article class="doc"><div class="doc-head"><strong>'+esc(d.title)+'</strong><span class="tag '+(d.status==='published'?'':'draft')+'">'+({draft:'پیش‌نویس',review:'در انتظار بازبینی',published:'منتشرشده',rejected:'ردشده'}[d.status]||d.status)+'</span></div><small>'+esc(d.country_code)+' · '+esc(d.standard_id)+' · '+esc(d.edition)+' · '+d.page_count+' صفحه</small><div class="actions">'+(d.status!=='published'?'<button data-publish="'+d.id+'">تأیید و انتشار متن OCR</button>':'<button class="secondary" data-unpublish="'+d.id+'">بازگشت به پیش‌نویس</button>')+'<button class="danger" data-delete="'+d.id+'">حذف سند</button></div></article>').join('');
+  $('docs').innerHTML=data.map(d=>'<article class="doc"><div class="doc-head"><strong>'+esc(d.title)+'</strong><span class="tag '+(d.status==='published'?'':'draft')+'">'+({draft:'پیش‌نویس',review:'در انتظار بازبینی',published:'منتشرشده',rejected:'ردشده'}[d.status]||d.status)+'</span></div><small>'+esc(d.country_code)+' · '+esc(d.standard_id)+' · '+esc(d.edition)+' · '+d.page_count+' صفحه</small><div class="actions">'+(d.status!=='published'?'<button class="secondary" data-review="'+d.id+'">بازبینی متن</button><button data-publish="'+d.id+'">تأیید و انتشار متن OCR</button>':'<button class="secondary" data-review="'+d.id+'">بازبینی متن</button><button class="secondary" data-unpublish="'+d.id+'">بازگشت به پیش‌نویس</button>')+'<button class="danger" data-delete="'+d.id+'">حذف سند</button></div></article>').join('');
+  $('docs').querySelectorAll('[data-review]').forEach(b=>b.onclick=()=>reviewDoc(b.dataset.review));
   $('docs').querySelectorAll('[data-publish]').forEach(b=>b.onclick=()=>setDocStatus(b.dataset.publish,'published'));
   $('docs').querySelectorAll('[data-unpublish]').forEach(b=>b.onclick=()=>setDocStatus(b.dataset.unpublish,'draft'));
   $('docs').querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>deleteDoc(b.dataset.delete));
+ }
+ async function reviewDoc(id){
+  const {data,error}=await sb.from('regulatory_document_pages').select('page_number,extracted_text,extraction_method').eq('document_id',id).order('page_number');
+  if(error){status('خواندن متن OCR ناموفق: '+error.message,true);return;}
+  const win=window.open('','_blank');if(!win){status('پنجره بازبینی مسدود شد؛ اجازه pop-up بده.',true);return;}
+  const body=(data||[]).map(p=>'<h3>صفحه '+p.page_number+'</h3><pre style="white-space:pre-wrap;font:14px sans-serif">'+String(p.extracted_text||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</pre>').join('<hr>');
+  win.document.write('<html lang="fa" dir="rtl"><meta charset="utf-8"><title>بازبینی OCR</title><body style="font-family:Arial;line-height:1.9;padding:24px">'+body+'</body></html>');win.document.close();
  }
  async function setDocStatus(id,next){
   const patch={status:next,approved_by:next==='published'?user.id:null,approved_at:next==='published'?new Date().toISOString():null,updated_at:new Date().toISOString()};
